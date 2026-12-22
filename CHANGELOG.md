@@ -3,8 +3,8 @@
 ## 1.1.0
 
 Synchronised with the current studio tree (2026-12-22). The 1.1 line is the
-working skill; entries that only existed on the 1.0.1-beta public branch were
-not carried forward.
+working skill; guide assets from the 1.0.1-beta branch (GrillMe module, public
+Beta preview image, walkthrough demo, LibTV setup guide) are retained.
 
 - Reference library: 19 imported books (fight craft, fight pacing/effects
   safety, fight routing, fight revision, asset registry, asset realism,
@@ -13,10 +13,13 @@ not carried forward.
   opening confirm, performance depth, preview and evidence, reference slots,
   scene and prop plates, spatial blueprint, timing and segmentation) plus
   `references/workflow-delivery-discipline.md`.
-- Intake: new projects confirm through `references/opening-confirm.md`; the
-  unreleased GrillMe session tooling (`scripts/grill_*.py`,
+- Intake: new projects confirm through `references/opening-confirm.md`. The
+  GrillMe session module (`scripts/grill_*.py`, `scripts/proc.py`,
   `references/grill-me.md`, `schemas/creative_intent_contract.schema.json`,
-  `samples/grill_ledger_papercut_prompt.json`) is removed from the tree.
+  `samples/grill_ledger_papercut_prompt.json`) is kept as an optional module
+  for users who ask for it; it is not wired into the current compile gate.
+- Guide assets kept: `docs/assets/public-beta.png`, `docs/LIBTV_SETUP.md`,
+  `examples/grillme_walkthrough.py`.
 - Format conflicts resolved in favour of the studio standard: 12-block / 13-15
   delivery layout over imported two-zone draft layouts; `asset-standard` L1
   plan + L2 camera-view library over human-review plate layouts; stated
@@ -38,11 +41,11 @@ not carried forward.
   `docs/implementation/CODE_OPTIMIZATION_REPORT.md` and
   `docs/implementation/CODE_QUALITY_AUDIT_2026-12-20.md` added; local paths
   normalised to `<HOME>`.
-- Removed from the published tree: `docs/LIBTV_SETUP.md`,
-  `docs/assets/public-beta.png`, `examples/grillme_walkthrough.py`,
-  `evals/mutation_cases.json`, `references/crowd-and-take-length.md`,
-  `references/final-delivery-audit.md`, `scripts/delivery_contract.py`,
-  `scripts/final_delivery_audit.py`, `scripts/proc.py` and their tests.
+- Superseded 1.0.1-beta items not carried forward: `scripts/delivery_contract.py`,
+  `scripts/final_delivery_audit.py`, `references/crowd-and-take-length.md`,
+  `references/final-delivery-audit.md`, `evals/mutation_cases.json` and the old
+  test modules that target removed pre-1.1 APIs and the old GrillMe compile
+  gate.
 
 ## 1.0.1-beta.2
 

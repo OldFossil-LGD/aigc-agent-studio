@@ -114,7 +114,7 @@
         "1.0.1-beta.1",
         "1.0.0"
       ],
-      "sha256": "781eccb9b08444f9e282b703e1feb9b0989a930010c2677f3391797aaa83f1db"
+      "sha256": "6211c33a25be913c8947ad9fd0378326e4aa3c72e4ef0215c27b85e67faf85a7"
     },
     "CONTRIBUTING.md": {
       "role": "publishing",
@@ -203,7 +203,7 @@
         "按交付终点进入",
         "合并镜头、精简提示词及返工"
       ],
-      "sha256": "fe7b32fc0f38c06937000f391c4b0fd8140875914e220691e7598a1ce673d6ba"
+      "sha256": "8f18a5f27c5159b30118de3940aa7566e11b4545da6edb30074acc7080ec4e96"
     },
     "THIRD_PARTY_NOTICES.md": {
       "role": "publishing",
@@ -315,6 +315,21 @@
       ],
       "sha256": "025b0ae36210668f9c9fbd868ccc4e67ef375e88bace89ca6d795f2cbd510eac"
     },
+    "docs/LIBTV_SETUP.md": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [
+        "Connect LibTV to your agent",
+        "Choose a connection",
+        "MCP setup",
+        "CLI setup",
+        "Before production",
+        "Resume a canvas build"
+      ],
+      "sha256": "d0ddd8a74591b6872c380c0c2e0158d16516f1ebc713ef6816c2d92b713baae1"
+    },
     "docs/PUBLICATION_BOUNDARIES.md": {
       "role": "documentation",
       "domains": [
@@ -337,6 +352,15 @@
         "Choosing a workflow"
       ],
       "sha256": "da3682d6d6a0eea501443bb2236e768ec3b17c420784896e75a764ce418a4d75"
+    },
+    "docs/assets/public-beta.png": {
+      "role": "documentation",
+      "domains": [
+        "assets",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "fab708c0a7cea1ed8576544457a050e1549c562cc5ba3eec59906e61102049a9"
     },
     "docs/case-study.md": {
       "role": "documentation",
@@ -1289,6 +1313,14 @@
         "非覆盖"
       ],
       "sha256": "95c6345b4dbc59e2dbdd9f15e2cbd31386963f8540f2cced4025df34ec70ffd5"
+    },
+    "examples/grillme_walkthrough.py": {
+      "role": "publishing",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "0f3ab58928a9c7c4b4c10e754b65045d1deaf99cbf01c239181f177f7c68cd01"
     },
     "pyproject.toml": {
       "role": "publishing",
@@ -2571,6 +2603,21 @@
         "L1·补 · 外部输入的检阅：**提炼式 ≠ 过账式**（2026-09-21 实测）"
       ],
       "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4"
+    },
+    "references/grill-me.md": {
+      "role": "active_reference",
+      "domains": [
+        "workflow_governance"
+      ],
+      "headings": [
+        "开拍前审问（GrillMe · 创作意图澄清引擎）",
+        "一 · 它解决什么",
+        "二 · 八个意图维度（外加生产闸）",
+        "三 · 一次一个主问题，L0/L1/L2",
+        "四 · 每轮 UX 与「你定」",
+        "五 · 来源、锁定与修订"
+      ],
+      "sha256": "5428512b54508e75638f59d4aa26f2b15914ccf611aa53bde1b49b901c7adbd4"
     },
     "references/key-decisions-part2.md": {
       "role": "mixed_reference",
@@ -4102,7 +4149,7 @@
         "站 2 · 可行性门 + 一页 brief",
         "站 3 · 风格编号 + 拍摄方案包（**写任何提示词之前**）"
       ],
-      "sha256": "4c1550c8e400dd8635bc3a30da5e2a2d1b1e6fc5b49796781a89bb63289c1b42"
+      "sha256": "902c3b25702b648dd84b9e68051c4d4bf92c5299cd1f45d7adaa4d93d1127ddd"
     },
     "references/scene-and-prop-plates.md": {
       "role": "active_reference",
@@ -6043,6 +6090,15 @@
       "headings": [],
       "sha256": "132522da7bebe406d84da9f9678d4a65659adf19f19c478df9fdbb82c6f63247"
     },
+    "samples/grill_ledger_papercut_prompt.json": {
+      "role": "sample",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "f7d4190cb19a0467602de758becfe4d04378585bf308bc2fdd1341923f623ada"
+    },
     "samples/one_sentence_intent.json": {
       "role": "sample",
       "domains": [
@@ -6111,6 +6167,14 @@
       ],
       "headings": [],
       "sha256": "b47e7e5685635205a503de17fd05b9547e95a98dc8129c3b8ae4480494955e07"
+    },
+    "schemas/creative_intent_contract.schema.json": {
+      "role": "schema",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "ba2b590a71a94b8fa1297c2f53e7b768398da5a9d8b40fb5c987a3609be37e34"
     },
     "schemas/filmdsl.schema.json": {
       "role": "schema",
@@ -7125,6 +7189,38 @@
       "headings": [],
       "sha256": "435b913d3eaf6c0cd863a198a68810d321111737d3a923d974b03c3643104c47"
     },
+    "scripts/grill_bank.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "566f4f9b20b5d5f540c3e26e27a4f788d5eb5e075eafbb95a8f262bf21d90a80"
+    },
+    "scripts/grill_ledger.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "73d002451d7473e151711eebbb85c63281b8924c22f8b9ca3085408a058ba6f6"
+    },
+    "scripts/grill_session.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "25b3d8af1d803d1a66de5b9c9fcbc7c225fd728546433fefc48ea5b9e1d2578e"
+    },
+    "scripts/grill_ui.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "49fd206aee6768cbc5bd4783fccce8110f940c9681b34fdd354d804b75bd8b0d"
+    },
     "scripts/intent_handoff.py": {
       "role": "implementation",
       "domains": [
@@ -7266,6 +7362,14 @@
       ],
       "headings": [],
       "sha256": "f5e89de5461994085f29083af3231d24095b0304ab45d499c0c25072f3f23328"
+    },
+    "scripts/proc.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "dfde1fc6384ee0733f47859b61a697fb16e7387319983f305e963e64c920ddec"
     },
     "scripts/production_capability_gate.py": {
       "role": "implementation",
@@ -8220,6 +8324,14 @@
       ],
       "headings": [],
       "sha256": "b0642107506c2a19e8d71625ec94d34e4a8c59a866aa20ddff03efcb1705e432"
+    },
+    "tests/test_proc_timeout.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "c72d8b462f8f449967d26030b83bb8490652d87168ef8a8053bc4508d8a20852"
     },
     "tests/test_production_cli.py": {
       "role": "test_support",

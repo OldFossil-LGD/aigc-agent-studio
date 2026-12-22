@@ -63,6 +63,7 @@ metadata:
 | 多人场要先定空间底稿 · 机位怎么挂地标 · 观众与角色各自知道什么 | **先读 references/spatial-blueprint.md**（内部世界蓝图十项 · 机位挂地标 · 知情与观察中心）；轴线与越轴见 references/character-continuity.md |
 | 要写声音有在场感 · 布光服务信息 · 角色戴面具仍要说话 | **先读 references/light-and-sound-stage.md**（声音沉浸四律 · 饱满三件与环境床 · 对白场谁亮谁暗 · 视觉中心与光岛 · 遮挡类角色口型三条）；光影方法见 references/lighting-philosophy.md |
 | 新故事第一轮要定参数 · 免确认怎么判 · 条件回执怎么写 | **先读 references/opening-confirm.md**（七项参数卡 · 免确认与回复语义 · 六类合法来源 · 平台参数不是能力证据 · 卡片形态 · 三条任务路径） |
+| 用户显式要求旧版 GrillMe 澄清会话 | **先读 references/grill-me.md**（GrillMe 八维意图 · 会话引擎 · 题库 · Creative Intent Contract 与台账 · 脚本 scripts/grill_*.py）；**默认前置确认仍是 references/opening-confirm.md，GrillMe 不接入当前编译门禁** |
 | 每张参考图供什么不供什么 · 这稿子算不算能投喂 · 四组槽位 | **先读 references/reference-slots.md**（四项证据与三种稿件状态 · 四组参考职责 · 继承维度与隔离边界 · 按镜生效与状态变化） |
 | 动作有承重抓握 · 多段拼接 · 交付正文怎么复制 | **先读 references/generation-and-splice.md**（接触物理五项 · 非人主体约束 · 段尾锚点镜 · 复制测试 · 段界对照 · 冲突排查顺序；**正式交付仍按 12 块/13/15号，两区仅可选转换稿**） |
 | 动笔前要把导演决策想清楚 | **先读 references/director-design-basis.md**（22 项必填清单 · 质量铁律无档 · 各项的交接口径） |
