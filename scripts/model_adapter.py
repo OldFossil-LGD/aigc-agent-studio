@@ -21,20 +21,15 @@
 from __future__ import print_function
 
 import argparse
-import io
 import json
-import os
 import sys
 
 try:
     from .filmdsl_bridge import RC_FAIL, RC_OK, RC_USAGE
+    from ._common import read_json as _load
 except ImportError:
     from filmdsl_bridge import RC_FAIL, RC_OK, RC_USAGE
-
-
-def _load(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
+    from _common import read_json as _load
 
 
 def find_model(registry, model_id):

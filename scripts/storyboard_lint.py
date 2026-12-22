@@ -30,6 +30,11 @@ import os
 import re
 import sys
 
+try:
+    from ._common import blocks_with_lineno as _split_blocks, read, wants_help
+except ImportError:
+    from _common import blocks_with_lineno as _split_blocks, read, wants_help
+
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN = 0, 1, 2, 3, 4
 
 # ---------- 平台上限 ----------
@@ -91,20 +96,6 @@ BAN_OPENERS = ("禁止出现", "禁止：", "全组不出现", "不要出现", "
                "不拼版", "不合成", "不要合成", "各出一张", "独立画格", "独立文件")
 
 
-def read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def _detect_platform(text):
-    low = text
-    for name, keys in PLATFORMS:
-        for k in keys:
-            if k in low:
-                return name
-    return None
-
-
 def _cap_for(platform, n_input, decl=""):
     """返回 (上限, 说明)。image2 分模式；即梦走公式；可灵走官方示例值；Runway 固定；其余 None。
 
@@ -158,27 +149,6 @@ def _neg_ctx_scan(body, words):
     return bad
 
 
-def _split_blocks(text):
-    """返回 [(起始行号, 块内容)]——**只查围栏内的东西**。
-
-    为什么必须限定在围栏内：本库的 `references/*.md` 是**规格文档**，正文里到处是
-    示例句（"张数=6""不拼版"）。全文扫描会把这些示例当成真实声明 → **假 WARN**。
-    E23 纪律：**误报与漏报都算 bug**——固定的假噪声会让人开始忽略 WARN。
-    """
-    blocks, cur, start, in_block = [], [], 0, False
-    for i, line in enumerate(text.split("\n"), 1):
-        if line.strip().startswith("```"):
-            if not in_block:
-                in_block, start, cur = True, i + 1, []
-            else:
-                blocks.append((start, "\n".join(cur)))
-                in_block = False
-            continue
-        if in_block:
-            cur.append(line)
-    return blocks
-
-
 def _is_meta_block(body):
     """判断一个围栏是不是**元信息块**（参数块 / 回写位 / 示例），而不是提示词块。
 
@@ -192,7 +162,7 @@ def lint(text):
     """返回 (fails, warns, notes, n_blocks)。纯函数，便于自检。"""
     fails, warns, notes = [], [], []
 
-    blocks = _split_blocks(text)
+    blocks, _ = _split_blocks(text)
     n_blocks = len(blocks)
     if n_blocks == 0:
         return fails, warns, notes, 0
@@ -580,9 +550,12 @@ def self_test():
 
 def main(argv):
     args = argv[1:]
-    if not args or args[0] in ("-h", "--help"):
+    if not args:
         print(__doc__)
         return RC_USAGE
+    if wants_help(args):
+        print(__doc__)
+        return RC_OK
     if args[0] == "--self-test":
         return self_test()
     return cmd_lint(args[0])

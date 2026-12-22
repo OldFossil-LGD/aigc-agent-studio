@@ -21,12 +21,13 @@ import statistics
 import sys
 from pathlib import Path
 
+try:
+    from ._common import read_json as load
+except ImportError:
+    from _common import read_json as load
+
 
 BLOCK_FIELDS = ("active_assets", "image_manifest", "output_contract", "timed_beats")
-
-
-def load(path: str) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def top(values, limit=5):

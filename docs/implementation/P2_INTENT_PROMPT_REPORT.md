@@ -35,13 +35,11 @@
 
 ## 3 · GrillMe（P2-02）
 
-2026-11-10 补记。已从本项目旧交付包恢复原实现，接入当前编译器并增加宿主提问适配。现行用法见 `references/grill-me.md`。下面是当时缺少源码的历史记录。
-
 **`N/A_IN_THIS_REPO`**：`scripts/grill_session.py` / `grill_bank.py` / `grill_ledger.py` 与
 `schemas/creative_intent_contract.schema.json` 在本仓库不存在（见 CURRENT_STATE §1）。
 本仓库的意图入口是 `intent-handoff/v1`（`scripts/intent_handoff.py` + `schemas/intent_handoff.schema.json`），
-其 `source / locked / evidence` 可承载用户锁定项的要求（`REQ_LOCK_OVERRIDDEN`）。
-P2-02 需要先导入审查对象（zip）中的 GrillMe 源码，再进行适配。
+其 `source / locked / evidence` 三件已能承载"用户锁定不被覆盖"的要求（`REQ_LOCK_OVERRIDDEN`）。
+若需 GrillMe 本体，应基于审查对象（zip）版本导入后再做 P2-02，不在本仓库凭空重写。
 
 ## 4 · Rule Registry（P2-05）
 

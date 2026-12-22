@@ -31,6 +31,11 @@ import sys
 import tempfile
 from collections import defaultdict
 
+try:
+    from ._common import wants_help
+except ImportError:
+    from _common import wants_help
+
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY = 0, 1, 2, 3
 
 # 相对 `--root`（项目根，即含 outputs/ 的那一层）；用 `--dirs` 可整体覆盖
@@ -112,6 +117,9 @@ def self_test():
 
 
 def main(argv):
+    if wants_help(argv):
+        print(__doc__)
+        return 0
     if not argv:
         print(__doc__)
         return RC_USAGE

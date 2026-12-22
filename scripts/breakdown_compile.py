@@ -44,8 +44,10 @@ import sys
 
 try:
     from .filmdsl_bridge import RC_EMPTY, RC_FAIL, RC_OK, RC_USAGE, RC_WARN, _tmpdir
+    from ._common import err as _err, read as _read, write_json as _write_json, write_text as _write
 except ImportError:
     from filmdsl_bridge import RC_EMPTY, RC_FAIL, RC_OK, RC_USAGE, RC_WARN, _tmpdir
+    from _common import err as _err, read as _read, write_json as _write_json, write_text as _write
 
 FORMAT = "breakdown/v1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,29 +82,6 @@ DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:秒|s\b|sec)", re.I)
 ROSTER_RE = re.compile(r"^\s*(?:人物|角色|出场人物)\s*[：:]\s*(.+)$")
 PROP_RE = re.compile(r"^\s*道具\s*[：:]\s*(.+)$")
 TAG_RE = re.compile(r"<([^<>\s]{1,10})>")
-
-
-def _err(code, message, level="fail", **where):
-    row = {"code": code, "level": level, "message": message}
-    row.update({k: v for k, v in where.items() if v is not None})
-    return row
-
-
-def _read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def _write(path, text):
-    parent = os.path.dirname(os.path.abspath(path))
-    if parent and not os.path.isdir(parent):
-        os.makedirs(parent, exist_ok=True)
-    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-
-
-def _write_json(path, doc):
-    _write(path, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def _split_roster(text):

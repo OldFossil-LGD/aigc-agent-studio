@@ -134,6 +134,7 @@
 
 | 要什么 | 去哪 |
 |---|---|
+| **规划层的时长预算**（自然长度先于分段 · 上限不是目标 · 双时钟 · 反注水十二项） | **`timing-and-segmentation.md`**（**事前算**；本册是**事后量**：ASL / 切点密度 / 机械感） |
 | 转场**类型**（相似/动作/声音/十二种） | `transition-library.md` |
 | **跨片段接口**（拼接点四查 / 定格相 / 重编码） | `cross-shot-interface.md` |
 | 九级景别与排镜表 | `sequence-craft.md` · `shot-orchestration.md` |

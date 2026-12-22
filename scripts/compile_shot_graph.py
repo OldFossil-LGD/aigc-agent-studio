@@ -7,15 +7,16 @@ platform adapter is responsible for mapping nodes/edges into LibTV calls.
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 
 from typing import Any
 
 try:
     from scripts.production_timing import resolve_shot_timing
+    from scripts._common import stable_digest as _state_digest
 except ImportError:
     from production_timing import resolve_shot_timing
+    from _common import stable_digest as _state_digest
 
 
 STANDARD_SHOT_ROLES = [
@@ -73,32 +74,6 @@ def _candidate_count(shot: dict[str, Any]) -> int:
     return 1
 
 
-def _sound_intent_for_node(contract: dict[str, Any], raw: dict[str, Any]) -> dict[str, Any] | None:
-    """Effective structured sound intent for a shot (shot overrides project)."""
-
-    if isinstance(raw, dict) and isinstance(raw.get("sound"), dict):
-        return raw["sound"]
-    sound = contract.get("sound") if isinstance(contract, dict) else None
-    return sound if isinstance(sound, dict) else None
-
-
-def _platform_sound_enabled(sound_intent: dict[str, Any] | None) -> bool | None:
-    """Whether the platform must generate sound for this shot.
-
-    `None` means "no structured intent" - the compiler keeps its historical
-    default (`enableSound: off`) and the library rule stays in charge.
-    """
-
-    if not isinstance(sound_intent, dict):
-        return None
-    mode = sound_intent.get("mode")
-    if mode == "silent":
-        return False
-    if mode in ("ambience_only", "dialogue_allowed"):
-        return True
-    return None
-
-
 def _defaults(node_type: str, role: str, ratio: str = "16:9", duration: Any = None) -> dict[str, Any]:
     if node_type == "text":
         return {"model": "GVLM 3.1", "settings": {}}
@@ -130,11 +105,6 @@ WORLD_STATE_VISUAL_BLOCKS = {
     "refined_image": "continuity", "state_ref": "continuity",
     "storyboard": "shot_contract", "prompt": "compiled_constraints", "assembly": "timeline",
 }
-
-
-def _state_digest(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
-                                    separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
 
 
 def _world_entry(value, key):

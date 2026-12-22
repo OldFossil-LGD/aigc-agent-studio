@@ -20,16 +20,17 @@ import statistics
 import sys
 from pathlib import Path
 
+try:
+    from ._common import read_json as load
+except ImportError:
+    from _common import read_json as load
+
 
 EXACT_FIELDS = ("model", "modeType", "ratio", "enableSound", "duration")
 COUNT_FIELDS = ("imageList", "audioList")
 BLOCK_FIELDS = ("active_assets", "image_manifest", "output_contract", "timed_beats")
 
 TRANSFERABLE = 0.85
-
-
-def load(path: str) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def mode_of(values):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Prompt AST v2：提示词的语义权威，12 块与模型执行版都从这里渲染。
+"""Prompt AST v2：按镜核对制作 IR 的约束消费路径。
 
 为什么要有它（任务书 T-P2-03 / 不变量 I-14）：
 `block-spec.md` 是人类写作契约，`compile_prompt_packages.py` 是角色语义块，两者此前
@@ -13,7 +13,7 @@
 规则：
   · 每个字段带 `source_decision_ids`；没有来源的字段标 `UNKNOWN`，不冒充已定；
   · 硬约束（locked）必须有消费路径，否则 `CONTRACT_UNCONSUMED_CONSTRAINT`（BLOCK）；
-  · 12 块视图与模型短提示都由 AST 渲染（`--view blocks|model`），不再各自读散字段。
+  · 15 号制作视图从 IR 渲染。18 号 AST 用原 IR 重算核对，不能用旧报告替代。
 
 退出码：0 通过 ｜ 1 有 BLOCK ｜ 2 用法错误
 
@@ -27,8 +27,18 @@ from __future__ import print_function
 import argparse
 import io
 import json
-import os
+from pathlib import Path
 import sys
+
+try:
+    from .production_ir import applies_to_shot as _applies_to_shot, project_value, shot_value, output_conflicts
+except ImportError:
+    from production_ir import applies_to_shot as _applies_to_shot, project_value, shot_value, output_conflicts
+
+try:
+    from ._common import read_json as _load
+except ImportError:
+    from _common import read_json as _load
 
 try:
     from .error_contract import mk_error
@@ -37,8 +47,13 @@ except ImportError:
         from error_contract import mk_error
     except ImportError:
         def mk_error(code, severity, message, path=None, node_id=None, edge_id=None, fix=None, evidence=None):
+            # ★ 兜底副本必须与 `error_contract.mk_error` **同构**（2026-12-19 审计发现）：
+            #   旧版少了 `"evidence"` 键 —— 本体契约里有（`list(evidence or [])`），
+            #   兜底版没有 → 下游按契约读 `err["evidence"]` 会 KeyError。
+            #   触发条件：`error_contract` 不可导入时（单文件调用 / 路径不在包内）。
             return {"code": code, "severity": severity, "message": message, "path": path,
-                    "node_id": node_id, "edge_id": edge_id, "suggested_fix": fix}
+                    "node_id": node_id, "edge_id": edge_id, "suggested_fix": fix,
+                    "evidence": list(evidence or [])}
 
 RC_OK, RC_FAIL, RC_USAGE = 0, 1, 2
 VERSION = "prompt-ast/v2"
@@ -53,19 +68,11 @@ FIELD_SOURCES = {
 }
 
 
-def _applies_to_shot(req, shot_id):
-    selected = req.get("shots")
-    if isinstance(selected, list) and selected and shot_id not in selected:
-        return False
-    parts = str(req.get("field_path") or "").split(".")
-    return not (len(parts) > 1 and parts[0] == "shots" and parts[1] not in ("*", shot_id))
-
-
 def _decision_ids(ir, fields, shot_id=None):
     ids = []
     for req in ir.get("requirements") or []:
         path = str(req.get("field_path") or "")
-        if (shot_id is None or _applies_to_shot(req, shot_id)) and any(f in path for f in fields):
+        if (shot_id is None or _applies_to_shot(req, shot_id)) and any(f in path.split(".") for f in fields):
             ids.append(req.get("requirement_id"))
     return [i for i in ids if i]
 
@@ -94,10 +101,10 @@ def build(ir):
                     ",".join(ap.get("deny") or []) or "-", ap.get("dialogue"))
             elif name == "camera_spec":
                 cam = (shot.get("camera_spec") or {}).get("value") or {}
-                deliv = shot.get("delivery") or {}
                 bits = [str(cam.get(k)) for k in ("shot_size", "camera_angle", "lens") if cam.get(k)]
-                if deliv.get("aspect_ratio"):
-                    bits.append("画幅 %s" % deliv["aspect_ratio"])
+                for key, title in (("aspect_ratio", "画幅"), ("fps", "fps")):
+                    if shot_value(shot, key):
+                        bits.append("%s %s" % (title, shot_value(shot, key)))
                 value = "；".join(bits)
             else:
                 value, _src = _value(shot, name)
@@ -112,6 +119,8 @@ def build(ir):
                          "look_id": ref.get("look_id"),
                          "continuity_state_id": ref.get("continuity_state_id")})
         ast = {"schema_version": VERSION, "shot_id": shot.get("shot_id"),
+               "craft": shot.get("craft") or {}, "delivery": shot.get("delivery") or {},
+               "prompt_constraints": shot.get("prompt_constraints") or [],
                "identity_refs": refs, "fields": fields,
                "constraint_coverage": {"covered": [], "unconsumed_locked_constraints": []}}
         ast["constraint_coverage"] = coverage(ir, ast)
@@ -120,38 +129,60 @@ def build(ir):
             "shots": asts}
 
 
-def _ast_text(ast):
-    parts = []
-    for field in ast.get("fields", {}).values():
-        if field.get("value") not in (None, ""):
-            parts.append(str(field["value"]))
-    return " ".join(parts)
-
-
 def coverage(ir, ast):
     covered, unconsumed = [], []
-    text = _ast_text(ast)
+    literals = {item["requirement_id"]: item for item in ast.get("prompt_constraints") or []}
     for req in ir.get("requirements") or []:
         if not _applies_to_shot(req, ast.get("shot_id")):
             continue
         if not req.get("locked") or req.get("strength") != "hard":
             continue
         rid, op, val = req.get("requirement_id"), req.get("operator"), str(req.get("value"))
-        path = "fields.*"
-        if op in ("contains", "prohibits"):
-            hit = val in text
-        else:  # project 级 equals 由 IR 校验负责，这里记录消费位置
-            hit = True
+        field_path = req.get("field_path") or ""
+        field = field_path.rsplit(".", 1)[-1]
+        path, hit = "fields." + field, False
+        if op == "equals" and field_path.startswith("delivery."):
+            path = "project." + field_path
+            actual = project_value(ir, field_path)
+            hit = actual is not None and actual == req.get("value")
+            if field in ("aspect_ratio", "fps"):
+                path = field_path
+                hit = hit and shot_value(ast, field) == actual
+        elif op == "equals" and field_path.startswith("shots.") and ".delivery." in field_path:
+            path = "delivery." + field
+            actual = shot_value(ast, field_path)
+            hit = actual is not None and actual == req.get("value")
+        elif op in ("contains", "prohibits") and req.get("delivery") != "pending" and val.strip():
+            if rid in literals:
+                evidence = literals[rid]
+                path = "prompt_constraints." + rid
+                hit = evidence["text"] == val and evidence["kind"] == field and bool(evidence["sources"])
+            elif "delivery" not in req:
+                # Hand-authored IR has no package evidence. Only its named field may satisfy the lock.
+                target = (ast.get("fields") or {}).get(field) or {}
+                text = str(target.get("value") or "")
+                if field == "sound":
+                    key = "deny" if op == "prohibits" else "allow"
+                    text = next((x.split("=", 1)[1] for x in text.split("; ") if x.startswith(key + "=")), "")
+                hit = val in text and (op == "contains" or field == "sound")
         row = {"requirement_id": rid, "operator": op, "value": val,
                "ast_path": path, "consumed": hit}
         (covered if hit else unconsumed).append(row if hit else rid)
     return {"covered": covered, "unconsumed_locked_constraints": unconsumed}
 
 
-def validate(aast):
+def validate(aast, ir=None):
     issues = []
-    for ast in aast.get("shots") or []:
+    shots = aast.get("shots") if isinstance(aast, dict) else None
+    if not isinstance(shots, list) or not shots or any(not isinstance(s, dict) for s in shots):
+        return [mk_error("PROMPT_AST_INVALID", "ERROR", "AST 缺少有效镜头", path="shots")]
+    if ir is not None and build(ir) != aast:
+        return [mk_error("PROMPT_AST_STALE", "ERROR", "当前 AST 与 16 号 IR 重新编译结果不一致", path="shots")]
+    for ast in shots:
         sid = ast.get("shot_id")
+        if not sid or not isinstance(ast.get("constraint_coverage"), dict):
+            issues.append(mk_error("PROMPT_AST_INVALID", "ERROR", "缺少镜号或约束记录", node_id=sid))
+            continue
         for name in ("purpose", "camera_spec", "timeline"):
             field = (ast.get("fields") or {}).get(name) or {}
             if field.get("status") != "filled":
@@ -180,11 +211,6 @@ def render_blocks(ast):
              "【9 · 时间线】\n%s" % val("timeline"),
              "【11 · 声音】\n%s" % val("sound")]
     return "\n\n".join(lines)
-
-
-def _load(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def self_test():
@@ -236,23 +262,34 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd")
     b = sub.add_parser("build"); b.add_argument("--ir", required=True); b.add_argument("--out")
     c = sub.add_parser("coverage"); c.add_argument("--ast", required=True)
+    c.add_argument("--ir", help="默认使用同目录的 16_production_ir.json 复算")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.cmd == "build":
+        if output_conflicts([args.ir], [args.out]):
+            print("AST 输出不能覆盖输入 IR", file=sys.stderr)
+            return RC_USAGE
         aast = build(_load(args.ir))
         text = json.dumps(aast, ensure_ascii=False, indent=2, sort_keys=True)
         if args.out:
-            io.open(args.out, "w", encoding="utf-8", newline="\n").write(text + "\n")
+            with io.open(args.out, "w", encoding="utf-8", newline="\n") as output:
+                output.write(text + "\n")
         print(text)
         issues = validate(aast)
+        for issue in issues:
+            print(json.dumps(issue, ensure_ascii=False), file=sys.stderr)
         return RC_FAIL if any(i["severity"] == "ERROR" for i in issues) else RC_OK
     if args.cmd == "coverage":
-        aast = _load(args.ast)
-        issues = validate(aast)
-        print(json.dumps({"issues": issues}, ensure_ascii=False, indent=2))
-        return RC_FAIL if any(i["severity"] == "ERROR" for i in issues) else RC_OK
+        source = Path(args.ir) if args.ir else Path(args.ast).with_name("16_production_ir.json")
+        try:
+            issues = validate(_load(args.ast), _load(source))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            issues = [mk_error("PROMPT_AST_UNVERIFIED", "ERROR", str(exc))]
+        verified = not any(i["severity"] == "ERROR" for i in issues)
+        print(json.dumps({"source_verified": verified, "issues": issues}, ensure_ascii=False, indent=2))
+        return RC_OK if verified else RC_FAIL
     ap.print_help()
     return RC_USAGE
 

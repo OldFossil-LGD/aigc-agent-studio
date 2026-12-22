@@ -22,6 +22,11 @@
 import re
 import sys
 
+try:
+    from ._common import wants_help
+except ImportError:
+    from _common import wants_help
+
 FIELDS = ("时间码", "类别", "具体声音", "挂在哪", "强度", "优先级")
 # ★ "界面" 是合法类别（`sound-design-craft.md` §1 频率分工表里的 UI 层，住 1–12 kHz）——
 #   实测：第一份声音表实例里我把它写成了"界面"，工具原表没有 → 会对一个**正确的类别**报 FAIL。
@@ -60,7 +65,8 @@ def parse(text):
 def lint(path):
     out, fails, warns = [], [], []
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
     except Exception as e:
         print("读不到文件：%s" % e)
         return 2, ""
@@ -215,7 +221,8 @@ def self_test():
     for name, text, want in CASES:
         fd, p = tempfile.mkstemp(suffix=".md")
         os.close(fd)
-        open(p, "w", encoding="utf-8").write(text)
+        with open(p, "w", encoding="utf-8") as handle:
+            handle.write(text)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):        # ★ 自检时收掉 lint 的输出噪音
             got, _ = lint(p)
@@ -236,6 +243,9 @@ def self_test():
 
 
 def main(argv):
+    if wants_help(argv[1:]):
+        print(__doc__)
+        return 0
     if len(argv) == 2 and argv[1] in ("--self-test", "-t"):
         return self_test()
     if len(argv) != 2:

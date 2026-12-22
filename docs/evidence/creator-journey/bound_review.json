@@ -1,0 +1,1260 @@
+{
+  "review_format": "creative-review/v1",
+  "unresolved": [],
+  "task_sha256": "ac5ecfb53013fe2f6cabff8240772623f5a6aa3b19dc3f52d810e69ecb4a84c8",
+  "artifact_sha256": "013809899e9bc54d3dfcc8e2e58ce3339b174fe8217acca8ceb35c2735a9702e",
+  "catalog_sha256": "fde6522fbb0fff4c6b9624821fdfd0ba25824168e0a3c81e9f7b81421db96d82",
+  "context_plan": {
+    "scope": "task_context_plan",
+    "status": "PLAN_ONLY",
+    "reading_compliance": "NOT_EVALUATED",
+    "production_readiness": "NOT_EVALUATED",
+    "generation_authorized": false,
+    "request": {
+      "profile": "prompt_only",
+      "features": [],
+      "intent": {
+        "intent_format": "intent-handoff/v1",
+        "goal": "请只给一条8秒、16:9木刻版画风格的空镜提示词。雨后的空站台，一条红围巾平放在长椅上，整段保持静止。相机固定侧面远景，不推拉摇移，完全无声。不出现人物，也不加字幕、旁白或音乐；不要建画布、生成媒体或上传。",
+        "task_type": "prompt_only",
+        "decisions": {
+          "duration_sec": {
+            "value": 8,
+            "source": "user_explicit",
+            "locked": true
+          },
+          "aspect_ratio": {
+            "value": "16:9",
+            "source": "user_explicit",
+            "locked": true
+          },
+          "visual_style": {
+            "value": {
+              "text": "木刻版画风格",
+              "register": "illustration"
+            },
+            "source": "user_explicit",
+            "locked": true
+          },
+          "shot_count": {
+            "value": 1,
+            "source": "user_explicit",
+            "locked": true
+          },
+          "shot_kind": {
+            "value": "empty",
+            "source": "user_explicit",
+            "locked": true
+          },
+          "sound_mode": {
+            "value": "silent",
+            "source": "user_explicit",
+            "locked": true
+          },
+          "delivery_scope": {
+            "value": "prompt_only",
+            "source": "user_explicit",
+            "locked": true
+          }
+        },
+        "sound": {
+          "mode": "silent",
+          "allowed": [],
+          "forbidden": [
+            "human voices",
+            "dialogue",
+            "narration",
+            "music",
+            "sound effects"
+          ],
+          "source": "user_explicit",
+          "locked": true
+        },
+        "shots": [
+          {
+            "id": "shot_01",
+            "duration_sec": 8,
+            "description": "雨后的空站台，一条红围巾平放在长椅上，整段保持静止。相机固定侧面远景，不推拉摇移，完全无声。不出现人物，也不加字幕、旁白或音乐。",
+            "shot_kind": "empty",
+            "sound": {
+              "mode": "silent",
+              "allowed": [],
+              "forbidden": [
+                "human voices",
+                "dialogue",
+                "narration",
+                "music",
+                "sound effects"
+              ],
+              "source": "user_explicit",
+              "locked": true
+            },
+            "style_notes": "可见刀刻线与木版纹理，墨色浓淡略有起伏，套色边界有轻微的静态错位；红围巾保留为独立红色色块，不把整幅改成黑白，不去掉围巾。"
+          }
+        ],
+        "constraints": [
+          {
+            "id": "c_camera",
+            "kind": "camera",
+            "text": "相机固定侧面远景，不推拉摇移。",
+            "delivery": "prompt",
+            "source": "user_explicit",
+            "locked": true,
+            "shots": [
+              "shot_01"
+            ],
+            "semantics": {
+              "required_any": [
+                "固定侧面远景",
+                "fixed side wide shot",
+                "side view"
+              ],
+              "forbidden": [
+                "推拉",
+                "摇移",
+                "dolly",
+                "pan",
+                "tilt"
+              ]
+            }
+          },
+          {
+            "id": "c_subject",
+            "kind": "visual",
+            "text": "雨后的空站台，一条红围巾平放在长椅上。",
+            "delivery": "prompt",
+            "source": "user_explicit",
+            "locked": true,
+            "shots": [
+              "shot_01"
+            ],
+            "semantics": {
+              "required_all": [
+                "站台",
+                "红围巾",
+                "长椅"
+              ],
+              "forbidden": []
+            }
+          },
+          {
+            "id": "c_static",
+            "kind": "action",
+            "text": "整段保持静止，无运动。",
+            "delivery": "prompt",
+            "source": "user_explicit",
+            "locked": true,
+            "shots": [
+              "shot_01"
+            ],
+            "semantics": {
+              "required_any": [
+                "静止",
+                "still",
+                "no motion"
+              ],
+              "forbidden": [
+                "运动",
+                "moving"
+              ]
+            }
+          },
+          {
+            "id": "c_sound",
+            "kind": "sound",
+            "text": "完全无声；无环境声、无音效、无音乐。",
+            "delivery": "prompt",
+            "source": "user_explicit",
+            "locked": true,
+            "shots": [
+              "shot_01"
+            ],
+            "semantics": {
+              "required_any": [
+                "silent",
+                "无声",
+                "完全无声",
+                "completely silent"
+              ],
+              "forbidden": [
+                "music",
+                "voices",
+                "narration",
+                "ambience",
+                "sound effects"
+              ]
+            }
+          },
+          {
+            "id": "c_negative",
+            "kind": "negative",
+            "text": "不出现人物，也不加字幕、旁白或音乐。",
+            "delivery": "prompt",
+            "source": "user_explicit",
+            "locked": true,
+            "shots": [
+              "shot_01"
+            ],
+            "semantics": {
+              "required_any": [
+                "不出现人物",
+                "无人物",
+                "no people",
+                "No people"
+              ],
+              "forbidden": [
+                "person",
+                "people",
+                "字幕",
+                "subtitle",
+                "narration",
+                "music"
+              ]
+            }
+          }
+        ],
+        "entities": [],
+        "delivery": {
+          "ignition_allowed": false,
+          "requires_media_generation": false,
+          "requires_export": false,
+          "current_task": "生成一条8秒16:9木刻版画风格空镜提示词（仅提示词，草稿）",
+          "stop_point": "停在 shot graph 与 Prompt Package；不生成 05_platform_execution_plan、不生成 08_libtv_command_plan、不建画布、不生成媒体、不上传。"
+        },
+        "notes": "当前任务：仅一条8秒16:9木刻版画风格空镜提示词。停止点：prompt_only，停在图规划与Prompt Package，不产生平台执行/命令计划，不创建画布、不生成媒体、不上传。style_notes 为 Agent 对木刻工艺的提案，不改变用户锁定的风格、红围巾、静止、无声与无人物约束。",
+        "audit": {
+          "proposals": [
+            {
+              "path": "shots[0].style_notes",
+              "source": "agent_proposed",
+              "locked": false,
+              "reason": "Woodcut was supplied as a style name only; this adds minimal process, material, and ink-trace proposal without overriding the locked style or red scarf."
+            }
+          ],
+          "operator_normalization": "Codex removed an Agent-proposal control prefix from creative text, moved provenance to audit, and translated the same material/ink proposal into Chinese; user locks unchanged."
+        }
+      },
+      "reverse_spec": null,
+      "extra_refs": []
+    },
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "d0e43537d316a0a67648a3ddfcb3d8aef0b12ffb79287641b54d18294c75b652",
+        "bytes": 5056
+      },
+      {
+        "path": "references/agent-autonomy.md",
+        "sha256": "cc95978924b139789ea3d02dc5f43dbc5b9b150abc6b37b3a4533f6bdf7f5cd8",
+        "bytes": 25462
+      },
+      {
+        "path": "references/asset-prompt-spec-part2.md",
+        "sha256": "dac8a9bd8f010ba7d59542f1876a954723bfb84cdaf275c46c0fdffacce7048a",
+        "bytes": 7605
+      },
+      {
+        "path": "references/asset-prompt-spec.md",
+        "sha256": "4163a82e5628d925f6dd81c9c124d6c5bd85c0a2b1be55485caee10568856638",
+        "bytes": 21094
+      },
+      {
+        "path": "references/block-camera.md",
+        "sha256": "1bb5810b7acb9214435211c05565dd130c9d39bc63c440dc0d6230b3b2a51887",
+        "bytes": 13145
+      },
+      {
+        "path": "references/camera-movement-library.md",
+        "sha256": "1b671d46f8bd52b8063c0dc85543d39a961f42b90775719efe76865252aa75d1",
+        "bytes": 18643
+      },
+      {
+        "path": "references/context-dependencies.json",
+        "sha256": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef",
+        "bytes": 5320
+      },
+      {
+        "path": "references/context-reading.md",
+        "sha256": "757283e8c18ea089b5244dc7a596376113735b023b791b458f50422bbd7569c3",
+        "bytes": 4611
+      },
+      {
+        "path": "references/craft-delivery-entry.md",
+        "sha256": "67fc4f54a2d85eb59bbf61b63ae709e2a4434c5e4f90125157fe508820ca4316",
+        "bytes": 3167
+      },
+      {
+        "path": "references/delivery-review.md",
+        "sha256": "06583c2cc5c9c90e07733ae6a2c9a7ba0aa3d1aad405b107c037a0d3c436a91d",
+        "bytes": 6621
+      },
+      {
+        "path": "references/direction-reasoning.md",
+        "sha256": "2b22b8be35396b8f8c30d6299dc3a208e5ee6b4e0dd6a7d5995770079c542c51",
+        "bytes": 21545
+      },
+      {
+        "path": "references/governance-law.md",
+        "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4",
+        "bytes": 26898
+      },
+      {
+        "path": "references/motion-control.md",
+        "sha256": "13c3445ea58e479a9f75b02c40415d29673d50d1662831e8a2b639baf7252a8c",
+        "bytes": 20730
+      },
+      {
+        "path": "references/motion-principles.md",
+        "sha256": "1a22cd4152b90717e4685eae6c84cd738d6ff334bdab346e51012865f3784bd1",
+        "bytes": 19798
+      },
+      {
+        "path": "references/physical-feedback.md",
+        "sha256": "f93ad64d0aab7e4c3ed914c6ee0accf20d49edb30fe6395bd4d546ca8287601c",
+        "bytes": 9334
+      },
+      {
+        "path": "references/production-compiler.md",
+        "sha256": "465c805db0df86638e0c3e34ac7ff572693e43794bb96e1f45898aa300eeea85",
+        "bytes": 15033
+      },
+      {
+        "path": "references/prompt-ops.md",
+        "sha256": "1b6883526a7f387c5c460688543931e4cb2f2f1af86b81c4cbaee637c6dbee77",
+        "bytes": 14460
+      },
+      {
+        "path": "references/segmented-shot.md",
+        "sha256": "10ab3a3e4e8fb5a7c062c11790514c2c73c7d48413e2e56d6c58bf122d24be76",
+        "bytes": 17253
+      },
+      {
+        "path": "references/shot-craft-part2.md",
+        "sha256": "f25991da235c9d5bf86a33d010ce4e0c15f7d7ea7d5cbf3f72ff8cc4e109af7e",
+        "bytes": 8032
+      },
+      {
+        "path": "references/shot-craft.md",
+        "sha256": "b92244e8c0935eb5452c297bf2246d01af3d7dd4ccd2e1ba45c57fc423578862",
+        "bytes": 30297
+      },
+      {
+        "path": "references/sound-craft.md",
+        "sha256": "c5893ec372a806702d04fd09b3ece9f50e688a8f27b02d54515466ee3ff1c791",
+        "bytes": 18909
+      },
+      {
+        "path": "references/sound-narrative.md",
+        "sha256": "04c0b0c0e12f54e6e4b1a2e5923a093233a1cbfe977913f425d37a58bff9fbac",
+        "bytes": 10979
+      },
+      {
+        "path": "references/sound-prompt-craft.md",
+        "sha256": "1dacfd1719f9c1659734faad11e7acd8232bb27e1e0b2723529f08d305594eee",
+        "bytes": 16400
+      },
+      {
+        "path": "references/stage1-delivery-entry.md",
+        "sha256": "9e6d88450296b83d57c0a1704dd0f7739a6119b70d9da1ff8c1c234722304338",
+        "bytes": 13051
+      },
+      {
+        "path": "references/style-library-index.md",
+        "sha256": "30bbddb2136e861f6a8fb685fa55504d496e72d9adfcfd8371d31760051c2217",
+        "bytes": 10233
+      },
+      {
+        "path": "references/style-library.md",
+        "sha256": "1919f98d88338ec2eaceba4ffa97e6126625f9c2ba325f428e81ecc2bd39eb69",
+        "bytes": 24601
+      },
+      {
+        "path": "references/style-package-matching.md",
+        "sha256": "4bfc30f631b1e5dbc6b02ec4a94ca2e0028cd659d3be114f9d43d126eb883a88",
+        "bytes": 13450
+      },
+      {
+        "path": "references/stylized-look-craft.md",
+        "sha256": "1f42737ad2fbe2bb2554d273a8672b21b3b206b543bf8eb54bdf6cd54b05e993",
+        "bytes": 15185
+      }
+    ],
+    "features": [
+      "camera",
+      "empty",
+      "look",
+      "motion",
+      "prompting",
+      "silent",
+      "sound",
+      "stylized",
+      "visual"
+    ],
+    "coverage": [
+      {
+        "requirement_id": "decision:duration_sec",
+        "features": [],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:aspect_ratio",
+        "features": [],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:visual_style",
+        "features": [
+          "look",
+          "stylized"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md",
+          "references/style-library-index.md",
+          "references/style-library.md",
+          "references/style-package-matching.md",
+          "references/stylized-look-craft.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:shot_count",
+        "features": [],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:shot_kind",
+        "features": [
+          "empty"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/segmented-shot.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:sound_mode",
+        "features": [
+          "sound",
+          "silent"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/sound-craft.md",
+          "references/sound-narrative.md",
+          "references/sound-prompt-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "decision:delivery_scope",
+        "features": [],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "c_camera",
+        "features": [
+          "camera"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/block-camera.md",
+          "references/camera-movement-library.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/motion-control.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "c_subject",
+        "features": [
+          "visual"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/asset-prompt-spec-part2.md",
+          "references/asset-prompt-spec.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "c_static",
+        "features": [
+          "motion"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/motion-control.md",
+          "references/motion-principles.md",
+          "references/physical-feedback.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "c_sound",
+        "features": [
+          "sound"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/sound-craft.md",
+          "references/sound-narrative.md",
+          "references/sound-prompt-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "c_negative",
+        "features": [
+          "prompting"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "sound",
+        "features": [
+          "sound",
+          "silent"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/sound-craft.md",
+          "references/sound-narrative.md",
+          "references/sound-prompt-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "shot_01:shot_kind",
+        "features": [
+          "empty"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/segmented-shot.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "shot_01:sound",
+        "features": [
+          "sound"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/sound-craft.md",
+          "references/sound-narrative.md",
+          "references/sound-prompt-craft.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "shot_01:silence",
+        "features": [
+          "silent"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/sound-craft.md",
+          "references/sound-narrative.md",
+          "references/stage1-delivery-entry.md"
+        ]
+      },
+      {
+        "requirement_id": "shot_01:style_notes",
+        "features": [
+          "look"
+        ],
+        "source": "structured_intent",
+        "refs": [
+          "SKILL.md",
+          "references/agent-autonomy.md",
+          "references/context-dependencies.json",
+          "references/context-reading.md",
+          "references/craft-delivery-entry.md",
+          "references/delivery-review.md",
+          "references/direction-reasoning.md",
+          "references/governance-law.md",
+          "references/production-compiler.md",
+          "references/prompt-ops.md",
+          "references/shot-craft-part2.md",
+          "references/shot-craft.md",
+          "references/stage1-delivery-entry.md",
+          "references/style-library-index.md",
+          "references/style-library.md",
+          "references/style-package-matching.md"
+        ]
+      }
+    ],
+    "unresolved": [],
+    "applicability_rules": [
+      "user_lock_precedes_craft_default",
+      "silence_overrides_default_ambience",
+      "fixed_camera_not_forced_motion",
+      "stylized_disables_photoreal_defaults"
+    ],
+    "dependency_completeness": "AGENT_MUST_REVIEW_APPLICABILITY",
+    "profile": "prompt_only",
+    "production_support": "NOT_EVALUATED",
+    "source_versions": {
+      "scripts/lib_doctor.py": "e383968c9aef9641afbf3399284b2e38d2e81a49a51b37c3136c52459cb21035",
+      "scripts/production_task_profile.py": "e4f05534f7f04672266fa70c7542dc12dc05882c40f5c19e348f68de99023b02",
+      "scripts/compile_shot_graph.py": "12064fee6ea56a8d69dd1d86e3385a99040080966ff061c07960e0212bdcf083",
+      "schemas/production_contract.schema.json": "d6ddc1d2038deed013baaabf2f89f095ff8f56f6a678931d4569c9104c8dc934",
+      "scripts/compile_production_contract.py": "3d431f4cca2e1f4d05bf95241641a43894e93e8f046eee7029f4ca73abb49ca1",
+      "references/run-sheet-part2.md": "f2ac6e31fbfd25d88cee6eecda3d0e590e8481c8831daf34cf576f77da1be939",
+      "references/run-sheet.md": "a9ff3ad38b7295d22ce26793255e062300830e33058c4c5551311520a2b132f7",
+      "references/run-sheet-part3.md": "1a70fd7a61ab0687c10adf2cdd0eac79ae2874dbc22ff17b32b7245fc1678488",
+      "references/run-sheet-part4.md": "2d83051556cdee397acfe0ffda3edbc475bfac134ae7fea6832415c812a3b792",
+      "references/context-dependencies.json": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef",
+      "scripts/knowledge_routes.py": "978f6c5a9b2ae99c29ab538bdccea72d9f5120e316629afa4d6dff20c4f41321",
+      "scripts/compile_prompt_packages.py": "9458db1986b72d46332f8e55122cd496de34e5feb96717dab628802bd16c9d99"
+    },
+    "bytes": 416912,
+    "plan_fingerprint": "c34dd61a04a1d99196077faf49e5be5d7f58a0aac30e5c63634632c4f229a83c"
+  },
+  "read_receipt": {
+    "session_id": "20261027_000926_848560",
+    "reads": [
+      {
+        "path": "SKILL.md",
+        "sha256": "d0e43537d316a0a67648a3ddfcb3d8aef0b12ffb79287641b54d18294c75b652",
+        "capture_path": "source_000.txt",
+        "complete": true
+      },
+      {
+        "path": "references/agent-autonomy.md",
+        "sha256": "cc95978924b139789ea3d02dc5f43dbc5b9b150abc6b37b3a4533f6bdf7f5cd8",
+        "capture_path": "source_001.txt",
+        "complete": true
+      },
+      {
+        "path": "references/asset-prompt-spec-part2.md",
+        "sha256": "dac8a9bd8f010ba7d59542f1876a954723bfb84cdaf275c46c0fdffacce7048a",
+        "capture_path": "source_002.txt",
+        "complete": true
+      },
+      {
+        "path": "references/asset-prompt-spec.md",
+        "sha256": "4163a82e5628d925f6dd81c9c124d6c5bd85c0a2b1be55485caee10568856638",
+        "capture_path": "source_003.txt",
+        "complete": true
+      },
+      {
+        "path": "references/block-camera.md",
+        "sha256": "1bb5810b7acb9214435211c05565dd130c9d39bc63c440dc0d6230b3b2a51887",
+        "capture_path": "source_004.txt",
+        "complete": true
+      },
+      {
+        "path": "references/camera-movement-library.md",
+        "sha256": "1b671d46f8bd52b8063c0dc85543d39a961f42b90775719efe76865252aa75d1",
+        "capture_path": "source_005.txt",
+        "complete": true
+      },
+      {
+        "path": "references/context-dependencies.json",
+        "sha256": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef",
+        "capture_path": "source_006.txt",
+        "complete": true
+      },
+      {
+        "path": "references/context-reading.md",
+        "sha256": "757283e8c18ea089b5244dc7a596376113735b023b791b458f50422bbd7569c3",
+        "capture_path": "source_007.txt",
+        "complete": true
+      },
+      {
+        "path": "references/craft-delivery-entry.md",
+        "sha256": "67fc4f54a2d85eb59bbf61b63ae709e2a4434c5e4f90125157fe508820ca4316",
+        "capture_path": "source_008.txt",
+        "complete": true
+      },
+      {
+        "path": "references/delivery-review.md",
+        "sha256": "06583c2cc5c9c90e07733ae6a2c9a7ba0aa3d1aad405b107c037a0d3c436a91d",
+        "capture_path": "source_009.txt",
+        "complete": true
+      },
+      {
+        "path": "references/direction-reasoning.md",
+        "sha256": "2b22b8be35396b8f8c30d6299dc3a208e5ee6b4e0dd6a7d5995770079c542c51",
+        "capture_path": "source_010.txt",
+        "complete": true
+      },
+      {
+        "path": "references/governance-law.md",
+        "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4",
+        "capture_path": "source_011.txt",
+        "complete": true
+      },
+      {
+        "path": "references/motion-control.md",
+        "sha256": "13c3445ea58e479a9f75b02c40415d29673d50d1662831e8a2b639baf7252a8c",
+        "capture_path": "source_012.txt",
+        "complete": true
+      },
+      {
+        "path": "references/motion-principles.md",
+        "sha256": "1a22cd4152b90717e4685eae6c84cd738d6ff334bdab346e51012865f3784bd1",
+        "capture_path": "source_013.txt",
+        "complete": true
+      },
+      {
+        "path": "references/physical-feedback.md",
+        "sha256": "f93ad64d0aab7e4c3ed914c6ee0accf20d49edb30fe6395bd4d546ca8287601c",
+        "capture_path": "source_014.txt",
+        "complete": true
+      },
+      {
+        "path": "references/production-compiler.md",
+        "sha256": "465c805db0df86638e0c3e34ac7ff572693e43794bb96e1f45898aa300eeea85",
+        "capture_path": "source_015.txt",
+        "complete": true
+      },
+      {
+        "path": "references/prompt-ops.md",
+        "sha256": "1b6883526a7f387c5c460688543931e4cb2f2f1af86b81c4cbaee637c6dbee77",
+        "capture_path": "source_016.txt",
+        "complete": true
+      },
+      {
+        "path": "references/segmented-shot.md",
+        "sha256": "10ab3a3e4e8fb5a7c062c11790514c2c73c7d48413e2e56d6c58bf122d24be76",
+        "capture_path": "source_017.txt",
+        "complete": true
+      },
+      {
+        "path": "references/shot-craft-part2.md",
+        "sha256": "f25991da235c9d5bf86a33d010ce4e0c15f7d7ea7d5cbf3f72ff8cc4e109af7e",
+        "capture_path": "source_018.txt",
+        "complete": true
+      },
+      {
+        "path": "references/shot-craft.md",
+        "sha256": "b92244e8c0935eb5452c297bf2246d01af3d7dd4ccd2e1ba45c57fc423578862",
+        "capture_path": "source_019.txt",
+        "complete": true
+      },
+      {
+        "path": "references/sound-craft.md",
+        "sha256": "c5893ec372a806702d04fd09b3ece9f50e688a8f27b02d54515466ee3ff1c791",
+        "capture_path": "source_020.txt",
+        "complete": true
+      },
+      {
+        "path": "references/sound-narrative.md",
+        "sha256": "04c0b0c0e12f54e6e4b1a2e5923a093233a1cbfe977913f425d37a58bff9fbac",
+        "capture_path": "source_021.txt",
+        "complete": true
+      },
+      {
+        "path": "references/sound-prompt-craft.md",
+        "sha256": "1dacfd1719f9c1659734faad11e7acd8232bb27e1e0b2723529f08d305594eee",
+        "capture_path": "source_022.txt",
+        "complete": true
+      },
+      {
+        "path": "references/stage1-delivery-entry.md",
+        "sha256": "9e6d88450296b83d57c0a1704dd0f7739a6119b70d9da1ff8c1c234722304338",
+        "capture_path": "source_023.txt",
+        "complete": true
+      },
+      {
+        "path": "references/style-library-index.md",
+        "sha256": "30bbddb2136e861f6a8fb685fa55504d496e72d9adfcfd8371d31760051c2217",
+        "capture_path": "source_024.txt",
+        "complete": true
+      },
+      {
+        "path": "references/style-library.md",
+        "sha256": "1919f98d88338ec2eaceba4ffa97e6126625f9c2ba325f428e81ecc2bd39eb69",
+        "capture_path": "source_025.txt",
+        "complete": true
+      },
+      {
+        "path": "references/style-package-matching.md",
+        "sha256": "4bfc30f631b1e5dbc6b02ec4a94ca2e0028cd659d3be114f9d43d126eb883a88",
+        "capture_path": "source_026.txt",
+        "complete": true
+      },
+      {
+        "path": "references/stylized-look-craft.md",
+        "sha256": "1f42737ad2fbe2bb2554d273a8672b21b3b206b543bf8eb54bdf6cd54b05e993",
+        "capture_path": "source_027.txt",
+        "complete": true
+      }
+    ]
+  },
+  "consideration": [
+    {
+      "domain": "story_direction",
+      "status": "not_applicable",
+      "reason": "单镜空镜且锁定静止、无声、无人物，无剧情推进、对白或转场需求。"
+    },
+    {
+      "domain": "performance",
+      "status": "not_applicable",
+      "reason": "shot_kind 为 empty，负面约束禁止人物、面孔与人体，不存在表演通道。"
+    },
+    {
+      "domain": "camera_space",
+      "status": "applicable",
+      "reason": "固定侧面远景与不推拉摇移是锁定相机约束，提示词中必须保留机位、景别与同族运动排除。"
+    },
+    {
+      "domain": "look_lighting",
+      "status": "applicable",
+      "reason": "木刻版画风格已锁定为 illustration register，提示词不得回退到写实或电影默认模板。"
+    },
+    {
+      "domain": "motion_physics",
+      "status": "applicable",
+      "reason": "整段静止锁定要求排除运动与物理动作，运动来源用于防止默认运镜或动作被加入。"
+    },
+    {
+      "domain": "assets",
+      "status": "applicable",
+      "reason": "站台、长椅、红围巾是可见场景与物件描述，需保持无人物与物件位置；本次不生成资产。"
+    },
+    {
+      "domain": "continuity",
+      "status": "not_applicable",
+      "reason": "单镜且无身份、服装、道具状态变化或跨镜连续性需求；continuity 块是通用模板。"
+    },
+    {
+      "domain": "sound",
+      "status": "applicable",
+      "reason": "silent 已锁定，提示词必须显式禁止人声、环境声、音效与音乐。"
+    },
+    {
+      "domain": "editing_delivery",
+      "status": "applicable",
+      "reason": "delivery_scope 为 prompt_only，只交付提示词正文，不生成执行计划、画布、媒体或导出。"
+    },
+    {
+      "domain": "reverse",
+      "status": "not_applicable",
+      "reason": "当前任务不是反推、复刻、蒸馏或盲测。"
+    },
+    {
+      "domain": "workflow_governance",
+      "status": "applicable",
+      "reason": "所有任务都需遵守治理、来源读取、决策依据与产物绑定边界。"
+    },
+    {
+      "domain": "implementation_publication",
+      "status": "not_applicable",
+      "reason": "用户明确停止在提示词，不创建画布、生成媒体或上传。"
+    }
+  ],
+  "decisions": [
+    {
+      "requirement_ids": [
+        "decision:duration_sec",
+        "decision:aspect_ratio",
+        "decision:shot_count",
+        "decision:sound_mode",
+        "decision:delivery_scope"
+      ],
+      "rationale": "用户显式锁定 8 秒、16:9、单镜、silent 与 prompt_only；草稿 settings/duration 块与这些值一致。证据片段：8秒、16:9。",
+      "task_evidence": [
+        "8秒、16:9"
+      ],
+      "source_evidence": [
+        {
+          "path": "SKILL.md",
+          "quote": "先确认用户要停在哪里；只交提示词就停在提示词，不自动变成画布或成片任务。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "画幅 16:9（横屏）；时长 8 秒。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "decision:visual_style"
+      ],
+      "rationale": "用户显式锁定木刻版画风格，register 为 illustration；实际 visual 块保留该风格，未被写实默认模板覆盖。证据片段：木刻版画风格。",
+      "task_evidence": [
+        "木刻版画风格"
+      ],
+      "source_evidence": [
+        {
+          "path": "references/style-library.md",
+          "quote": "★ 默认值（2026-09-17 用户明确）：未声明特定风格 / 未声明想要风格化镜头时，一律走「系一 · 写实系」。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "木刻版画风格"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "decision:shot_kind",
+        "shot_01:shot_kind"
+      ],
+      "rationale": "用户显式锁定空镜与无人物；实际 material_roles 与 negative 块保留“不出现人物、面孔、人体或身份线索”和“不出现人物，也不加字幕、旁白或音乐。”。证据片段：8秒、16:9木刻版画风格的空镜提示词。",
+      "task_evidence": [
+        "8秒、16:9木刻版画风格的空镜提示词"
+      ],
+      "source_evidence": [
+        {
+          "path": "SKILL.md",
+          "quote": "用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "本镜为空镜：只拍环境与物件，不出现人物、面孔、人体或身份线索。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "c_camera"
+      ],
+      "rationale": "相机必须固定侧面远景且不推拉摇移；实际 visual 块保留该短语并排除运镜。证据片段：相机固定侧面远景，不推拉摇移。",
+      "task_evidence": [
+        "相机固定侧面远景，不推拉摇移"
+      ],
+      "source_evidence": [
+        {
+          "path": "references/context-reading.md",
+          "quote": "固定机位不因运镜建议被换掉；有双人同框锁定时，表演册的正反打建议不能默默拆镜。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "相机固定侧面远景，不推拉摇移。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "c_subject"
+      ],
+      "rationale": "主体短语必须来自用户锁定的站台、红围巾与长椅；实际 visual 块保留“雨后的空站台，一条红围巾平放在长椅上。”。证据片段：雨后的空站台，一条红围巾平放在长椅上。",
+      "task_evidence": [
+        "雨后的空站台，一条红围巾平放在长椅上"
+      ],
+      "source_evidence": [
+        {
+          "path": "SKILL.md",
+          "quote": "用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "雨后的空站台，一条红围巾平放在长椅上。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "c_static"
+      ],
+      "rationale": "整段必须静止无运动；实际 action 块包含明确静止句，未使用画面变化表述。证据片段：整段保持静止。",
+      "task_evidence": [
+        "整段保持静止"
+      ],
+      "source_evidence": [
+        {
+          "path": "SKILL.md",
+          "quote": "用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "整段保持静止，无运动。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "c_sound",
+        "sound",
+        "shot_01:sound",
+        "shot_01:silence"
+      ],
+      "rationale": "完全无声锁定要求禁止人声、环境声、音效与音乐；实际 sound 块显式列出这些禁止项。证据片段：完全无声。",
+      "task_evidence": [
+        "完全无声"
+      ],
+      "source_evidence": [
+        {
+          "path": "references/context-reading.md",
+          "quote": "用户明确无声优先于声音册的默认环境底噪；不把无声改成无对白，不加雨声、人声。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "完全无声；禁止人声、对白、旁白、环境声、拟音、音效、音乐。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "c_negative"
+      ],
+      "rationale": "用户明确禁止人物、字幕、旁白与音乐；实际 negative 块保留该用户句并补充负面约束。证据片段：不出现人物，也不加字幕、旁白或音乐。",
+      "task_evidence": [
+        "不出现人物，也不加字幕、旁白或音乐"
+      ],
+      "source_evidence": [
+        {
+          "path": "SKILL.md",
+          "quote": "用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "不出现人物，也不加字幕、旁白或音乐。"
+        }
+      ]
+    },
+    {
+      "requirement_ids": [
+        "shot_01:style_notes"
+      ],
+      "rationale": "木刻工艺只作为 Agent 提案；实际 visual 块的刀刻线、木版纹理、套色错位与红围巾色块来自 woodcut 材料/套色原文，墨色浓淡按静态油墨不均理解，不加入连续光照、灰阶渐变或帧间重刻。证据片段：木刻版画风格。",
+      "task_evidence": [
+        "木刻版画风格"
+      ],
+      "source_evidence": [
+        {
+          "path": "references/stylized-look-craft.md",
+          "quote": "- **材料签名**：**刀具刻出的直线组与排线**；**黑白二值为主、几乎没有中间调**；**套色错版偏移**（颜色没对齐）；纸张纤维与油墨不均"
+        },
+        {
+          "path": "references/stylized-look-craft.md",
+          "quote": "- **色板写法**：**单色或双色套印**（黑 + 红/蓝）；**套色有轻微错版**；**禁止中间调与渐变**"
+        }
+      ],
+      "applied_to": [
+        {
+          "artifact": "prompt_packages",
+          "text": "可见刀刻线与木版纹理，墨色浓淡略有起伏，套色边界有轻微的静态错位；红围巾保留为独立红色色块，不把整幅改成黑白，不去掉围巾。"
+        }
+      ]
+    }
+  ]
+}

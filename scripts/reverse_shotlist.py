@@ -19,49 +19,72 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import re
 import sys
 import urllib.request
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
-
-try:  # 可选视频后端：pip install aigc-agent-studio[video]
+try:
     import cv2
-    import numpy as np
-except ImportError:  # 缺后端时模块仍可导入，只有入口拒绝运行
+except ImportError:  # optional media dependency
     cv2 = None
+try:
+    import numpy as np
+except ImportError:  # optional media dependency
     np = None
 
+try:
+    from ._common import MissingOptionalDependency, atomic_write_stream, require_modules
+except ImportError:
+    from _common import MissingOptionalDependency, atomic_write_stream, require_modules
 
-VIDEO_BACKEND_HINT = "本功能需要视频后端：pip install aigc-agent-studio[video]"
+_WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", "CLOCK$",
+                     *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10)),
+                     "COM¹", "LPT¹"}
+_MEDIA_DEPS = (("numpy", np), ("opencv-python", cv2))
 
 
-def _require_video_backend():
-    missing = [name for name, mod in (("cv2", cv2), ("numpy", np)) if mod is None]
-    if missing:
-        print("%s（缺 %s）" % (VIDEO_BACKEND_HINT, ", ".join(missing)), file=sys.stderr)
-        return False
-    return True
-
+def safe_download_name(url: str) -> str:
+    """Derive one safe filename from a URL path (no separators or traversal)."""
+    raw_path = unquote(urlsplit(url).path or "").rstrip("/")
+    name = re.split(r"[/\\]", raw_path)[-1] if raw_path else ""
+    name = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]+', "_", name).strip(" .")
+    if len(name) > 200:
+        stem, dot, ext = name.rpartition(".")
+        name = (stem[:200 - len(ext) - 1] + "." + ext) if dot and len(ext) <= 16 else name[:200]
+    name = name.strip(" .")
+    if not name or name in (".", ".."):
+        return "input.mp4"
+    if name.split(".", 1)[0].upper() in _WINDOWS_RESERVED:
+        name = ("_" + name)[:200].rstrip(" .")
+    return name or "input.mp4"
 
 
 def fetch(url: str, workdir: Path) -> Path:
-    name = url.rstrip("/").split("/")[-1].split("?")[0] or "input.mp4"
-    dest = workdir / name
+    if urlsplit(url).scheme not in ("http", "https"):
+        raise ValueError("fetch supports only http(s) URLs")
+    workdir = Path(workdir)
+    workdir.mkdir(parents=True, exist_ok=True)
+    base = workdir.resolve()
+    dest = (base / safe_download_name(url)).resolve()
+    if dest.parent != base:
+        raise ValueError("unsafe download filename derived from URL")
     if dest.exists() and dest.stat().st_size > 0:
         return dest
-    workdir.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": "reverse-shotlist/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
+    with urllib.request.urlopen(req, timeout=120) as response, \
+            atomic_write_stream(dest, "wb") as handle:
         while True:
-            chunk = r.read(1 << 20)
+            chunk = response.read(1 << 20)
             if not chunk:
                 break
-            f.write(chunk)
+            handle.write(chunk)
     return dest
 
 
 def frame_diffs(path: Path, width: int):
+    require_modules(_MEDIA_DEPS)
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise RuntimeError(f"cannot open video: {path}")
@@ -162,8 +185,6 @@ def sample_frame(cap: cv2.VideoCapture, frame_idx: int, width: int):
 
 
 def main() -> int:
-    if not _require_video_backend():
-        return 2
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
@@ -179,6 +200,7 @@ def main() -> int:
     )
     ap.add_argument("--frame-out-width", type=int, default=480)
     args = ap.parse_args()
+    require_modules(_MEDIA_DEPS)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -267,4 +289,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except MissingOptionalDependency as exc:
+        raise SystemExit(str(exc))

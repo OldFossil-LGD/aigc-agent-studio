@@ -10,6 +10,11 @@ import re
 from pathlib import Path
 from typing import Any
 
+try:
+    from ._common import cells as _split_cells
+except ImportError:
+    from _common import cells as _split_cells
+
 
 MARKER_START = "<!-- knowledge-routes:v1 -->"
 MARKER_END = "<!-- /knowledge-routes -->"
@@ -236,7 +241,12 @@ def _resolve_under_root(root, ref):
             if not real.is_relative_to(resolved_root):
                 raise CatalogError("reference escapes skill root: %r" % ref)
     except OSError:
-        pass
+        # ★ 2026-12-19 审计修正：**不能静默跳过**。
+        #   原实现把 `resolve(strict=True)` 的 OSError（典型场景：符号链接指向
+        #   不存在的目标 —— 正是攻击者最常用的构造）当成"检查通过"，
+        #   于是**符号链接逃逸检查被整段绕过**：路径解析仍会走到根外。
+        #   正确做法：解析失败就**当作逃逸处理**（拒绝），而不是放行。
+        raise CatalogError("reference escapes skill root (unresolvable symlink): %r" % ref)
     return target
 
 
@@ -261,10 +271,6 @@ class _Row:
         self.refs = refs
         self.reason = reason
         self.line_no = line_no
-
-
-def _split_cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def _is_separator(cells):
@@ -590,9 +596,7 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
                  reverse_spec=None, extra_refs=()):
     """Plan complete source files, not understanding, readiness or permission."""
     root = Path(skill_root).resolve()
-    request = {"profile": profile, "features": list(features) if not isinstance(features, str)
-               else [features], "intent": intent, "reverse_spec": reverse_spec,
-               "extra_refs": list(extra_refs)}
+    request = {"profile": profile, "intent": intent, "reverse_spec": reverse_spec}
     result = {"scope": "task_context_plan", "status": "INVALID_CONTEXT_PLAN",
               "reading_compliance": "NOT_EVALUATED",
               "production_readiness": "NOT_EVALUATED", "generation_authorized": False,
@@ -601,6 +605,13 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
               "dependency_completeness": "AGENT_MUST_REVIEW_APPLICABILITY"}
 
     try:
+        for name, values in (("features", features), ("extra_refs", extra_refs)):
+            if values is None or isinstance(values, dict):
+                raise CatalogError(name + " must be a sequence of strings")
+            items = [values] if isinstance(values, str) else list(values)
+            if any(not isinstance(item, str) for item in items):
+                raise CatalogError(name + " must contain only strings")
+            request[name] = items
         law = _read_ref_bytes(root, "references/governance-law.md").decode("utf-8")
         if "<!-- reading-policy: task-closure/v1 -->" not in law:
             raise CatalogError("L1 task-closure policy has not been adopted")
@@ -614,7 +625,10 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
                                         "CONSTRAINT_DELIVERY_BY_KIND"))
         if set(meta["constraint_features"]) != kinds:
             raise CatalogError("constraint context mapping is incomplete")
-        if not {"references/context-reading.md", meta_ref}.issubset(meta["common"]):
+        required_common = {"references/context-reading.md", meta_ref,
+                           "references/workflow-delivery-discipline.md",
+                           "references/delivery-review.md"}
+        if not required_common.issubset(meta["common"]):
             raise CatalogError("required context sources are missing")
 
         base = resolve_route(root, profile)
@@ -633,7 +647,7 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
 
         if resolved_profile in ("empty", "silent", "no_dialogue"):
             selected.add(resolved_profile)
-        if resolved_profile == "mirror":
+        if resolved_profile == "mirror" or "mirror" in selected or reverse_spec is not None:
             selected.add("reverse")
         if intent is not None:
             if not isinstance(intent, dict):
@@ -644,11 +658,17 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
             empty_aliases, silent_aliases = _extract_shot_kind_aliases(root)
 
             def kind_features(key, value):
-                kind = str(value or "").strip().lower()
+                if not isinstance(value, str):
+                    raise CatalogError("shot_kind must be a string: " + key)
+                kind = value.strip().lower()
                 if kind in empty_aliases:
                     return ["empty"]
                 if kind in silent_aliases:
                     return ["silent"]
+                if kind == "character":
+                    return ["performance"]
+                if kind == "dialogue":
+                    return ["performance", "sound"]
                 if kind not in ("", "standard"):
                     result["unresolved"].append("unknown shot_kind %s (%s)" % (key, kind))
                 return []
@@ -659,16 +679,32 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
                     return []
                 return ["no_dialogue"] if value else ["sound"]
 
-            for key, decision in (intent.get("decisions") or {}).items():
+            def intent_rows(field):
+                rows = intent.get(field, [])
+                if field == "constraints" and rows is None:
+                    return
+                if not isinstance(rows, list):
+                    raise CatalogError(field + " must be a list")
+                for index, row in enumerate(rows):
+                    if not isinstance(row, dict):
+                        raise CatalogError("%s[%d] must be an object" % (field, index))
+                    yield index, row
+
+            decisions = intent.get("decisions", {})
+            if not isinstance(decisions, dict):
+                raise CatalogError("decisions must be an object")
+            for key, decision in decisions.items():
                 triggers = meta["decision_features"].get(key)
                 if triggers is None:
                     result["unresolved"].append("unmapped decision: " + key)
                     continue
                 triggers = list(triggers)
                 value = decision.get("value") if isinstance(decision, dict) else decision
-                if key == "visual_style" and isinstance(value, dict) and value.get("register") in (
-                        "stylized", "graphic", "illustration"):
-                    triggers.append("stylized")
+                if key == "visual_style" and isinstance(value, dict) and "register" in value:
+                    if value["register"] in ("stylized", "graphic", "illustration"):
+                        triggers.append("stylized")
+                    elif value["register"] != "photoreal":
+                        result["unresolved"].append("unknown visual_style register")
                 elif key == "no_dialogue":
                     triggers = dialogue_features("decision:" + key, value)
                 elif key == "shot_kind":
@@ -678,12 +714,16 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
                 cover("decision:" + key, triggers)
             if "no_dialogue" in intent:
                 cover("no_dialogue", dialogue_features("no_dialogue", intent["no_dialogue"]))
-            for i, constraint in enumerate(intent.get("constraints") or []):
+            for i, constraint in intent_rows("constraints"):
                 key = constraint.get("id") or "constraint:%d" % i
                 kind = constraint.get("kind")
                 triggers = meta["constraint_features"].get(kind)
                 if triggers is None:
                     result["unresolved"].append("unmapped requirement %s (%s)" % (key, kind))
+                elif kind == "action" and "fight" in selected:
+                    # Static and everyday action locks share this kind. Include
+                    # fight-specific evidence only when the director selected it.
+                    cover(key, [*triggers, "fight"])
                 else:
                     cover(key, triggers)
             def cover_state(key, values):
@@ -710,31 +750,39 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
             if "world_state_initial" in intent:
                 cover_state("world_state_initial", intent["world_state_initial"])
             project_sound = intent.get("sound")
-            if project_sound:
+            if project_sound is not None:
                 if not isinstance(project_sound, dict):
                     raise CatalogError("project sound must be an object")
                 cover("sound", ["sound"] + (["silent"] if project_sound.get("mode") == "silent" else []))
-            for i, shot in enumerate(intent.get("shots") or []):
+            for i, shot in intent_rows("shots"):
                 key = str(shot.get("id") or i)
                 if "world_state_delta" in shot:
                     cover_state(key + ":world_state_delta", shot["world_state_delta"])
                 if "world_state_refs" in shot:
                     cover(key + ":world_state_refs", ["continuity"])
-                kind = str(shot.get("shot_kind") or shot.get("kind") or "").lower()
+                kind = shot.get("shot_kind", "")
+                if kind == "":
+                    kind = shot.get("kind", "")
+                shot_features = kind_features(key, kind)
                 if kind:
-                    cover(key + ":shot_kind", kind_features(key, kind))
+                    cover(key + ":shot_kind", shot_features)
                 if "no_dialogue" in shot:
                     cover(key + ":no_dialogue", dialogue_features(key, shot["no_dialogue"]))
                 shot_sound = shot.get("sound")
-                if shot_sound:
+                if shot_sound is not None:
                     if not isinstance(shot_sound, dict):
                         raise CatalogError("shot sound must be an object")
                     cover(key + ":sound", ["sound"])
-                if kind in silent_aliases or (shot_sound or {}).get("mode") == "silent":
+                if "silent" in shot_features or (shot_sound or {}).get("mode") == "silent":
                     cover(key + ":silence", ["silent"])
                 for field, feature in meta["craft_features"].items():
                     if shot.get(field):
-                        cover(key + ":" + field, [feature])
+                        # Style details also occur in photoreal shots. Only the
+                        # register or an explicit feature selects stylized rules.
+                        triggers = [feature]
+                        if field == "style_detail" and "stylized" in selected:
+                            triggers.append("stylized")
+                        cover(key + ":" + field, triggers)
                 if shot.get("asset_refs") is not None:
                     cover(key + ":asset_refs", ["assets", "continuity"])
             if intent.get("entities"):
@@ -760,9 +808,11 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
             if not details["features"] or selected.intersection(details["features"]):
                 result["applicability_rules"].append(rule)
                 refs.update(details["refs"])
-        refs.update(extra_refs)
+        refs.update(request["extra_refs"])
 
         if "reverse" in selected:
+            if reverse_spec is not None and not isinstance(reverse_spec, dict):
+                raise CatalogError("reverse declaration must be an object")
             spec = reverse_spec or {}
             for key in ("mode", "deliverable", "source_access"):
                 if not spec.get(key):
@@ -781,8 +831,14 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
                     "source_replica: original access unresolved; contract sections2/3 conflict for copies")
             if mode == "copy_reverse" and access not in ("copy_readback", "original_readback"):
                 result["unresolved"].append("copy readback has not been declared")
-            if str(profile) in ("source_replica", "copy_reverse") and mode != profile:
+            alias = str(profile).strip().lower()
+            mode_alias = alias in ("source_replica", "copy_reverse")
+            if mode_alias and mode != alias:
                 result["unresolved"].append("reverse alias contradicts declared mode")
+            # A mode alias selects the mirror reading list, not the deliverable.
+            if ("mirror" in selected or (resolved_profile == "mirror" and not mode_alias)) and (
+                    spec.get("deliverable") == "production_plan"):
+                result["unresolved"].append("mirror contradicts declared production_plan")
             result["declared_reverse_spec"] = spec
             result["fidelity_permission"] = "NOT_EVALUATED"
 
@@ -828,7 +884,9 @@ def plan_context(skill_root, profile, features=(), *, intent=None,
 
 def check_read_evidence(skill_root, plan, receipt, capture_root, session_id):
     """Validate source captures only; never certify that an Agent understood."""
-    request = plan.get("request") or {}
+    request = plan.get("request") if isinstance(plan, dict) else None
+    if not isinstance(request, dict):
+        request = {}
     fresh = plan_context(skill_root, request.get("profile"),
                          request.get("features", ()), intent=request.get("intent"),
                          reverse_spec=request.get("reverse_spec"),
@@ -846,7 +904,7 @@ def check_read_evidence(skill_root, plan, receipt, capture_root, session_id):
         return dict(base, status="READS_REQUIRED")
     mapping = {}
     for row in reads:
-        if not isinstance(row, dict) or row.get("path") in mapping:
+        if not isinstance(row, dict) or not isinstance(row.get("path"), str) or row["path"] in mapping:
             return dict(base, status="READS_REQUIRED", failures=["invalid or duplicate read record"])
         mapping[row.get("path")] = row
     root = Path(capture_root).resolve()
@@ -870,7 +928,8 @@ def _context_main():
     import argparse
     parser = argparse.ArgumentParser(description="AIGC source-context planning; no production or generation")
     parser.add_argument("--profile")
-    parser.add_argument("--feature", action="append", default=[])
+    parser.add_argument("--feature", action="append", default=[],
+                        help="Repeat for applicable features, including opening for a new story and fight for combat")
     parser.add_argument("--extra-ref", action="append", default=[])
     parser.add_argument("--intent")
     parser.add_argument("--reverse-spec")

@@ -19,54 +19,42 @@ import argparse
 import json
 import re
 import subprocess
-
-try:
-    from . import proc
-except ImportError:  # 作为脚本直接运行时
-    import proc
 from pathlib import Path
 
-import sys
-
-try:  # 可选视频后端：pip install aigc-agent-studio[video]
+try:
     import cv2
-    import imageio_ffmpeg
-except ImportError:  # 缺后端时模块仍可导入，只有入口拒绝运行
+except ImportError:  # optional media dependency
     cv2 = None
+try:
+    import imageio_ffmpeg
+except ImportError:  # optional media dependency
     imageio_ffmpeg = None
 
+try:
+    from ._common import MissingOptionalDependency, require_modules
+except ImportError:
+    from _common import MissingOptionalDependency, require_modules
 
-VIDEO_BACKEND_HINT = "本功能需要视频后端：pip install aigc-agent-studio[video]"
 
-
-def _require_video_backend():
-    missing = [name for name, mod in (("cv2", cv2), ("imageio_ffmpeg", imageio_ffmpeg)) if mod is None]
-    if missing:
-        print("%s（缺 %s）" % (VIDEO_BACKEND_HINT, ", ".join(missing)), file=sys.stderr)
-        return False
-    return True
-
+_MEDIA_DEPS = (("opencv-python", cv2), ("imageio-ffmpeg", imageio_ffmpeg))
 
 
 def ffmpeg_scene_times(video: Path, scene: float) -> list[float]:
+    require_modules(_MEDIA_DEPS)
     exe = imageio_ffmpeg.get_ffmpeg_exe()
-    finished = proc.run(
+    proc = subprocess.run(
         [exe, "-hide_banner", "-i", str(video),
          "-filter:v", f"select='gt(scene,{scene})',showinfo", "-f", "null", "-"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        timeout=proc.FFMPEG,
     )
-    if finished.returncode != 0:
-        detail = (finished.stderr or finished.stdout or b"").decode("utf-8", "replace")
-        raise RuntimeError("ffmpeg scene detection failed (rc=%d): %s"
-                           % (finished.returncode, detail[-500:]))
-    text = finished.stdout.decode("utf-8", "replace")
+    text = proc.stdout.decode("utf-8", "replace")
     return sorted(float(m) for m in re.findall(r"pts_time:([0-9.]+)", text))
 
 
 def contact_sheet(video: Path, times: list[float], out: Path, width: int = 240):
     """For each time, one strip: frame-2 / frame-1 / frame / frame+1 (at 30fps)."""
+    require_modules(_MEDIA_DEPS)
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     strips = []
@@ -96,8 +84,6 @@ def contact_sheet(video: Path, times: list[float], out: Path, width: int = 240):
 
 
 def main() -> int:
-    if not _require_video_backend():
-        return 2
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--shots", required=True)
@@ -105,6 +91,7 @@ def main() -> int:
     ap.add_argument("--scene", type=float, default=0.30)
     ap.add_argument("--tol", type=float, default=0.25)
     args = ap.parse_args()
+    require_modules(_MEDIA_DEPS)
 
     video = Path(args.video)
     out = Path(args.out)
@@ -112,11 +99,7 @@ def main() -> int:
 
     shots = json.loads(Path(args.shots).read_text(encoding="utf-8"))
     cv2_cuts = [s["start"] for s in shots][1:]
-    try:
-        ff_cuts = ffmpeg_scene_times(video, args.scene)
-    except (OSError, RuntimeError) as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+    ff_cuts = ffmpeg_scene_times(video, args.scene)
 
     def nere(a: float, seq: list[float]) -> bool:
         return any(abs(a - b) <= args.tol for b in seq)
@@ -147,4 +130,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except MissingOptionalDependency as exc:
+        raise SystemExit(str(exc))

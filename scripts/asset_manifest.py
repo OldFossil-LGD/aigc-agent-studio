@@ -29,6 +29,11 @@ import os
 import re
 import sys
 
+try:
+    from ._common import read_json as load
+except ImportError:
+    from _common import read_json as load
+
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN = 0, 1, 2, 3, 4
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,11 +65,6 @@ def _err(code, msg, **where):
     row = {"code": code, "message": msg}
     row.update({k: v for k, v in where.items() if v is not None})
     return row
-
-
-def load(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def _list(doc, key):

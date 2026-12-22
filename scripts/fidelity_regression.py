@@ -7,14 +7,17 @@ Read-only. No LibTV call, no generation.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 try:
     from .source_fidelity_lint import evaluate
     from .make_fidelity_fixtures import DERIVATIONS
+    from ._common import wants_help
 except ImportError:
     from source_fidelity_lint import evaluate
     from make_fidelity_fixtures import DERIVATIONS
+    from _common import wants_help
 
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "evals" / "fidelity"
@@ -86,4 +89,7 @@ def run() -> int:
 
 
 if __name__ == "__main__":
+    if wants_help(sys.argv[1:]):
+        print(__doc__)
+        raise SystemExit(0)
     raise SystemExit(run())

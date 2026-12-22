@@ -39,6 +39,11 @@ import os
 import re
 import sys
 
+try:
+    from ._common import blocks_with_flags as split_blocks, wants_help
+except ImportError:
+    from _common import blocks_with_flags as split_blocks, wants_help
+
 # ---------- 退出码 ----------
 RC_OK = 0
 RC_HIT = 1          # 检出（WARN 级）
@@ -244,23 +249,6 @@ def _is_template_note(text):
 
 
 # ========== 解析 ==========
-
-def split_blocks(text):
-    """返回 ([块文本…], 围栏是否成对)。"""
-    blocks, cur, in_block = [], [], False
-    for line in text.split("\n"):
-        if line.strip().startswith("```"):
-            if in_block:
-                blocks.append("\n".join(cur))
-                cur = []
-            in_block = not in_block
-            continue
-        if in_block:
-            cur.append(line)
-    if in_block:
-        blocks.append("\n".join(cur))
-    return blocks, (not in_block)
-
 
 # 行内代码句：风格库的「可写句式」形态，以及各文件里的「写法 / 不要写」示范句。
 # 只认带标签的行、跳过表格行与围栏标记，并要求长度 ≥6 且含中文
@@ -563,6 +551,9 @@ def list_blocks(path):
 
 
 def main(argv):
+    if wants_help(argv[1:]):
+        print(__doc__)
+        return 0
     args = [a for a in argv[1:]]
     if not args:
         sys.stderr.write(__doc__)

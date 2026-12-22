@@ -1,7 +1,7 @@
 # LibTV 网页端请求形状与任务端点（客户端侧 API 契约）
 
 > **来源**：登录态编辑器 bundle（146 个脚本）静态阅读（**一手 · 2026-10-15 读**）。
-> **为什么单列**：`libtv-cli-env-binding.md`（280 行）· `libtv-billing.md`（274）· `libtv-ignite-ops-fields.md`（271）都已接近上限，而这块内容自成一类——**网页端每条任务接口"发什么字段、走哪个 host、失败怎么处理"**。
+> **新建本册时单列的原因**：`libtv-cli-env-binding.md`（280 行）· `libtv-billing.md`（274）· `libtv-ignite-ops-fields.md`（271）都已接近上限，而这块内容自成一类——**网页端每条任务接口"发什么字段、走哪个 host、失败怎么处理"**。
 > **读完回哪**：`libtv-ignite-ops-fields.md`（点火字段）· `libtv-billing.md`（报价）· `libtv-cli-env-binding.md`（CLI 侧）。 **失败语义（鉴权过期 / 静默错误 / 请求装饰）→ `libtv-web-client-errors.md`。**
 
 ---

@@ -1,0 +1,11 @@
+{
+  "status": "REVIEW_REJECTED",
+  "delivery_ready": false,
+  "failures": [
+    "Source excerpt is not in current original text"
+  ],
+  "creative_quality_verified": false,
+  "media_quality_verified": false,
+  "generation_authorized": false,
+  "scope": "Source and decision evidence consistency; not proof of understanding or artistic quality"
+}

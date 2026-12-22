@@ -32,13 +32,19 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 # ---------- 退出码 ----------
 try:
     from .knowledge_routes import CatalogError, library_index_text
 except ImportError:
     from knowledge_routes import CatalogError, library_index_text
+
+try:
+    from ._common import (blocks_with_lineno as _split_blocks, die, read,
+                          run as _run, wants_help)
+except ImportError:
+    from _common import (blocks_with_lineno as _split_blocks, die, read,
+                         run as _run, wants_help)
 
 RC_OK = 0      # 全过且扫到了东西
 RC_FAIL = 1    # 有结构 FAIL
@@ -47,16 +53,6 @@ RC_EMPTY = 3   # 扫描对象为空（没验到，≠ 通过）
 RC_WARN = 4    # 只有 WARN
 
 # ---------- 通用 ----------
-
-def read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def die(msg, code=RC_USAGE):
-    sys.stderr.write(msg + "\n")
-    sys.exit(code)
-
 
 # ---------- timeline ----------
 # 用途：校验**排镜表**的「时长」列（规划层）。
@@ -241,6 +237,87 @@ IN_PROGRESS = ("已经在", "正在", "半途", "到一半", "抬到一半", "�
                "尚未", "还没", "刚要", "正要", "刚动", "延续")
 POSED_HOLD = ("站好", "端正地站", "站得端正", "站定", "两手都放在", "预备好",
               "等待", "等他", "静立", "伫立", "笔直地站")
+
+# ★ 动作戏的**接触三选一**（`fight-craft.md` §1）：命中 / 格挡 / 落空。
+#   击打动词只收**明确的动作短语**（不收"打光/打算/打开"那类常用词，避免假阳性）；
+#   对抗语境词用来确认这一镜真的在打斗（"打一拳"不是打斗）。
+STRIKE_VERBS = ("挥拳", "出拳", "重拳", "一拳打", "踢中", "踢向", "砸向", "劈向",
+                "砍向", "刺向", "挥刀", "抡起", "打过去", "扑上去", "拳风")
+FIGHT_CONTEXT = ("交手", "对打", "打斗", "搏斗", "交锋", "过招", "攻击", "防守",
+                 "格挡", "兵刃", "刀锋", "拳锋", "棍影", "缠斗", "反击")
+CONTACT_THREE = ("命中", "格挡", "落空", "打空", "架住", "挡开", "扑空", "擦过", "蹭到")
+
+# ★ **归属律**（`fight-craft.md` §1·补·3 法则 3）：群剑 / 箭雨 / 法器 / 能量体
+#   必须写明**操控者与数量**——"无主飞行物乱飞"是模型默认行为。
+#   ⚠️ 判据必须**收窄**（E23：误报比漏报更隐蔽）：
+#     ① 只在**确实写成群发**时查（复数式名词），单发（"一剑刺来"）不查；
+#     ② 归属线索必须在**同一句内、与群发物邻近**——不能拿全篇任意人称代词充数
+#        （正文必然有"他"，那样这条检查永远不会触发）。
+#     ③ 认可的归属线索只有两类：**操控动词**（射/放/引…）或**数量词**紧邻群发物。
+SWARM_NOUNS = ("群剑", "剑雨", "箭雨", "飞剑", "群箭", "飞针", "袖箭", "飞蝗",
+               "能量团", "碎石群", "弹幕", "飞石", "群马", "兽群", "蜂群", "虫群")
+SWARM_OWNER_RE = re.compile(
+    r"(射|放|抛|掷|撒|挥|召|唤|催|弹|引|掷出|射出|放出|催动)"
+    r"[^。；！？\n]{0,8}(" + "|".join(SWARM_NOUNS) + ")"
+    r"|(\d+|数|几|余|数十|上百|十几|二十|三十|数十柄|数十支)"
+    r"[一-龥]{0,4}(" + "|".join(SWARM_NOUNS) + ")")
+
+# ★ **混音台参数**（`light-and-sound-stage.md` §2.3）：禁写 Hz / 赫兹 / 分贝 / dB / EQ / 低通 / 高通。
+#   模型不读这些参数，写了也不产生对应混音——只查【声音】块，且排除否定语境。
+MIX_PARAM = ("Hz", "HZ", "hz", "赫兹", "分贝", "dB", "DB", "EQ", "低通", "高通",
+              "分贝值", "dbFS")
+
+# ★ 内部机位代号（`spatial-blueprint.md` §1·补）：执行块内必须展开为地标描述。
+CAM_CODE_RE = re.compile(r"机位[ \t]*[：:]?[ \t]*[A-ZＡ-Ｚ](?![A-Za-zＡ-Ｚａ-ｚ])|"
+                         r"(?<![A-Za-zＡ-Ｚａ-ｚ])[A-ZＡ-Ｚ][ \t]*位(?!置)")
+LOCK_LINE = re.compile(r"(?:【(?:一致性|角色)?锁定串】[ \t]*[:：]?|锁定串[ \t]*[:：])"
+                       r"([^。；;\n]*)")
+TIMELINE_MARKER = re.compile(r"触发\s*(?:——|[:：])|(?:@|第)?\s*\d+(?:\.\d+)?\s*(?:秒|s\b)")
+RECEIPT_FIELDS = ("语言", "时长", "节奏", "风格", "画幅", "分段", "锚点", "处理")
+RECEIPT_SOURCES = ("用户指定", "用户确认推荐", "用户授权代定", "本任务沿用")
+
+
+# ★ **正交正视**（`scene-and-prop-plates.md` §1·2）：正交把物件压成平面轮廓，
+#   前后视角边界消失，**模型补全时容易对称复制** —— 这正是"一把刀画成双刀"的成因。
+ORTHO_WORDS = ("正交正视", "正交视图", "orthographic", "front orthographic", "正投影")
+# ★ 场景资产里的"人"（`scene-and-prop-plates.md` §1·1）：场景图里人被固化成场景一部分，
+#   每镜多一个人。只查**正向句**，否定语境豁免。
+#   ★ 词表覆盖三种写法：**名词**（人物/人影）· **数量+人**（三个人/两人）· **动作短语**（有人/路人）。
+SCENE_PEOPLE = ("人物", "人影", "剪影", "人手", "有人", "路人", "群演", "行人",
+                "人站", "站着的人", "坐着的人", "背影的人",
+                "一人", "两人", "三人", "四个人", "几个人", "多人",
+                "人们", "人群", "人群密度")
+# ★ 资产母版提示词的**占位符残留**（`master-skeleton-and-receipts.md` §3）
+#   `<此处插入锁定串>` 这类占位行抄进提示词，**模型会当正文读**。
+PLACEHOLDER_RE = re.compile(r"[<\[]\s*[^>\]\n]{0,40}(此处|待填|插入|待定|待确认|TODO|XXX)[^>\]\n]{0,20}[>\]]")
+# ★ **修复通道**必须写清的三句（`master-skeleton-and-receipts.md` §5）
+#   缺了就会把活人修成蜡像：去噪→毛孔没了；去斑→血色没了；提亮→冷白皮。
+REPAIR_REQUIREMENTS = {
+    "保留血色": ("保留原图的皮肤血色", "保留血色", "保留皮肤血色"),
+    "保留自然反光": ("自然油光", "皮肤反光", "皮脂反光"),
+    "不新增身份特征": ("不擅自添加", "不擅自加瑕疵", "不新增痣"),
+    "保持原肤色": ("不把肤色修白", "不修白", "维持肤色", "保持原肤色"),
+}
+
+# ★ 接触动作的触点与支撑（`generation-and-splice.md` §1·2）
+CONTACT_ACTS = ("抓住", "抓住的", "握住", "扶着", "托住", "承托", "端着", "捧着",
+                "抱着", "背着", "扛着", "拎着", "提着一", "拽着", "扯住", "搀着")
+SUPPORT_WORDS = ("支撑", "支点", "承重", "撑住", "蹬地", "后足蹬", "重心压低",
+                "重心后移", "重心后坐", "重心稳住", "重心下沉", "重心转移",
+                "重心偏移", "重心落在", "重心靠", "抵住", "顶住", "借力")
+
+# ★ 美型/抛光族正向词（`asset-realism.md` §二 / §三）
+#   美型族＝模型默认的"美型平均脸"；抛光族＝磨皮/滤镜那套"精致但不像活人"。
+#   **只查正向句**：这些词写在负面清单里是"要避免的东西"，不查（与空话词检查同一条纪律）。
+BEAUTY_WORDS = ("网红脸", "锥子脸", "瓜子脸", "鹅蛋脸", "高鼻尖", "尖下巴",
+                "明星脸", "冷白皮", "瓷白", "象牙白", "蜡像", "磨皮", "精修",
+                "水光肌", "通透感", "无瑕")
+
+# ★ 复制测试：指向**正文之外**的指代（`workflow-delivery-discipline.md` §二.4）
+#   "见【时间线】"这类**块内交叉引用**合法（12 块整份一起投喂），故不查；
+#   查的是"同上/见上/如前所述"——**被指代的内容不在这一份提示词里**，复制出去就丢了。
+EXTERNAL_REF = ("同上", "见上", "如前所述", "如上所述", "见前文", "前面提到",
+                "前文提到", "如前文", "同上所述", "见设定卡", "按确认卡", "见空间示意", "承接上段")
 # ★ 块内**不许出现装饰符号**（2026-09-17 立 · 用户："请你不要随便加这种符号"）。
 #   实测：我自己的稿子在提示词块内塞了大量 markdown 强调 **（最严重的一稿 142 处）——
 #   **那些星号会被模型当作提示词正文读进去**，既是噪声、也违反"块内只有提示词本身"的口径。
@@ -569,22 +646,6 @@ AUDIO_KEYS = ["声音", "无配乐", "环境音", "现场音", "[SFX", "音效"]
 END_PAT = re.compile(r"(?:^|\n)\s*(?:【[^】\n]{0,12})?(?:结尾|留白)")
 
 
-def _split_blocks(text):
-    """返回 [(起始行号, 块内容)]。"""
-    blocks, cur, start, in_block = [], [], 0, False
-    for i, line in enumerate(text.split("\n"), 1):
-        if line.strip().startswith("```"):
-            if not in_block:
-                in_block, start, cur = True, i + 1, []
-            else:
-                blocks.append((start, "\n".join(cur)))
-                in_block = False
-            continue
-        if in_block:
-            cur.append(line)
-    return blocks, in_block
-
-
 def _is_spec_doc(path, text):
     """判定这是不是**技能库的规格文档**（而非交付物提示词文件）。
 
@@ -606,6 +667,33 @@ def _is_spec_doc(path, text):
                 return True
     head = "\n".join(text.split("\n")[:6])
     return "何时读" in head or "读完回" in head
+
+
+def _receipt_warnings(text):
+    """核对实际出现的条件回执，预览及无需回执的稿件不触发。"""
+    warnings = []
+    for match in re.finditer(r"【条件回执】([^\n]*(?:\n[ \t]*[|｜][^\n]*)*)", text):
+        fields = {}
+        for item in re.split(r"[|｜]", match.group(1)):
+            pair = re.split(r"[：:]", item, maxsplit=1)
+            if len(pair) == 2:
+                key, value = (part.strip() for part in pair)
+                if key in fields:
+                    warnings.append("条件回执重复声明「%s」" % key)
+                fields[key] = value
+        if fields.get("确认") not in ("已确认", "用户免确认"):
+            warnings.append("条件回执缺有效确认状态，请核对本次用户决定")
+        for key in RECEIPT_FIELDS:
+            value = fields.get(key, "")
+            source = re.fullmatch(r"(.+?)[（(]([^（）()]+)[）)]", value)
+            allowed = RECEIPT_SOURCES
+            if key == "处理":
+                allowed += ("技能默认",)
+            if key == "分段":
+                allowed += ("技能判断",)
+            if not source or not source[1].strip() or source[2].strip() not in allowed:
+                warnings.append("条件回执「%s」缺值或来源无效，按 opening-confirm.md §4 核对" % key)
+    return warnings
 
 
 def cmd_blocks(path, asset=False, storyboard=False):
@@ -652,6 +740,7 @@ def cmd_blocks(path, asset=False, storyboard=False):
     print("文件：%s" % path)
     print("提示词块：%d 个\n" % len(blocks))
 
+    warns.extend(_receipt_warnings(text))
     for start, body in blocks:
         label = "L%d" % start
         # 元说明
@@ -729,8 +818,42 @@ def cmd_blocks(path, asset=False, storyboard=False):
                     live += [w for w in style_w if w in s]
                 if live:
                     warns.append("%s 出现风格化词（%s）却**没有显式风格声明**——本库默认：**未声明即走写实系**"
-                                 "（`style-library.md` §二）；要么补一句风格声明，要么删掉这些词"
-                                 % (label, " / ".join(sorted(set(live))[:3])))
+                                 "（`style-library.md` §二）；要么补一句风格声明，要么删掉这些词"                                 % (label, " / ".join(sorted(set(live))[:3])))
+
+        # ★ 资产登记层两条（`asset-registry.md`）：① 锁定串项数不足 · ② 五格版式去头/带头写反
+        #   ① 依据 `asset-registry.md` §3：锁定串须 ≥6 项、≥2 项可辨、且**逐字稳定**。
+        #      只查「角色资产设定图」类——场景/道具没有锁定串。
+        #      ⚠️ 收窄：**逗号分隔的项数**才算数（"28岁男性，窄长脸，…" 这样数），
+        #      否则一句带三个逗号的长句会被误算成三项。
+        #   ② 依据 `asset-registry.md` §4·补：五格卡正面/侧面全身**去头**、背面**带头**——
+        #      写反了模型会画成"六个人"或"永远看不见后脑"。
+        if asset:
+            # 逐条核对标明的锁定串，正文和其他分区的逗号不得充数。
+            for lock in LOCK_LINE.finditer(body):
+                items = [v.strip() for v in re.split(r"[,，]", lock[1]) if v.strip()]
+                if len(items) < 6:
+                    warns.append("%s 角色锁定串只有 **%d 项**（要求 ≥6），另需人工核对 ≥2 项可辨特征"
+                                 "（asset-registry.md §3）" % (label, len(items)))
+            # 五格版式：**行级**判断——写「正面全身 带头」或「背面全身 去头」= 写反
+            #   （不能用全篇搜：背面那行写"带头"会把正确的正面格也误判）
+            if "五格" in body:
+                _bad = []
+                for _ln in body.split("\n"):
+                    if "全身" not in _ln:
+                        continue
+                    _head = ("带头" in _ln) or ("有头" in _ln)
+                    _noh = ("去头" in _ln) or ("无头" in _ln)
+                    if _head and _noh:
+                        continue
+                    if ("正面" in _ln or "侧面" in _ln) and _head:
+                        _bad.append("正面/侧面全身写成「带头」")
+                    if "背面" in _ln and _noh:
+                        _bad.append("背面全身写成「去头」")
+                if _bad:
+                    warns.append("%s 五格版式的**去头/带头写反**（%s）——正面与侧面全身必须**去头**、"
+                                 "背面必须**带头**（不对称是刻意的，为的是锁服装结构不锁脸）；"
+                                 "写反会让模型把全身格画成另一张脸或把背面画成无后脑"
+                                 "（`asset-registry.md` §4·补）" % (label, "、".join(_bad[:2])))
 
         # ★ 模块归属（2026-09-17 用户要求"有些内容出现在两个模块里了，确定哪些内容只在哪些模块里"）
         #   依据 `block-spec.md` §三·补 内容归属与去重表。只查两条最确定、最常犯的：
@@ -868,6 +991,103 @@ def cmd_blocks(path, asset=False, storyboard=False):
                              "**没有环境层，场景在声学上是死的：画面在动，声场是空的。**"
                              "补一句环境签名（这是哪、这个空间'什么都没发生'时有什么声），"
                              "并且**先写环境、后写事件**（`sound-prompt-craft.md` §1/§3）" % label)
+
+        # ★ ⑧ 混音参数禁令（`light-and-sound-stage.md` §2.3）
+        #   依据：**禁写 Hz / 赫兹 / 分贝 / dB / EQ / 低通 / 高通**——那是混音台参数，
+        #   **模型不读、也不会照此混音**；写了反而占位置、挤掉真正的可听描述。
+        #   ★ 收窄：**只查【声音】块**（别处出现"分贝"可能是正文叙述），且**排除否定语境**。
+        if not still:
+            snd5 = _sub_block(body, "【声音】")
+            if snd5:
+                _neg2 = ("禁止", "禁用", "不要", "不得", "避免", "排除", "杜绝", "不允许", "规避")
+                _mix = []
+                for _ln in snd5.split("\n"):
+                    if any(m in _ln for m in _neg2):
+                        continue
+                    for _w in MIX_PARAM:
+                        if _w in _ln and _w not in _mix:
+                            _mix.append(_w)
+                if _mix:
+                    warns.append("%s 【声音】出现**混音台参数**（%s）——模型不读 Hz / 分贝 / EQ，"
+                                 "写了也不产生对应混音；改写成**可听结果**"
+                                 "（材质＋表面＋动作 → 高频先收、中频次之、低频最后散）"
+                                 "（`light-and-sound-stage.md` §2.3）" % (label, "、".join(_mix[:3])))
+
+        # ★ ⑨ 内部机位代号（`spatial-blueprint.md` §1·补）
+        #   依据：内部蓝图用代号 A/B/C 便于核对，**但执行块内必须展开为地标描述**——
+        #   写"机位A""A位"进去，模型会当成真实文本读。
+        if CAM_CODE_RE.search(body):
+            warns.append("%s 投喂块出现**内部机位代号**，请写明地标、所在侧与拍摄方向"
+                         "（spatial-blueprint.md §1·补）" % label)
+
+        # ★ ⑨·补 **正交正视**（`scene-and-prop-plates.md` §1·2）
+        #   依据：正交把物件压成平面轮廓，前后视角边界消失，**模型补全时容易对称复制**——
+        #   这正是"一把刀画成双刀"的成因。一律用斜侧轻俯视全景。
+        #   ★ 只查资产模式（静帧类）：镜头提示词里出现"正交"是另一种用法，不误伤。
+        if asset:
+            _orth = [w for w in ORTHO_WORDS if w in body]
+            if _orth:
+                warns.append("%s 出现**正交正视**（%s）——正交把物件压成平面轮廓，前后视角边界消失，"
+                             "模型补全时容易对称复制；一律用**斜侧轻俯视全景**（斜侧给厚度、轻俯给顶面、"
+                             "全景保整体轮廓）"
+                             "（`scene-and-prop-plates.md` §1·2）" % (label, "、".join(_orth[:2])))
+
+            # ★ 资产母版的**占位符残留** → WARN（模型会当正文读）
+            _ph = PLACEHOLDER_RE.search(body)
+            if _ph:
+                warns.append("%s 资产提示词含**占位符残留**（%s）——`<此处插入锁定串>` 这类占位行"
+                             "抄进提示词，模型会当正文读；交付前必须替换或删除"
+                             "（`master-skeleton-and-receipts.md` §3）"
+                             % (label, _ph.group(0)[:24]))
+
+            # 肤色保护只用于有真人皮肤的角色资产修复。
+            character = any(name in body for name in ("角色资产", "定妆图", "角色定妆"))
+            stylized = re.search(r"介质档\s*[:：]\s*(?:半写实\s*3D|卡通\s*3D|三渲二|2D)", body, re.I)
+            if character and not stylized and any(word in body for word in ("修复", "去噪", "重绘")):
+                missing = [name for name, markers in REPAIR_REQUIREMENTS.items()
+                           if not any(marker in body for marker in markers)]
+                if missing:
+                    warns.append("%s 修复通道缺角色保护声明：%s（`master-skeleton-and-receipts.md` §5）"
+                                 % (label, "、".join(missing)))
+
+            # ★ 场景资产里出现"人" → WARN（人被固化成场景一部分，每镜多一个人）
+            _is_scene_p = ("场景" in body) and any(k in body for k in ("空镜", "场景资产", "场景设定图",
+                                                                     "scene", "场景空镜"))
+            if _is_scene_p:
+                _neg3 = ("禁止", "禁用", "不要", "不得", "避免", "排除", "杜绝", "不允许", "规避",
+                         "无人", "不出现", "空无一人", "画面中不要出现任何人")
+                _people = []
+                for _ln in body.split("\n"):
+                    if any(m in _ln for m in _neg3):
+                        continue
+                    for _w in SCENE_PEOPLE:
+                        if _w in _ln and _w not in _people:
+                            _people.append(_w)
+                if _people:
+                    warns.append("%s 场景资产里出现**人**（%s）——**场景图里人被固化成场景的一部分，"
+                                 "每镜多一个人**；场景卡必须**绝对无人**（无人影、无剪影、无人手）"
+                                 "（`scene-and-prop-plates.md` §1·1）" % (label, "、".join(_people[:3])))
+
+        # ★ ⑨·补·二 **接触动作缺触点或支撑**（`generation-and-splice.md` §1·2）
+        #   依据：涉及抓握/承托/递交/受击时，必须写**触点 + 支撑/重心**——
+        #   不写，模型会让人物"滑行"或"被拖着走"（维持抓握不等于冻结腿部步态）。
+        #   ★ 收窄：只在【时间线】里查，且必须**确实出现接触类动作**。
+        if not still:
+            _tl_c = _sub_block(body, "【时间线】") or ""
+            if _tl_c:
+                _ca = [k for k in CONTACT_ACTS if k in _tl_c]
+                if _ca and not any(k in _tl_c for k in SUPPORT_WORDS):
+                    warns.append("%s 【时间线】写了接触类动作（%s）却**没有支撑或重心**——"
+                                 "承重/抓握必须写清触点、支撑与重心，否则人物会滑行、"
+                                 "或被拖的一方无故主动配合"
+                                 "（`generation-and-splice.md` §1·2）" % (label, "、".join(_ca[:2])))
+
+        # 工程秒点只放在块外排镜表，投喂正文用事件与动作相位承接。
+        if not still:
+            timeline = _sub_block(body, "【时间线】")
+            if TIMELINE_MARKER.search(timeline):
+                warns.append("%s 【时间线】出现排镜用的触发标签或秒点，请移到块外排镜表，"
+                             "正文按可见动作和可听事件写明先后（block-spec.md §二.9）" % label)
 
         # ★ ⑦ 首行画幅必须与包的画幅同值（2026-09-18 立 · 用户"仔细一行行检查"后补的防再犯门禁）
         #   实测：4 份首行写「画幅21:9」，而【统一提质层】的包写「画幅 2.39:1」——**21:9＝2.33:1，不是 2.39:1**。
@@ -1103,6 +1323,87 @@ def cmd_blocks(path, asset=False, storyboard=False):
                                          "超过「镜内位移超过约两米就考虑拆」的上限：要么改成**跨镜位移**"
                                          "（切过去他已经在那边），要么把机位代走。三步以内才是安全的镜内位移"
                                          "（`actor-movement.md` §5 · `real-world-logic.md` 轴五）" % (label, num, num*0.75))
+
+            # ⑧ 动作戏的**接触三选一**（`fight-craft.md` §1 硬约束 1）
+            #   依据：每一拍的「接触」必须写清 **命中 / 格挡 / 落空** 三选一——不写，模型默认按"命中"演。
+            #   ★ 判据必须**两头都收窄**（E23：误报比漏报更隐蔽）：
+            #     ① 只在【时间线】里找击打动词（全篇搜会把"打光""打算"算进来）；
+            #     ② 还要正文出现**明确的对抗语境**（"打一拳"不是打斗，"交手/格挡/兵器"才是）；
+            #     ③ 两者都成立才要求三选一。
+            #   为什么不做成 FAIL：合规写法（"他出拳"）与不合规写法（"他出拳"）在文本上无法区分，
+            #   交人判；机器只负责**把没写清楚的那一格指出来**。
+            if tl3:
+                strike = [k for k in STRIKE_VERBS if k in tl3]
+                ctx = [k for k in FIGHT_CONTEXT if k in body]
+                if strike and ctx and not any(k in body for k in CONTACT_THREE):
+                    warns.append("%s 【时间线】写了%s（%s）但**没有写接触结果**——"
+                                 "「接触」必须落 **命中 / 格挡 / 落空** 三选一，否则模型默认按命中演，"
+                                 "格挡与落空就整段消失（`fight-craft.md` §1 硬约束 1）"
+                                 % (label, "、".join(strike[:2]), " / ".join(ctx[:2])))
+
+            # ⑧·补 **归属律**（`fight-craft.md` §1·补·3 法则 3）
+            #   依据：群剑 / 箭雨 / 法器这类**群发物**必须写明操控者与数量——
+            #   不写，模型就演成"无主飞行物乱飞"（模型对来路的默认假设）。
+            #   ⚠️ 收窄：① 只在确实写成群发时查；② 归属线索必须**同句邻近**
+            #   （操控动词或数量词紧邻群发物）——不能拿全篇任意人称代词充数。
+            _swarm = [k for k in SWARM_NOUNS if k in body]
+            if _swarm:
+                if not SWARM_OWNER_RE.search(body):
+                    warns.append("%s 出现群发物（%s）但**找不到归属线索**——"
+                                 "群剑/箭雨/法器必须写明**操控者与数量**"
+                                 "（谁放的、几件、落在哪里），否则模型默认演成无主飞行物乱飞"
+                                 "（`fight-craft.md` §1·补·3 法则 3）"
+                                 % (label, "、".join(_swarm[:2])))
+
+        # ⑨ **三防正向词**（`asset-realism.md` §二 / §三）
+        #   依据：模型默认给的是"美型平均脸 + 磨皮滤镜"——正向句里出现这些词，
+        #   **每一镜都会生效**；堆在负面清单里只生效一次。
+        #   ★ 否定语境豁免（与空话词检查同一条纪律）：写在「禁止/不要/禁用…」里的词是"要避免的东西"。
+        #   ★ "通透"是唯一需要看语境的词：形容画面合法，与「皮肤/肌/肤质」共现才违规（`asset-realism.md` §5.4）。
+        if not storyboard:
+            _neg = ("禁止", "禁用", "不要", "不得", "避免", "排除", "杜绝", "不允许", "规避", "风险移除",
+                    "不做", "不做磨皮", "不保留", "不擅自", "不带", "不能", "不会", "严禁", "拒")
+            for _ln in body.split("\n"):
+                _s = _ln.strip()
+                if not _s:
+                    continue
+                # 否定语境豁免**逐行生效**（不跨行继承）：负面清单里写"不要磨皮"是声明，
+                # 不是缺陷；但清单之后那一行仍然要查——否则一句"禁用"会把整份稿子的检查关掉。
+                if any(m in _s for m in _neg):
+                    continue
+                hits_b = []
+                for w in BEAUTY_WORDS:
+                    if w in _s and w not in hits_b:
+                        hits_b.append(w)
+                if "通透" in _s and any(k in _s for k in ("皮肤", "肌", "肤质", "面部", "脸")):
+                    if "通透" not in hits_b:
+                        hits_b.append("通透（与皮肤共现）")
+                if hits_b:
+                    warns.append("%s 正向句里出现**美型/抛光族词**（%s）——模型会照着它把脸做成"
+                                 "「磨皮的平均脸」；改成骨相偏离 + 血色 + 毛孔的正向写法"
+                                 "（`asset-realism.md` §二 / §三；同 `character-realism.md` §一 个体化配额）"
+                                 % (label, "、".join(hits_b[:4])))
+
+        # ⑩ **复制测试**：一段提示词单独复制出去必须自足
+        #   依据：交付正文里若出现"同上 / 见上 / 如前所述"这类**指向正文之外**的指代，
+        #   复制出去投喂时模型拿不到被指代的内容 → 那一句就白写了。
+        #   ★ 只查**指向正文之外**的指代；"见【时间线】"这种**块内交叉引用**是合法的（12 块整份一起投喂）。
+        #   ★ 否定语境豁免：负面清单里写"不要出现同上"是声明，不是缺陷。
+        _ext = []
+        for _ln in body.split("\n"):
+            _s = _ln.strip()
+            if not _s:
+                continue
+            if any(m in _s for m in ("禁止", "禁用", "不要", "不得", "避免", "排除", "杜绝")):
+                continue
+            for w in EXTERNAL_REF:
+                if w in _s and w not in _ext:
+                    _ext.append(w)
+        if _ext:
+            warns.append("%s 出现**指向正文之外的指代**（%s）——复制测试：一段提示词单独复制出去"
+                         "必须自足，模型拿不到被指代的内容，那一句就白写了；"
+                         "改成把所指内容直接写出来（`workflow-delivery-discipline.md` §二.4·补 复制测试）"
+                         % (label, "、".join(_ext[:4])))
 
         # 思考残留（另注 / 注： / 备注：…）
         meta_lines = [(n, ln.strip()[:60]) for n, ln in enumerate(body.split("\n"), start)
@@ -1397,17 +1698,20 @@ def cmd_claims_refs(skill_dir, strict=False):
 
     total = agree = skipped = drift = 0
     drifts = []
+    books = re.compile("|".join(re.escape(n) for n in sorted(names, key=lambda n: (-len(n), n))))
     for fn in sorted(names):
         for ln, line in enumerate(read(os.path.join(ref, fn)).splitlines(), 1):
-            for m in re.finditer(r"(\d+)\s*\u884c", line):
-                seg = line[max(0, m.start() - 70):m.end() + 12]
-                anchor = None
-                for nm in names:
-                    if nm in seg:
-                        anchor = nm
-                        break
-                if anchor is None:
+            for m in re.finditer(r"(?<![A-Za-z0-9])(\d+)\s*\u884c", line):
+                if re.search(r"\d\s*[-–—~～]\s*$", line[:m.start()]):
                     continue
+                # Bind to the nearest preceding filename, independent of set/hash order.
+                left = max(0, m.start() - 70)
+                seg = line[left:m.end() + 12]
+                prior = list(books.finditer(line, left, m.start()))
+                book = prior[-1] if prior else books.search(line, m.end(), m.end() + 12)
+                if not book:
+                    continue
+                anchor = book.group()
                 total += 1
                 got = int(m.group(1))
                 real = real_lines(anchor)
@@ -1673,535 +1977,13 @@ def cmd_claims(skill_dir):
     return RC_OK
 
 
-# ---------- self-test ----------
-
-def _run(cmd_fn, text, suffix=".md"):
-    """把 text 写进临时文件、跑 cmd_fn，返回 (退出码, 输出)。"""
-    fd, path = tempfile.mkstemp(suffix=suffix)
-    os.close(fd)
-    try:
-        with io.open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-        import contextlib
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = cmd_fn(path)
-        return rc, buf.getvalue()
-    finally:
-        os.unlink(path)
-
-
 def cmd_self_test(_unused=None):
-    """内建回归：每条断言"这个输入必须得到这个退出码"。
-
-    为什么要有它：这两个脚本是**唯一会自动运行的把关**，但它们自己被改坏时没人知道
-    （真出过：块内思考残留漏检、空扫描假 PASS）。改脚本后必跑这一条。
-    """
-    # ★ 2026-09-17 升级为**模板版 12 块**：基线样本必须代表现行契约
-    #   （旧样本是"写实 | 单人 | 固定机位 | 3 秒"的冒号式极简写法，
-    #    新检查会判"不是模板版块名"，与新契约冲突 → 一并改写）。
-    OK_INNER = ("分镜头脚本，单人单镜，时长5秒，画幅16:9。\n"
-                "【全片通用 · 后期特效】\n大气透视：越远越灰；颗粒：暗部颗粒簇。\n"
-                "【全片通用 · 统一提质层】\n摄影与印片：35mm 胶片质感；痕迹：暗部颗粒簇与高光滚降。\n"
-                "【全片通用 · 风险移除 + 禁止出现】\n禁止出现：第二个人，字幕，水印。\n"
-                "【本镜目的】施加戏剧压力：他从坐着变成站起来，这一下就是他被逼到的那一步。\n"
-                "【镜头规格】起始景别中景（框到腰部以上）；63°（35mm，中等广角：人物与房间的关系保留，"
-                "背景仍可辨认，他前倾时前后景有自然视差），光圈 f2.0。\n"
-                "【构图】主体位于画面左侧三分之一，右侧留白。\n"
-                "【人物与环境】老陈，52岁男性，短发；他坐着，手平放在桌面；"
-                "眉内端先压下去、随后下唇往里咬住；呼吸起伏一次，眨眼一次，重心在两脚之间换过一次。\n"
-                "【光位与影调】光源是窗光，从左上进入，影子落在桌面右侧；皮肤哑光，\n"
-                "面部平滑、只有很浅的皮沟；鬓角有少量白发、发际线在额角略后退。\n"
-                "【时间线】起始：他已经在往前倾了——一只手已经压到桌沿、重心已经偏到右脚，呼吸起伏很浅但不停；"
-                "主动作：他抬起头，视线从桌面移到门口；"
-                "反应与呼吸：呼吸加深一次；定格：他保持坐姿，呼吸仍在、视线停在门口。\n"
-                "【运镜】起始观察点：肩后；主运动：极缓推近约0.3米；"
-                "全程锁死：构图关系；结尾落点：停在桌面。\n"
-                "【声音】NO BGM（no background music），只留现场音：挂钟秒针、远处车流。\n"
-                "【进入下一镜的过渡压力】下一镜切到他抬头的视线落点。\n"
-                "【结尾留白】他不动，目光停在门口。")
-    OK_BLOCK = "# 镜\n\n```\n" + OK_INNER + "\n```\n"
-    # 配对反例①：抽掉【构图】整块 → 缺块即 FAIL
-    BLOCK_MISSING = ("# 镜\n\n```\n"
-                     + "\n".join(ln for ln in OK_INNER.split("\n")
-                                 if not ln.startswith("【构图】"))
-                     + "\n```\n")
-    # 配对反例②：块齐但元素缺（时间线只剩起始 / 运镜缺锁死项与结尾落点）→ WARN
-    BLOCK_THIN = "# 镜\n\n```\n" + OK_INNER.replace(
-        "【时间线】起始：他已经在往前倾了——一只手已经压到桌沿、重心已经偏到右脚，呼吸起伏很浅但不停；"
-        "主动作：他抬起头，视线从桌面移到门口；"
-        "反应与呼吸：呼吸加深一次；定格：他保持坐姿，呼吸仍在、视线停在门口。",
-        "【时间线】起始：他坐着。").replace(
-        "【运镜】起始观察点：肩后；主运动：极缓推近约0.3米；"
-        "全程锁死：构图关系；结尾落点：停在桌面。", "【运镜】起始观察点：肩后。") + "\n```\n"
-    META_BLOCK = ("# 镜\n\n```\n另注：这里风格可以调整\n"
-                  "声音：无配乐\n结尾留白：他不动\n```\n")
-    TIMELINE_OK = ("| 镜号 | 时间 |\n|---|---|\n| SH01 | 0–5 |\n| SH02 | 5–12 |\n| SH03 | 12–18 |\n")
-    TIMELINE_GAP = ("| 镜号 | 时间 |\n|---|---|\n| SH01 | 0–5 |\n| SH02 | 7–12 |\n")
-    TIMELINE_OVERLAP = ("| 镜号 | 时间 |\n|---|---|\n| SH01 | 0–6 |\n| SH02 | 5–12 |\n")
-    TIMELINE_START_LATE = ("| 镜号 | 时间 |\n|---|---|\n| SH01 | 2–5 |\n| SH02 | 5–12 |\n")
-    # ★ 段落式排镜表（载体已由「镜几」扩到「段落 / 组合」）——认不出就是静默失效（RC_EMPTY=3）
-    TIMELINE_PARA_OK = ("| 段落 | 时间 |\n|---|---|\n| 段落A | 0–5 |\n| 段落B | 5–12 |\n"
-                        "| 段落C | 12–18 |\n")
-    # 反例：认「段落」不等于放行——有「段落」列但**没有时间区**，仍是"没验到"（3），不许混进 0
-    TIMELINE_PARA_NORANGE = ("| 段落 | 景别 | 时长 |\n|---|---|---|\n| 段落A | 中景 | 5 |\n"
-                             "| 段落B | 特写 | 3 |\n")
-
-    def _blk(inner):
-        return "# 镜\n\n```\n" + inner + "\n```\n"
-
-    OK_INNER = "声音：无配乐，只留现场音\n结尾留白：他不动"
-    # 资产块：**没有时间轴**，本就不该有声音行与结尾留白（→ block-playbook-asset.md）
-    ASSET_BLOCK = ("# 角色设定板\n\n```\n一张完整的角色设定板，超宽横版排布十个编号分区，"
-                   "分区之间用细白线分隔，浅灰白色背景。\n"
-                   "分区4 色板：六列两行网格色块，即全片调色基准。\n"
-                   "逐处写脏：底座边缘一圈掉漆，露出黄铜色。\n```\n")
-    # 镜头块故意缺声音行与结尾留白 —— 用来证明 --asset 没有把镜头侧的检查一并卸掉
-    SHOT_NO_AUDIO = ("# 镜\n\n```\n写实 | 单人 | 固定机位 | 3 秒\n"
-                     "人物与环境：老陈坐在桌边，手平放在桌面。\n"
-                     "光位与影调：窗光从左上进入，光池边缘发脏。\n```\n")
-    # 故事板块：**静帧**，同样没有时间轴（→ storyboard-frame.md）
-    STORYBOARD_BLOCK = ("# 故事板 2/4\n\n```\n单镜黑白故事板，铅笔速写，纯黑白灰，无任何颜色。\n"
-                        "超宽横幅构图，21:9。景别：中近景，人物偏画面右侧三分之一。\n"
-                        "明暗结构：硬光从左上来，背景接近全白，人物是深灰剪影。\n```\n")
-    # ★ 人物块真实性下限的两条配对用例（2026-09-17 补）：最小镜头提示词，
-    #   只保留触发判据所需结构（有【人物与环境】+ 有声音行，避免其他项干扰）。
-    MINI_SHOT_INNER = ("分镜头脚本，单人单镜，时长5秒，画幅21:9。\n"
-                       "【全片通用 · 后期特效】\n颗粒：暗部颗粒簇。\n"
-                       "【全片通用 · 统一提质层】\n摄影与印片：35mm 胶片质感；痕迹：暗部颗粒簇。\n"
-                       "【全片通用 · 风险移除 + 禁止出现】\n禁止出现：第二个人，字幕。\n"
-                       "【本镜目的】施加戏剧压力：他从坐着变成站起来，这一下就是他被逼到的那一步。\n"
-                       "【镜头规格】起始景别中景（框到腰部以上）；63°（35mm，中等广角：人物与房间的关系保留，"
-                       "背景仍可辨认，他前倾时前后景有自然视差），光圈 f2.0。\n"
-                       "【构图】主体位于画面左侧三分之一，右侧留白。\n"
-                       "【人物与环境】他52岁男性，站着，手放在桌沿上；"
-                       "眉内端先压下去、随后下唇往里咬住。\n"
-                       "【光位与影调】光源是窗光，从左上进入；皮肤哑光，面部平滑、只有很浅的皮沟。\n"
-                       "【时间线】起始：他已经在往前倾了——重心已经偏到右脚，呼吸起伏很浅但不停；"
-                       "主动作：他抬起头，视线移向门口；"
-                       "反应与呼吸：呼吸加深一次；定格：他保持站姿，呼吸仍在、视线停在门口。\n"
-                       "【运镜】起始观察点：肩后；主运动：极缓推近约0.3米；"
-                       "全程锁死：构图关系；结尾落点：停在桌面。\n"
-                       "【声音】NO BGM（no background music），只保留现场音：房间里的空调声。\n"
-                       "【进入下一镜的过渡压力】下一镜切到他抬头的视线落点。\n"
-                       "【结尾留白】他不动，目光停在门口。")
-    MINI_SHOT = "# 镜\n\n```\n" + MINI_SHOT_INNER + "\n```\n"
-    MINI_SHOT_BIO = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "他52岁男性，站着，手放在桌沿上；",
-        "他52岁男性，站着，呼吸起伏一次、眨了一次眼；重心在两脚之间换过一次；手放在桌沿上；") + "\n```\n"
-    # 配对反例③：抽掉面部肌肉级证据（只留生理活性与静息微动）→ 必须报 WARN
-    #   —— 这正是 2026-09-17 用户第三次反馈"微表情又没了"的那个缺口
-    FACIAL_MISSING = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "眉内端先压下去、随后下唇往里咬住。", "") + "\n```\n"
-    # 配对反例④：道具只写"有些旧了"（真实感下限不足、且无材质受光响应）→ WARN
-    #   —— 2026-09-17 用户反馈"道具、场景都比较假"的那个缺口（资产模式此前内容一概不查）
-    PROP_FAKE = ("# 道具资产\n\n```\n【道具资产设定图】一张完整的道具资产设定图，"
-                 "超宽横版排布五个编号分区。\n"
-                 "分区1 搪瓷杯：白色搪瓷杯，有些旧了。\n"
-                 "分区3 摆位：四件物并排。\n"
-                 "统一摄影棚暗调布光，背景深灰褐渐变。\n```\n")
-    # 配对反例⑤：出现风格化词却没有显式风格声明 → WARN（默认应走写实）
-    STYLE_NODECL = ("# 镜\n\n```\n分镜头脚本，单人单镜，时长5秒，画幅21:9。\n"
-                    "粗黑描边、平涂色块、纯色底，人物站在窗前。\n"
-                    "【人物与环境】他站着。\n"
-                    "【声音】NO BGM（no background music），只留现场音：空调声。\n```\n")
-    # 配对反例⑧：把"表情性皱纹"写成常态（"鼻唇沟很深"）→ WARN
-    #   （2026-09-17 用户看片后指出："真实人物只有在一些情绪下才会特别明显"）
-    WRINKLE_FLAT = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "面部平滑、只有很浅的皮沟。", "鼻唇沟很深，两条刻在嘴边。") + "\n```\n"
-    # 配对反例⑨：只丢型号、没写"拍出来什么样" → WARN（2026-09-17 用户追问"提质层真的是电影感的真实吗"）
-    GEAR_NO_EFFECT = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "摄影与印片：35mm 胶片质感；痕迹：暗部颗粒簇。",
-        "摄影与印片：ARRI Alexa Mini · Cooke S4/i · 柯达 2383 印片。") + "\n```\n"
-    # 配对反例⑩：自编风格编号（库里没有 B99）→ WARN（引用优先律 L5）
-    STYLE_ID_FAKE = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。",
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。风格：B99。") + "\n```\n"
-    # 配对反例⑪：人物被写死（起始"几乎不动"、无眼落点）→ WARN
-    #   （2026-09-17 用户看片后指出：开头几秒一直不动、动作后才呼吸、目光也不对）
-    PERSON_LOCKED = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "【时间线】起始：他已经在往前倾了——重心已经偏到右脚，呼吸起伏很浅但不停；"
-        "主动作：他抬起头，视线移向门口；"
-        "反应与呼吸：呼吸加深一次；定格：他保持站姿，呼吸仍在、视线停在门口。",
-        "【时间线】起始：他站着几乎不动；主动作：他抬起头；"
-        "反应与呼吸：呼吸加深一次；定格：他不动。") + "\n```\n"
-    # 回归用例⑫：正文里出现"见【时间线】"这类**交叉引用**时，块提取必须仍取到**行首的块**
-    #   （2026-09-17 实测：早期用 find 取第一次出现 → 取到引用处 → 眼落点检查恒报 WARN）
-    XREF_OK = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "他52岁男性，站着，手放在桌沿上；",
-        "他52岁男性，站着，呼吸起伏一次、眨了一次眼；重心在两脚之间换过一次；手放在桌沿上；").replace(
-        "眉内端先压下去、随后下唇往里咬住。",
-        "眉内端先压下去、随后下唇往里咬住（收放时点 → 见【时间线】）。") + "\n```\n"
-    # 配对反例⑫：起始相写成"待机位"（站得端正 / 等他开始）→ WARN
-    #   （2026-09-17 用户："人物在前几秒呆着不动、**似乎在等指令**"）
-    #   注：直接复用 MINI_SHOT_BIO（它自带围栏），不要再套一层 fence。
-    WAITING_START = MINI_SHOT_BIO.replace(
-        "起始：他已经在往前倾了——重心已经偏到右脚，呼吸起伏很浅但不停；",
-        "起始：他站得端正，等他开始；")
-    # 配对反例⑬：块内出现装饰符号（markdown 强调 / 星号 / 圈号）→ FAIL
-    #   （2026-09-17 用户："请你不要随便加这种符号"；实测我自己的稿子塞了 142 处 `**`）
-    DECO_IN_BLOCK = MINI_SHOT_BIO.replace(
-        "【本镜目的】施加戏剧压力：他从坐着变成站起来，这一下就是他被逼到的那一步。",
-        "【本镜目的】**施加戏剧压力**：他从坐着变成站起来。")
-    # 配对反例⑭：填表式【本镜目的】（只写"施加戏剧压力"、没有变化与代价）→ WARN
-    #   （2026-09-17 用户："模块内容明明有但不思考直接写"；实测我 9 份稿的本镜目的同为一句式、45–54 字）
-    PURPOSE_FILLER = MINI_SHOT_BIO.replace(
-        "【本镜目的】施加戏剧压力：他从坐着变成站起来，这一下就是他被逼到的那一步。",
-        "【本镜目的】施加戏剧压力。")
-    # 配对反例⑮：影子方向与光源位置反向矛盾（光在下、影却朝下）→ WARN
-    SHADOW_WRONG = MINI_SHOT_BIO.replace(
-        "光源是窗光，从左上进入；", "光源是桌面显示器从下方偏左打上来；影子方向向下投射到地面；")
-    # 配对反例⑯：二级动作缺因（"椅子被带翻"没写被什么带翻）→ WARN（现实逻辑 轴四）
-    NO_CAUSE = MINI_SHOT_BIO.replace(
-        "反应与呼吸：呼吸加深一次；", "反应与呼吸：呼吸加深一次；椅子被带翻在地；")
-    # 配对反例⑰：光源过多（四种光源＝等于没布光）→ WARN（现实逻辑 轴一）
-    MANY_LIGHTS = MINI_SHOT_BIO.replace(
-        "光源是窗光，从左上进入；", "光源是顶灯、台灯、显示器与走廊路灯；")
-    # 配对反例⑱：镜内位移超限（六步约四点五米 > 约两米的上限）→ WARN（现实逻辑 轴五）
-    TOO_MANY_STEPS = MINI_SHOT_BIO.replace(
-        "起始：他已经在往前倾了——重心已经偏到右脚，呼吸起伏很浅但不停；",
-        "起始：他已经走了六步，重心已经偏到右脚，呼吸起伏很浅但不停；")
-    # 配对正例⑲：位移超限但**稿内已声明「参考视频驱动」** → 不算 WARN（本库明文的例外路径）
-    #   （2026-09-17 实测 `复杂运镜_6秒单镜.md` B 版：4 步约 3.0 米、首行已写"以参考视频驱动主体步态"，
-    #    门禁却报 WARN ＝ 误报。误报比漏报更隐蔽（E23）——用户会因此不信门禁、开始无视 WARN。
-    #    本库两条写明的例外：① 参考视频/首尾帧驱动（周期动作与长位移禁止纯文字求解）
-    #    ② 机位代走。声明在这两种路径下，位移检查降级为 INFO。）
-    STEPS_REFVIDEO = MINI_SHOT_BIO.replace(
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。",
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。以参考视频驱动主体步态，保持镜头结构不变。").replace(
-        "起始：他已经在往前倾了——重心已经偏到右脚，呼吸起伏很浅但不停；",
-        "起始：他正在走第六步、重心已经偏到右脚，呼吸起伏很浅但不停；")
-    #   ★ 第二处替换不是为了位移，是**保住「已在途中」证据**——直接复用 TOO_MANY_STEPS 会顺带
-    #   丢掉"已经在往前倾"（换成了"已经走了六步"，`IN_PROGRESS` 要的是"已经在/正在"），
-    #   于是样本会因**另一条**检查报 WARN，正例就跑不成。配对用例必须只改一个变量。
-    # 配对反例⑳ / 正例㉑：参考图角色分工有没有写"不许它供什么"（2026-09-17 立 · 外部学习）
-    #   依据 `asset-prompt-spec.md` §11（八类角色，每种都要写"不许它供什么"）。
-    #   ★ 这一对**必须同时存在**：只写反例会把"只在声明点附近找排除句"退化成"全篇搜"，
-    #     而全篇必然搜到【风险移除】里的「禁止出现」→ 恒不报（假阴）。正例证明窗口判据没退化。
-    REF_NO_DENY = MINI_SHOT_BIO.replace(
-        "【人物与环境】", "【人物与环境】\n参考图：图1 只供脸，图2 只供配色。")
-    REF_WITH_DENY = MINI_SHOT_BIO.replace(
-        "【人物与环境】",
-        "【人物与环境】\n参考图：图1 只供脸、不许供姿态与背景；图2 只供配色、不许供主体与构图。")
-    # 配对反例㉒ / 正例㉓：焦段有没有译成「空间结果」（2026-09-17 立 · 与「器材要译成效果」同源）
-    #   ★ 两个都必须有：反例证明"只写毫米数"会被抓到；正例**故意换一套措辞**（压缩感／拔出来），
-    #     证明判据不是只认基线那一句，而是真的在查"有没有焦段专属结果词"。
-    #   ⚠️ 反例**不能**靠删掉景深来构造——景深是光圈的事、本就不算焦段结果（`LENS_EFFECT` 已排除它）。
-    LENS_NO_EFFECT = MINI_SHOT_BIO.replace(
-        "63°（35mm，中等广角：人物与房间的关系保留，背景仍可辨认，他前倾时前后景有自然视差）",
-        "35毫米")
-    LENS_OK_ALT = MINI_SHOT_BIO.replace(
-        "63°（35mm，中等广角：人物与房间的关系保留，背景仍可辨认，他前倾时前后景有自然视差）",
-        "63°（35mm，背景有轻微压缩感，人物像从背景里被拔出来）")
-    # 配对反例㉔ / 正例㉕：焦段有没有写成「度打头」（2026-09-17 立 · 一手源 `cinema-director-v3` §SLOT 8）
-    #   "The model latches onto degrees as a snap value; millimetres read as suggestion."
-    NO_DEGREE = MINI_SHOT_BIO.replace("63°（35mm，中等广角", "35毫米（中等广角")
-    # 配对反例㉖ / 正例㉗：无配乐有没有写成精确术语 `NO BGM`（同源 §SLOT 15）
-    #   裸的 "no music" 会被读成弱偏好，被"生成的视频就该有配乐"的先验覆盖。
-    WEAK_NO_BGM = MINI_SHOT_BIO.replace(
-        "【声音】NO BGM（no background music），只保留现场音", "【声音】无配乐，只保留现场音")
-    # 配对反例㉘ / 正例㉙：方向有没有标注参照系（同源 §SLOT 6 · unlabelled direction inverts about half the time）
-    NO_DIR_ANCHOR = MINI_SHOT_BIO.replace("【构图】主体位于画面左侧三分之一", "【构图】主体位于左侧三分之一")
-    # 配对反例㉚ / 正例㉛：有台词有没有配声线（2026-09-17 立 · 一手源 `acting-skill` §8）
-    #   ★ 判据只认"台词出现"——没台词的镜头不该报（否则每镜恒 WARN，久了没人看 WARN）。
-    _SND = "【声音】NO BGM（no background music），只保留现场音：房间里的空调声。"
-    VOICE_NO_LINE = MINI_SHOT_BIO.replace(_SND, _SND + "他说：“把门关上。”")
-    VOICE_OK_ALT = MINI_SHOT_BIO.replace(
-        _SND, _SND + "他说：“把门关上。” —— 他的声线：低、干、语速慢，受压时尾音往上飘。")
-    # 配对反例㉜ / 正例㉝：有音乐有没有让它"让路"（2026-09-18 立 · 多源收敛 `mix-loudness.md` §3）
-    #   ★ 两个样本都必须**整块替换**——基线那块含「NO BGM / 只保留现场音」，属否定写法，会把样本变成"无音乐"而测不到。
-    MUSIC_NO_YIELD = MINI_SHOT_BIO.replace(
-        _SND, "【声音】配乐：一段低频弦乐持续铺展，随他起身稍推。现场音：空调声、脚步。")
-    MUSIC_OK_YIELD = MINI_SHOT_BIO.replace(
-        _SND, "【声音】配乐是一段低频弦乐，比对白低一档、始终不进前景。现场音：空调声、脚步。")
-    # 配对反例㉞ / 正例㉟：环境层是否缺失（2026-09-18 立 · `sound-prompt-craft.md` §1/§3）
-    NO_AMBIENT = MINI_SHOT_BIO.replace(
-        _SND, "【声音】无配乐。事件声：脚步声、关门声、铁椅翻倒在地的一声闷响。")
-    HAS_AMBIENT = MINI_SHOT_BIO.replace(
-        _SND, "【声音】无配乐。Ambient: 走廊里顶灯的极细电流嗡鸣、远处车流；"
-              "事件声：脚步声、关门声、铁椅翻倒的一声闷响。")
-    # 配对反例㊱ / 正例㊲：首行画幅与包的画幅是否同值（2026-09-18 立）
-    AR_BAD = MINI_SHOT_BIO.replace(
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。",
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。" + "\n"
-        + "摄影与印片：ARRI Alexa Mini LF · 变形宽银幕镜头（40 / 50 / 75mm）· 数字底 · 画幅 2.39:1。")
-    AR_OK = MINI_SHOT_BIO.replace(
-        "分镜头脚本，单人单镜，时长5秒，画幅21:9。",
-        "分镜头脚本，单人单镜，时长5秒，画幅2.39:1（21:9 落地）。" + "\n"
-        + "摄影与印片：ARRI Alexa Mini LF · 变形宽银幕镜头（40 / 50 / 75mm）· 数字底 · 画幅 2.39:1。")
-    # 配对反例㊳/㊴ 与正例㊵/㊶：形态专属检查（2026-09-19 立 · 多形态 12 轮压测后补）
-    SEG_NO_COUNT = MINI_SHOT_BIO.replace(
-        "【构图】", "段落 A：起始景别全景，段内改为中景（跨 ≥2 级）。\n【构图】")
-    SEG_WITH_SEC = MINI_SHOT_BIO.replace(
-        "【构图】", "全局约束：恰好 3 个段落、2 个切换点。\n段落 A：第 3 秒切到中景。\n"
-                    "段落 B：跨 ≥2 级；段落 C：跨 ≥2 级。\n【构图】")
-    MULTI_NO_SINGLE = MINI_SHOT_BIO.replace(
-        "【构图】", "A（主动）—— 他先动；B（从动）—— 她也在动。\n【构图】")
-    MULTI_OK_ONE = MINI_SHOT_BIO.replace(
-        "【构图】", "A（主动）—— 他先动，B 只做一次吞咽。\n"
-                    "主动作：只有 A 动——他伸手把杯子推回一寸。\n【构图】")
-    # 配对反例㊷：包是固定光圈却写了 f 值（2026-09-19 立 · 用户"检查是否有提示词被写死默认"）
-    P01_FIXED_APERTURE = MINI_SHOT_BIO.replace(
-        "摄影与印片：35mm 胶片质感；痕迹：暗部颗粒簇。",
-        "摄影与印片：现代手机主摄（等效 26mm，固定光圈）· 机内直出，不套胶片模拟 · 画幅 4:3。痕迹：暗部颗粒簇。")
-    # 配对反例⑦：镜头规格没声明景别 → WARN（2026-09-17 用户指出"景别是不是又没了"）
-    SHOT_NO_SIZE = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "起始景别中景（框到腰部以上）；", "") + "\n```\n"
-    # 配对反例⑥：模块归属错——【人物与环境】里写了动作过程与皮肤句 → WARN
-    OWNER_BAD = "# 镜\n\n```\n" + MINI_SHOT_INNER.replace(
-        "他52岁男性，站着，手放在桌沿上；眉内端先压下去、随后下唇往里咬住。",
-        "他52岁男性，从门外走过来两步、扑到桌边；皮肤哑光，毛孔可见；眉内端先压下去。") + "\n```\n"
-    # ★ 原先这里有一句 `_io.open("tmpXREF_debug.md","w").write(XREF_OK)`——**纯遗留调试，没有任何用例读它**
-    #   （用例直接用 `XREF_OK` 字符串），却**每跑一次 --self-test 就往 CWD 扔一个文件、从不清理**：
-    #   实测在技能根目录与 outputs/ 各留过一份。**自检是"随时会跑"的动作，不许有副作用**（2026-09-17 删）。
-    # ★ 配对用例㊸㊹：**块提取器本身**（2026-09-19 立 · 一次段落版交付暴露出两处）
-    #   ① 段落版的块名是 `【本段共用 · 人物与环境】`/`【时间线 · 段内变化】`，
-    #      而调用方传 `【人物与环境】`/`【时间线】` —— 旧实现逐字匹配 → 一律取空 →
-    #      **段落版形态下七项逐块检查静默失效**（假阴）。
-    #   ② 正文里的交叉引用（"变焦只按【时间线】写明的那一次"）—— 旧实现在"没有行首出现"时
-    #      用 `body.find` 兜底 → 取到**引用处那一段** → 眼落点检查对着垃圾报假警（假阳）。
-    #   **两处都是"检查器不报错、只是看错了地方"，所以必须直接测提取器，不能只测最终 rc。**
-    SEG_BLOCKNAMES = ("【本段共用 · 时间线】她先在桌边站着；随后把手收回。\n"
-                      "【本段共用 · 人物与环境】她从门外走过来两步。\n"
-                      "【本段共用 · 声音】无配乐。\n")
-    XREF_ONLY = ("【风险移除】禁止出现：无来由的变焦（变焦只按【时间线】写明的那一次）。\n"
-                 "【本段目的】施加压力。\n")
-
-    def _probe_seg_names(path):
-        b = io.open(path, encoding="utf-8").read()
-        tl, pe = _sub_block(b, "【时间线】"), _sub_block(b, "【人物与环境】")
-        return RC_OK if ("她先在" in tl and "走过来" in pe) else RC_FAIL
-
-    def _probe_xref(path):
-        b = io.open(path, encoding="utf-8").read()
-        return RC_OK if _sub_block(b, "【时间线】") == "" else RC_FAIL
-
-    cases = [
-        # (名称, 函数, 输入, 期望 rc)
-        ("blocks·段落版块名（本段共用 · X）能被取到 → 0", _probe_seg_names, SEG_BLOCKNAMES, RC_OK),
-        ("blocks·交叉引用（变焦只按【时间线】…）不许当块起点 → 0", _probe_xref, XREF_ONLY, RC_OK),
-        ("blocks·合格块（模板版 12 块齐 + 元素齐）→ 0", cmd_blocks, OK_BLOCK, RC_OK),
-        ("blocks·抽掉【构图】整块 → 1（缺块即 FAIL）", cmd_blocks, BLOCK_MISSING, RC_FAIL),
-        ("blocks·块齐但元素缺（时间线四相不全 / 运镜缺锁死与落点）→ WARN", cmd_blocks, BLOCK_THIN, RC_WARN),
-        ("blocks·含人物块但**无面部肌肉级证据**（微表情缺）→ WARN", cmd_blocks, FACIAL_MISSING, RC_WARN),
-        ("blocks·道具只写「有些旧了」（真实感下限不足）→ WARN", lambda p: cmd_blocks(p, asset=True), PROP_FAKE, RC_WARN),
-        ("blocks·出现风格化词却无风格声明（默认应走写实）→ WARN", cmd_blocks, STYLE_NODECL, RC_WARN),
-        ("blocks·【人物与环境】写了动作过程与皮肤句（模块归属错）→ WARN", cmd_blocks, OWNER_BAD, RC_WARN),
-        ("blocks·【镜头规格】没声明景别 → WARN", cmd_blocks, SHOT_NO_SIZE, RC_WARN),
-        ("blocks·把表情性皱纹写成常态（鼻唇沟很深，无静息态）→ WARN", cmd_blocks, WRINKLE_FLAT, RC_WARN),
-        ("blocks·只丢型号、没译成效果 → WARN", cmd_blocks, GEAR_NO_EFFECT, RC_WARN),
-        ("blocks·自编风格编号（库里没有 B99）→ WARN", cmd_blocks, STYLE_ID_FAKE, RC_WARN),
-        ("blocks·人物被写死（起始几乎不动 / 缺眼落点）→ WARN", cmd_blocks, PERSON_LOCKED, RC_WARN),
-        ("blocks·正文含交叉引用「见【时间线】」时块提取仍正确 → 0", cmd_blocks, XREF_OK, RC_OK),
-        ("blocks·起始相写成「待机位」（站得端正 / 等他开始）→ WARN", cmd_blocks, WAITING_START, RC_WARN),
-        ("blocks·块内出现装饰符号（** 强调）→ 1", cmd_blocks, DECO_IN_BLOCK, RC_FAIL),
-        ("blocks·填表式【本镜目的】（无变化与代价）→ WARN", cmd_blocks, PURPOSE_FILLER, RC_WARN),
-        ("blocks·影子方向与光源位置矛盾（光在下、影朝下）→ WARN", cmd_blocks, SHADOW_WRONG, RC_WARN),
-        ("blocks·二级动作缺因（椅子被带翻但没说被什么带翻）→ WARN", cmd_blocks, NO_CAUSE, RC_WARN),
-        ("blocks·光源过多（四种光源）→ WARN", cmd_blocks, MANY_LIGHTS, RC_WARN),
-        ("blocks·镜内位移超限（六步约 4.5 米）→ WARN", cmd_blocks, TOO_MANY_STEPS, RC_WARN),
-        ("blocks·位移超限但已声明「参考视频驱动」→ 0（既定例外，防误报）", cmd_blocks, STEPS_REFVIDEO, RC_OK),
-        ("blocks·参考图给了角色却没说「不许它供什么」→ WARN", cmd_blocks, REF_NO_DENY, RC_WARN),
-        ("blocks·参考图角色带明文排除 → 0（证明不是全篇搜「禁止」）", cmd_blocks, REF_WITH_DENY, RC_OK),
-        ("blocks·只写毫米数、没译成空间结果 → WARN", cmd_blocks, LENS_NO_EFFECT, RC_WARN),
-        ("blocks·焦段配了空间结果（换了措辞）→ 0（证明不是只认基线那一句）", cmd_blocks, LENS_OK_ALT, RC_OK),
-        ("blocks·焦段只写毫米、没写视场角（度）→ WARN", cmd_blocks, NO_DEGREE, RC_WARN),
-        ("blocks·焦段写成「63°（35mm）」度打头 → 0", cmd_blocks, MINI_SHOT_BIO, RC_OK),
-    # 〔已撤回〕"blocks·无配乐没写成精确术语 NO BGM → WARN" —— 见上方〔已撤回〕注释（CINEDANCE V4 已改用 no music）。
-        ("blocks·方向没标注参照系（只写「左侧」）→ WARN", cmd_blocks, NO_DIR_ANCHOR, RC_WARN),
-        ("blocks·有台词却没写声线 → WARN", cmd_blocks, VOICE_NO_LINE, RC_WARN),
-        ("blocks·有台词且配了声线母档 → 0", cmd_blocks, VOICE_OK_ALT, RC_OK),
-        ("blocks·有配乐却没写它与对白的关系 → WARN", cmd_blocks, MUSIC_NO_YIELD, RC_WARN),
-        ("blocks·写了配乐且明确让它路（比对白低）→ 0", cmd_blocks, MUSIC_OK_YIELD, RC_OK),
-        ("blocks·有事件声却无环境层（声场是死的）→ WARN", cmd_blocks, NO_AMBIENT, RC_WARN),
-        ("blocks·环境层在前、事件声在后 → 0", cmd_blocks, HAS_AMBIENT, RC_OK),
-        ("blocks·首行画幅 21:9 与包内 2.39:1 不同值 → WARN", cmd_blocks, AR_BAD, RC_WARN),
-        ("blocks·首行画幅写 2.39:1（21:9 落地）→ 0", cmd_blocks, AR_OK, RC_OK),
-        ("blocks·分段镜没写死「恰好 N 段 N-1 切换点」→ WARN", cmd_blocks, SEG_NO_COUNT, RC_WARN),
-        ("blocks·分段镜段内写了「第 N 秒」→ WARN", cmd_blocks, SEG_WITH_SEC, RC_WARN),
-        ("blocks·多人物没声明「一次一人动」→ WARN", cmd_blocks, MULTI_NO_SINGLE, RC_WARN),
-        ("blocks·多人物写明「只有 A 动」→ 0", cmd_blocks, MULTI_OK_ONE, RC_OK),
-        ("blocks·包是固定光圈却写了 f 值 → WARN", cmd_blocks, P01_FIXED_APERTURE, RC_WARN),
-        ("blocks·块内思考残留 → 1", cmd_blocks, META_BLOCK, RC_FAIL),
-        ("blocks·没有围栏（贴错文件）→ 3", cmd_blocks, "# 只是正文，没有代码块\n", RC_EMPTY),
-        ("blocks·空文件 → 3", cmd_blocks, "", RC_EMPTY),
-        ("blocks·围栏未闭合 → 1", cmd_blocks, "# x\n\n```\n有开头没结尾\n", RC_FAIL),
-        ("timeline·连续时间轴 → 0", cmd_timeline, TIMELINE_OK, RC_OK),
-        ("timeline·有空档 → 1", cmd_timeline, TIMELINE_GAP, RC_FAIL),
-        ("timeline·有重叠 → 1", cmd_timeline, TIMELINE_OVERLAP, RC_FAIL),
-        ("timeline·首镜不从 0 起 → 1", cmd_timeline, TIMELINE_START_LATE, RC_FAIL),
-        ("timeline·没有镜头行 → 3", cmd_timeline, "# 无表格\n", RC_EMPTY),
-        # ★ 载体「段落 / 组合」：认得出（→0）／但没时间区仍得判"没验到"（→3，不许混进 0）
-        ("timeline·段落式表（段落A/B/C）→ 0", cmd_timeline, TIMELINE_PARA_OK, RC_OK),
-        ("timeline·段落式表但无时间区 → 3（认载体 ≠ 放行）", cmd_timeline,
-         TIMELINE_PARA_NORANGE, RC_EMPTY),
-
-        # --- 否定式：真正该报的（否定词 + 祈使/排除型动作）---
-        ("否定式·该报[不要出现六根手指] → WARN", cmd_blocks,
-         _blk("风险移除：不要出现六根手指\n" + OK_INNER), RC_WARN),
-        ("否定式·该报[禁止使用塑料皮肤] → WARN", cmd_blocks,
-         _blk("禁止使用塑料皮肤\n" + OK_INNER), RC_WARN),
-
-        # --- 否定式：**正确写法，必须放行**（实测误伤过，这几条是真正的防回退）---
-        ("否正例·持续状态[没有停] 放行 → 0", cmd_blocks,
-         _blk("倒影里的他不举手，双手仍在敲键盘；没有停\n" + OK_INNER), RC_OK),
-        ("否正例·状态描述[没有任何人] 放行 → 0", cmd_blocks,
-         _blk("人物与环境：画面里只有他一个人，身后办公室里没有任何人\n" + OK_INNER), RC_OK),
-        ("否正例·现象清单[禁止出现：A、B] 放行 → 0", cmd_blocks,
-         _blk("禁止出现：换脸、疤痕消失、左右翻转\n" + OK_INNER), RC_OK),
-        ("否正例·现象清单[【禁止出现】A、B] 放行 → 0", cmd_blocks,
-         _blk("【禁止出现】换脸、疤痕消失、左右翻转\n" + OK_INNER), RC_OK),
-        ("否正例·环境层[无配乐/无声] 放行 → 0", cmd_blocks,
-         _blk("无配乐，无声源进入画面\n" + OK_INNER), RC_OK),
-        ("否正例·词内字[景别与焦距不变] 放行 → 0", cmd_blocks,
-         _blk("景别与焦距全程不变\n" + OK_INNER), RC_OK),
-        ("否正例·词内字[区别/分别] 放行 → 0", cmd_blocks,
-         _blk("前后景要有区别，分别处理明暗\n" + OK_INNER), RC_OK),
-
-        # --- 资产模式（--asset）/ 故事板模式（--storyboard）：静帧类没有时间轴，不查声音行与结尾留白 ---
-        ("blocks·含人物块但生理活性与静息微动都缺 → WARN", cmd_blocks, MINI_SHOT, RC_WARN),
-        ("blocks·含人物块且生理活性≥2种+静息微动齐 → 0", cmd_blocks, MINI_SHOT_BIO, RC_OK),
-        ("blocks·资产块（无声音行 / 无结尾留白）→ 0", lambda p: cmd_blocks(p, asset=True),
-         ASSET_BLOCK, RC_OK),
-        ("blocks·故事板块（无声音行 / 无结尾留白）→ 0", lambda p: cmd_blocks(p, storyboard=True),
-         STORYBOARD_BLOCK, RC_OK),
-        ("blocks·镜头块缺声音行与结尾留白 → WARN（--asset / --storyboard 不许卸掉镜头侧检查）",
-         lambda p: cmd_blocks(p, asset=False), SHOT_NO_AUDIO, RC_WARN),
-        # 漏报守卫：`印片收尾` 是器材术语，不能当成"结尾留白"（旧版用子串匹配 → 这条检查永久失效）
-        ("blocks·'印片收尾'不算结尾留白 → WARN", cmd_blocks,
-         _blk("柯达 2383 印片收尾，对比扎实\n声音：无配乐，只留现场音"), RC_WARN),
-    ]
-
-    ok = bad = 0
-    for name, fn, text, expect in cases:
-        got, _out = _run(fn, text)
-        if got == expect:
-            ok += 1
-            print("  [OK]   %s" % name)
-        else:
-            bad += 1
-            print("  [NG]   %s —— 期望 rc=%d，实得 rc=%d" % (name, expect, got))
-            # ★ 失败时把被检出的那几行也打出来（2026-09-17 加）——**自检失败必须说清"为什么"**，
-            #   否则只能靠人肉复现样本才知道是哪条判据在报（实测：我为此白跑了三轮）。
-            _lines = [l for l in (_out or "").split("\n")
-                      if l[:2] == "  " or l.startswith(("[WARN]", "[FAIL]", "[INFO]"))]
-            for l in _lines[:6]:
-                print("         | %s" % l.strip()[:150])
-
-    # 真实库仍查索引结构；长度 WARN 如实保留，不把 WARN 误报成检查器失效。
-    here = os.path.dirname(os.path.abspath(__file__))
-    skill_dir = os.path.dirname(here)
-    import contextlib
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = cmd_index(skill_dir)
-    index_rc = rc
-    if rc == RC_OK:
-        ok += 1
-        print("  [OK]   index·本 skill 自身 → 0（无幻影 / 无孤立 / 无超长）")
-    elif rc == RC_WARN:
-        ok += 1
-        print("  [WARN] index·本 skill 自身 → 4（无结构 FAIL，长度 WARN 仍待处理；不是全库 PASS）")
-        print(buf.getvalue())
-    else:
-        bad += 1
-        print("  [NG]   index·本 skill 自身 —— 期望 0 或纯 WARN 4，实得 %d\n%s" % (rc, buf.getvalue()))
-
-    # 余量语义用隔离的 291 行参考册验证，避免真实库的超长 WARN 污染断言。
-    with tempfile.TemporaryDirectory() as index_fixture:
-        ref_dir = os.path.join(index_fixture, "references")
-        os.makedirs(ref_dir)
-        with io.open(os.path.join(index_fixture, "SKILL.md"), "w", encoding="utf-8") as f:
-            f.write("# Index fixture\n\n`references/near.md`\n")
-        with io.open(os.path.join(ref_dir, "near.md"), "w", encoding="utf-8") as f:
-            f.write("# Near limit\n" + "fixture\n" * 290)
-        for headroom, expect, label in (
-            (False, RC_OK, "291 行隔离册·默认余量 INFO → 0"),
-            (True, RC_WARN, "291 行隔离册·--headroom → 4"),
-        ):
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = cmd_index(index_fixture, headroom=headroom)
-            if rc == expect:
-                ok += 1
-                print("  [OK]   %s" % label)
-            else:
-                bad += 1
-                print("  [NG]   %s —— 期望 %d，实得 %d\n%s" % (label, expect, rc, buf.getvalue()))
-
-        # 同一真实 fixture 加孤立文件：结构 FAIL 必须压过默认 INFO 与 headroom WARN。
-        with io.open(os.path.join(ref_dir, "orphan.md"), "w", encoding="utf-8") as f:
-            f.write("# Orphan\n")
-        for headroom in (False, True):
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = cmd_index(index_fixture, headroom=headroom)
-            if rc == RC_FAIL:
-                ok += 1
-                print("  [OK]   index·孤立文件（headroom=%s）→ 1（结构门禁仍生效）" % headroom)
-            else:
-                bad += 1
-                print("  [NG]   index·孤立文件（headroom=%s）—— 期望 1，实得 %d\n%s"
-                      % (headroom, rc, buf.getvalue()))
-
-    # ---- claims（O1）：**先验"能抓出错数字"，再验"自己不误报"** ----
-    # 只验不误报是不够的——一个永远返回 PASS 的检查器同样能通过那条。
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = cmd_claims(skill_dir)
-    if rc == RC_OK:
-        ok += 1
-        print("  [OK]   claims·本 skill 自身 → 0（数字断言与实测一致）")
-    else:
-        bad += 1
-        print("  [NG]   claims·本 skill 自身 —— 期望 0，实得 %d\n%s" % (rc, buf.getvalue()))
-
-    # 造一个"全库 999 条"的假 SKILL.md，必须判 FAIL（否则说明检查器根本没在查）
-    import shutil
-    tmpd = tempfile.mkdtemp()
+    """内建回归入口；用例已抽到 _audit_prompt_selftest.py。"""
     try:
-        os.makedirs(os.path.join(tmpd, "references"))
-        with io.open(os.path.join(tmpd, "references", "pitfalls.md"), "w", encoding="utf-8") as f:
-            f.write("### PF1 · x\n")
-        with io.open(os.path.join(tmpd, "SKILL.md"), "w", encoding="utf-8") as f:
-            f.write("**全库 999 条分属三个量级系**\n\n`references/pitfalls.md`\n")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = cmd_claims(tmpd)
-        if rc == RC_FAIL:
-            ok += 1
-            print("  [OK]   claims·假的「全库 999 条」→ 1（**证明它真的在查**）")
-        else:
-            bad += 1
-            print("  [NG]   claims·假数字没被抓到 —— 期望 1，实得 %d" % rc)
-    finally:
-        shutil.rmtree(tmpd, ignore_errors=True)
-
-    # ── `claims --refs`（2026-10-01 新增）两条用例：一条锁默认不误报，一条证明它真能抓 ──
-    buf2 = io.StringIO()
-    with contextlib.redirect_stdout(buf2):
-        rc_refs = cmd_claims_refs(skill_dir, strict=False)
-    if rc_refs == RC_OK:
-        ok += 1
-        print("  [OK]   claims --refs·默认 → 0（**只报 INFO、不误报** —— E23：误报比漏报更隐蔽）")
-    else:
-        bad += 1
-        print("  [NG]   claims --refs 默认应恒为 0（普查模式不得进退出码），实得 %d" % rc_refs)
-
-    buf3 = io.StringIO()
-    with contextlib.redirect_stdout(buf3):
-        rc_strict = cmd_claims_refs(skill_dir, strict=True)
-    if rc_strict in (RC_OK, RC_FAIL):
-        ok += 1
-        print("  [OK]   claims --refs-strict → %d（**能进退出码**，证明它不是空壳）" % rc_strict)
-    else:
-        bad += 1
-        print("  [NG]   claims --refs-strict 返回了意外码 %d" % rc_strict)
-
-    print("\n自检：%d 通过 / %d 失败" % (ok, bad))
-    if index_rc == RC_WARN:
-        print("本库 index：WARN（rc=4）；自检通过不等于全库 PASS。")
-    return RC_OK if bad == 0 else RC_FAIL
+        from ._audit_prompt_selftest import run_self_test
+    except ImportError:
+        from _audit_prompt_selftest import run_self_test
+    return run_self_test(globals())
 
 
 # ---------- main ----------
@@ -2233,6 +2015,9 @@ claims 查什么：SKILL.md 里的**数字断言**与实测是否相符（口径
 
 
 def main(argv):
+    if len(argv) >= 2 and wants_help(argv[1:]):
+        print(USAGE)
+        return RC_OK
     if len(argv) == 2 and argv[1] in ("--self-test", "-t"):
         return cmd_self_test()
     args = argv[1:]

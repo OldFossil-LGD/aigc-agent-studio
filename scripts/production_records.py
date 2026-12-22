@@ -2,22 +2,18 @@
 from __future__ import annotations
 import copy
 import hashlib
-import json
 from pathlib import Path
 
 try:
     from scripts.compile_graph_plan import ROLE_MAP, edge_kind
+    from scripts._common import stable_digest as digest
 except ImportError:
     from compile_graph_plan import ROLE_MAP, edge_kind
+    from _common import stable_digest as digest
 
 LAYOUT = {"x", "y", "layout", "position"}
 RUNTIME = {"version", "source_version", "source_record_id", "source_revision", "state", "status",
            "review_status", "media_sha256", "media_path", "media_evidence_class", "media_byte_count"}
-
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
-        separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
 
 
 def _version(value):
@@ -186,7 +182,7 @@ def rework_advice(previous, current):
     result["invalidations"].extend(dict(record_id=nid,level="review") for nid in sorted(review-affected))
     def view(plan,nid):
         node=next((n for n in plan["nodes"] if n["id"]==nid),{})
-        return dict(layout={k:node.get(k) for k in LAYOUT},
+        return dict(layout={k:node.get(k) for k in sorted(LAYOUT)},
                     groups=[g for g in plan.get("groups",[]) if nid in g.get("node_ids",[])])
     for row in result["invalidations"]:
         nid,level=row["record_id"],row["level"]
@@ -252,13 +248,13 @@ def apply_rework(previous, current, current_prompts=None):
     old_records=previous["production_records"]
     history=copy.deepcopy(previous.get("record_history",{}))
     archived=copy.deepcopy(previous.get("archived_records",{}))
-    for nid in set(before)&set(after):
+    for nid in sorted(set(before)&set(after)):
         if after[nid].get("role")=="asset_anchor" and (
                 any(before[nid].get(k)!=after[nid].get(k) for k in ("asset_state","asset_description","asset_definition_sha256")) or
                 authored(after[nid])["version"]<authored(before[nid])["version"]) and (
                 authored(after[nid])["version"]<=authored(before[nid])["version"]):
             raise ValueError("ASSET_SOURCE_VERSION_REUSED: "+nid)
-    for nid in changed&set(before):
+    for nid in sorted(changed&set(before)):
         history.setdefault(nid,[]).append(copy.deepcopy(old_records[nid]))
         if nid not in after:
             archived[nid]=dict(copy.deepcopy(old_records[nid]),state="archived",previous_state=old_records[nid]["state"])
@@ -266,6 +262,10 @@ def apply_rework(previous, current, current_prompts=None):
     for nid in order:
         if nid not in changed and nid in old_records:
             records[nid]=copy.deepcopy(old_records[nid])
+            # A non-timed asset can retain its version while total sequence duration changes.
+            # Keep the current package envelope. validate_records still checks the content hash.
+            if nid in packages:
+                records[nid]["source_prompt_package"]=copy.deepcopy(packages[nid])
         else:
             package=packages.get(nid)
             if package is None and "prompt_content_sha256" in after[nid]:

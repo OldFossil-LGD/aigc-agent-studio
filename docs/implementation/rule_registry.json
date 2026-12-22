@@ -2,18 +2,710 @@
   "schema_version": "rule-registry/v1",
   "note": "跨模块执行规则的唯一检索入口。references/ 是解释层，本文件是判定入口；每条规则必须能追到 owner_doc 与 test_id。",
   "rules": [
-    {"rule_id": "GRAPH_EDGE_DANGLING", "owner_doc": "scripts/workflow_graph_ir.py", "severity": "ERROR", "applies_to": ["workflow-graph-ir/v2"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "GRAPH_EDGE_BAD_KIND", "owner_doc": "scripts/workflow_graph_ir.py", "severity": "ERROR", "applies_to": ["workflow-graph-ir/v2"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "GRAPH_TARGET_PORT_UNKNOWN", "owner_doc": "scripts/workflow_graph_ir.py", "severity": "WARN", "applies_to": ["workflow-graph-ir/v2"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "GRAPH_REFERENCE_ORDER_DUP", "owner_doc": "scripts/workflow_graph_ir.py", "severity": "ERROR", "applies_to": ["workflow-graph-ir/v2"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "GRAPH_CYCLE", "owner_doc": "scripts/workflow_graph_ir.py", "severity": "ERROR", "applies_to": ["workflow-graph-ir/v2"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "EDGE_V2V_REF_FORBIDDEN", "owner_doc": "scripts/graph_plan_lint.py", "severity": "ERROR", "applies_to": ["graph-plan"], "test_id": "tests/test_graph_video_reference_actions.py"},
-    {"rule_id": "EDGE_V2V_UNDETERMINED", "owner_doc": "scripts/graph_plan_lint.py", "severity": "UNDET", "applies_to": ["graph-plan"], "test_id": "tests/test_graph_video_reference_actions.py"},
-    {"rule_id": "LINK_ONLY_DATA_REFERENCE", "owner_doc": "scripts/compile_libtv_commands.py", "severity": "ERROR", "applies_to": ["libtv-command-plan"], "test_id": "tests/test_graph_ir_v2.py"},
-    {"rule_id": "REQ_LOCK_OVERRIDDEN", "owner_doc": "scripts/production_ir.py", "severity": "ERROR", "applies_to": ["production-ir/v1"], "test_id": "scripts/production_ir.py#self-test"},
-    {"rule_id": "SHOT_PRESENCE_CONFLICT", "owner_doc": "scripts/production_ir.py", "severity": "ERROR", "applies_to": ["production-ir/v1"], "test_id": "scripts/production_ir.py#self-test"},
-    {"rule_id": "PROJECT_DURATION_MISMATCH", "owner_doc": "scripts/production_ir.py", "severity": "ERROR", "applies_to": ["production-ir/v1"], "test_id": "scripts/production_ir.py#self-test"},
-    {"rule_id": "CONTRACT_UNCONSUMED_CONSTRAINT", "owner_doc": "scripts/prompt_ast.py", "severity": "ERROR", "applies_to": ["prompt-ast/v2"], "test_id": "scripts/prompt_ast.py#self-test"},
-    {"rule_id": "PROMPT_FIELD_UNKNOWN", "owner_doc": "scripts/prompt_ast.py", "severity": "WARN", "applies_to": ["prompt-ast/v2"], "test_id": "scripts/prompt_ast.py#self-test"}
+    {
+      "rule_id": "GRAPH_EDGE_DANGLING",
+      "owner_doc": "scripts/workflow_graph_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "workflow-graph-ir/v2"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "GRAPH_EDGE_BAD_KIND",
+      "owner_doc": "scripts/workflow_graph_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "workflow-graph-ir/v2"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "GRAPH_TARGET_PORT_UNKNOWN",
+      "owner_doc": "scripts/workflow_graph_ir.py",
+      "severity": "WARN",
+      "applies_to": [
+        "workflow-graph-ir/v2"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "GRAPH_REFERENCE_ORDER_DUP",
+      "owner_doc": "scripts/workflow_graph_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "workflow-graph-ir/v2"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "GRAPH_CYCLE",
+      "owner_doc": "scripts/workflow_graph_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "workflow-graph-ir/v2"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "EDGE_V2V_REF_FORBIDDEN",
+      "owner_doc": "scripts/graph_plan_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "graph-plan"
+      ],
+      "test_id": "tests/test_graph_video_reference_actions.py"
+    },
+    {
+      "rule_id": "EDGE_V2V_UNDETERMINED",
+      "owner_doc": "scripts/graph_plan_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "graph-plan"
+      ],
+      "test_id": "tests/test_graph_video_reference_actions.py"
+    },
+    {
+      "rule_id": "LINK_ONLY_DATA_REFERENCE",
+      "owner_doc": "scripts/compile_libtv_commands.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "libtv-command-plan"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py"
+    },
+    {
+      "rule_id": "REQ_LOCK_OVERRIDDEN",
+      "owner_doc": "scripts/production_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production-ir/v1"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "SHOT_PRESENCE_CONFLICT",
+      "owner_doc": "scripts/production_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production-ir/v1"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "PROJECT_DURATION_MISMATCH",
+      "owner_doc": "scripts/production_ir.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production-ir/v1"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "CONTRACT_UNCONSUMED_CONSTRAINT",
+      "owner_doc": "scripts/prompt_ast.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "prompt-ast/v2"
+      ],
+      "test_id": "tests/test_prompt_material_roles.py"
+    },
+    {
+      "rule_id": "PROMPT_FIELD_UNKNOWN",
+      "owner_doc": "scripts/prompt_ast.py",
+      "severity": "WARN",
+      "applies_to": [
+        "prompt-ast/v2"
+      ],
+      "test_id": "tests/test_prompt_material_roles.py"
+    },
+    {
+      "rule_id": "AI_SMELL_CHECK_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/ai_smell_check.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "ai_smell_check"
+      ],
+      "test_id": "tests/test_world_state_chain.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "AUDIO_EXACT_BELOW_THRESHOLD",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_dec19_gate_regressions.py"
+    },
+    {
+      "rule_id": "BLIND_INPUT_LEAKAGE",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "BLIND_SPLIT_MISSING",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "DURATION_BELOW_THRESHOLD",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "HOLDOUT_SIZE_MISMATCH",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "IMAGE_EXACT_BELOW_THRESHOLD",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "IMAGE_MAE_ABOVE_MAX",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "MODEL_MODE_BELOW_THRESHOLD",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "NOT_VERIFIED",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "PREDICTIONS_OR_TRUTH_EMPTY",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "PROMPT_BLOCKS_BELOW_THRESHOLD",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "SCORE_METRIC_MISSING",
+      "owner_doc": "scripts/blind_test_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "blind_test_gate"
+      ],
+      "test_id": "tests/test_ir_matrix.py"
+    },
+    {
+      "rule_id": "TEXT_MATCH_ONLY",
+      "owner_doc": "scripts/check_merged_delivery.py",
+      "severity": "WARN",
+      "applies_to": [
+        "check_merged_delivery"
+      ],
+      "test_id": "tests/test_merged_views.py"
+    },
+    {
+      "rule_id": "BLACK_FRAMES",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "CUT_COUNT_MISMATCH",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "DURATION_MISMATCH",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "FFMPEG_UNAVAILABLE",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "FPS_MISMATCH",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "INVALID_EXPECTATION",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "INVALID_PRODUCTION_RECORD",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "INVALID_RECORD_STATE",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "INVALID_RECORD_VERSION",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "INVALID_REVIEW_RECEIPT",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "MEDIA_ANALYSIS_FAILED",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "MEDIA_BYTE_COUNT_MISMATCH",
+      "owner_doc": "scripts/film_qc_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "film_qc_gate"
+      ],
+      "test_id": "tests/test_filmdsl_alias_integrity.py"
+    },
+    {
+      "rule_id": "LIBTV_MODEL_RULES_GATE_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/libtv_model_rules_gate.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "libtv_model_rules_gate"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "LIBTV_SCHEMA_SWEEP_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/libtv_schema_sweep.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "libtv_schema_sweep"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "MUTATION_CHECK_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/mutation_check.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "mutation_check"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "OFFLINE_PACKAGE_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/offline_package_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "offline_package_lint"
+      ],
+      "test_id": "tests/test_constraint_and_offline_status.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "ASSET_HISTORY_INVALID",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_NODE_RATIO_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_PLAN_RATIO_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_RATIO_METADATA_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_RATIO_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_VERSION_METADATA_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "ASSET_VERSION_REFERENCE_MISMATCH",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "CONTENT_SOURCE_MISSING",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "CONTRACT_COVERAGE_ERROR",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "COPY_UUID_MISSING",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "DANGLING_EDGE",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "DELIVERABLE_UNDECLARED",
+      "owner_doc": "scripts/production_capability_gate.py",
+      "severity": "WARN",
+      "applies_to": [
+        "production_capability_gate"
+      ],
+      "test_id": "tests/test_production_cli.py"
+    },
+    {
+      "rule_id": "REVERSE_CLAIM_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/reverse_claim_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "reverse_claim_lint"
+      ],
+      "test_id": "tests/test_reverse_pipeline_status.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "SCRIPT_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/script_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "script_lint"
+      ],
+      "test_id": "tests/test_script_body_inputs.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "SHOTLIST_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/shotlist_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "shotlist_lint"
+      ],
+      "test_id": "tests/test_shotlist_duration_inputs.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "SOUND_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/sound_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "sound_lint"
+      ],
+      "test_id": "tests/test_graph_ir_v2.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "FIDELITY_DANGLING_EDGES",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_DUPLICATE_LINEAGE",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_EDGE_TOPOLOGY",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_EDGE_TOTAL",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_EXTRA_PLAN_NODES",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_NODE_IDS_INVALID",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_NODE_TOTAL",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_NO_LINEAGE",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "scripts/source_fidelity_lint.py#self-test"
+    },
+    {
+      "rule_id": "FIDELITY_OVERBUILD_EDGE_TOTAL",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_OVERBUILD_NODE_TOTAL",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "FIDELITY_UNMAPPED_SOURCE_NODES",
+      "owner_doc": "scripts/source_fidelity_lint.py",
+      "severity": "WARN",
+      "applies_to": [
+        "source_fidelity_lint"
+      ],
+      "test_id": "tests/test_vimax_source_binding.py"
+    },
+    {
+      "rule_id": "STAGE_GATE_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/stage_gate.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "stage_gate"
+      ],
+      "test_id": "tests/test_required_sources_and_stage_evidence.py",
+      "note": "阶段校验使用状态和文本诊断。此条用于定位入口，不充当诊断码。"
+    },
+    {
+      "rule_id": "STORYBOARD_LINT_DIAGNOSTIC_TEXT_ONLY",
+      "owner_doc": "scripts/storyboard_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "storyboard_lint"
+      ],
+      "test_id": "tests/test_storyboard_prompt_scope.py",
+      "note": "该脚本的诊断是中文句子、**无稳定机器码** —— 不可聚合、不可被规则表按码检索；如需可机检，先给每条诊断补机器码（`error_contract.mk_error` 契约）"
+    },
+    {
+      "rule_id": "CLAIM_METHOD_MOTION_UNBACKED",
+      "owner_doc": "scripts/claim_method_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "claim-method-lint"
+      ],
+      "test_id": "scripts/claim_method_lint.py#self-test"
+    },
+    {
+      "rule_id": "CLAIM_METHOD_LAYOUT_UNBACKED",
+      "owner_doc": "scripts/claim_method_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "claim-method-lint"
+      ],
+      "test_id": "scripts/claim_method_lint.py#self-test"
+    },
+    {
+      "rule_id": "CLAIM_METHOD_PLACEHOLDER_UNBACKED",
+      "owner_doc": "scripts/claim_method_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "claim-method-lint"
+      ],
+      "test_id": "scripts/claim_method_lint.py#self-test"
+    },
+    {
+      "rule_id": "CLAIM_METHOD_IGNITION_UNBACKED",
+      "owner_doc": "scripts/claim_method_lint.py",
+      "severity": "ERROR",
+      "applies_to": [
+        "claim-method-lint"
+      ],
+      "test_id": "scripts/claim_method_lint.py#self-test"
+    },
+    {
+      "rule_id": "CLAIM_METHOD_NOT_VERIFIED",
+      "owner_doc": "scripts/claim_method_lint.py",
+      "severity": "UNDET",
+      "applies_to": [
+        "claim-method-lint"
+      ],
+      "test_id": "scripts/claim_method_lint.py#self-test",
+      "note": "全库零命中时状态是 NOT_VERIFIED —— 不确定 ≠ 通过（`error_contract` 的 UNDET 档）"
+    }
   ]
 }

@@ -1,0 +1,66 @@
+---
+name: aigc-agent-studio
+description: AI影视工作室。Use when：制作AI短片/长片、影视剧本、资产与角色一致性、分镜/故事板、影视提示词、风格化与声音设计、镜头生成工作流、剪辑交付、局部返工、作品反推/复刻，或操作LibTV影视画布。含写实及各类工艺渲染。NOT for：独立单张图片/海报、纯音频、一般写作或数据分析。
+metadata:
+  agent_created: "true"
+---
+
+# AIGC 影视工作室
+
+先确认用户要停在哪里；只交提示词就停在提示词，不自动变成画布或成片任务。
+用户不用填写JSON：Agent理解原话并形成现有intent交接，脚本负责校验和机械派生。
+
+## 共同边界
+
+- 先读唯一治理源 references/governance-law.md 的L1/L2/L6–L8；读取方法见 references/context-reading.md。
+- 用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。
+- 结构/工程、文本创作判断、实际媒体效果分别报告；未验证就保留未验证。
+- 点火、媒体生成或其他付费动作必须有对应显式批准；已发起任务先只读回查，不重复提交。
+
+## 按交付终点进入
+
+| 用户要什么 | 必读入口与真实执行路径 |
+|---|---|
+| 可复制提示词，含空镜/风格化/人物镜 | references/stage1-delivery-entry.md → scripts/compile_intent_delivery.py；工艺消费见 references/craft-delivery-entry.md |
+| 单镜或完整影视生产 | 完整读 references/studio-workflow.md 与 references/run-sheet.md，再用 references/production-compiler.md 的主编译链 |
+| 影视任务内的角色/道具/场景资产 | references/asset-prompt-spec.md 与直接依赖；先按 references/style-library.md 确定风格，不给空镜补人物 |
+| 反推、复刻、蒸馏或盲测 | 先读唯一 references/reverse-fidelity-contract.md，分别声明mode、deliverable、source_access；副本不能升格原项目，未解不编 |
+| 局部返工、版本变化、审片回执 | references/offline-continuity-entry.md 与 references/review-passes.md；图失效建议不等于已执行返工，绑定PASS不等于媒体已审 |
+
+prompt_only停在Prompt Package与草稿/受审阅门控的正式Markdown：不产05/08执行计划，不建画布、不生成媒体。
+正本是prompt-package/v1，最终文档从同一正本派生；未知格式或未支持task_type不得静默换成full_film。
+
+## 最小状态链
+
+定义与停止点见 references/studio-workflow.md 开篇“最小状态链”及 references/run-sheet.md §一。
+
+## 交付前自检
+
+按 references/studio-workflow.md 的分镜交付检查及 references/run-sheet.md 对应工位执行；提示词交付另按 references/stage1-delivery-entry.md §4 独立验收。
+
+## 任务读取计划
+
+用 scripts/knowledge_routes.py 联合任务、全部适用features与结构化intent，不能在空镜/无声/固定机位/风格间任选一个。
+原文中发现额外直接依赖或例外时加入extra_refs；未覆盖的需求必须保留未解。
+完整原文只在同会话、来源未变且实际读过有证据时复用；hash或路由命中不能当作已读。
+该工具仅规划来源和核对机械证据，不解析任意散文、不证明理解或生产就绪、不授生成权限。
+
+调用示例与回执格式统一见 references/context-reading.md。
+
+## 正式交付门禁
+
+先按 references/delivery-review.md 完成全目录知识域的情境适用性判断，相关来源全文阅读并记录简短创作依据与实际产物落实位置。目录、字节捕获和工程绿灯均不证明已经理解。
+未具备当前任务与产物绑定的审阅证据时，只能给明确草稿，不能报正式交付；compile_intent_delivery 的 --draft 是离线调试入口，正式 Final 还须独立约束复核通过。纯文字审阅使用同一证据边界，不强迫进入媒体生产链。
+未识别的创作字段不得静默丢弃，相关知识、依赖或判断有缺口时保留未解；不得为过门禁自行刷新目录、虚构读回、捏造选择依据或给自己授予生成权限。
+
+## 知识与事实
+
+工艺、平台事实、用户偏好、库规、历史观察和例子按治理L8分型。
+当前平台能力/参数需当前官方接口或回读；历史失败率、可用率、抽卡次数不是当前通用保证。
+不确定的旧偏好保留待确认；明确风格、声音、机位与同框锁定项优先于工艺默认建议。
+完整工作流、风格/动作/声音/剧作等全部原目录在下列唯一导航册；按任务选中后全文读，不截尾。
+旧outputs/统一基准指针按stage1-delivery-entry.md的包内恢复索引解析，不依赖私人工作区。
+
+<!-- library-index: references/studio-workflow.md -->
+全库导航与完整片工作流：references/studio-workflow.md（旧入口迁移，旧活跃行号引用改指该册）。
+改库/发布仍需全文件索引、数字、依赖、行号与既有回归核验，不以某任务计划代替全库审计。

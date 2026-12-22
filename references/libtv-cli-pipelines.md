@@ -1,7 +1,7 @@
 # LibTV CLI 管道体系（NDJSON · 嵌套 DAG · 旁路与抑制）
 
 > **来源**：官方 `libtv-cli/examples/pipes/README.md`、`examples/pipes/nested-dag.md`、`examples/pipes/error-handling.md`（**一手 · 2026-10-15 读**）。
-> **为什么单列**：`libtv-op-checklist.md` 已 294 行（警戒区），而管道体系本身含**四项独立手法**（旁路节点 / stdout 抑制 / 已有节点回放 / 嵌套决策表），此前本库只有零散一条。本册只收**组织与手法**；管道的中断纪律见 `libtv-cli-env-binding.md` 的「管道纪律」节。
+> **新建本册时单列的原因**：`libtv-op-checklist.md` 已 294 行（警戒区），而管道体系本身含**四项独立手法**（旁路节点 / stdout 抑制 / 已有节点回放 / 嵌套决策表），此前本库只有零散一条。本册只收**组织与手法**；管道的中断纪律见 `libtv-cli-env-binding.md` 的「管道纪律」节。
 > **读完回哪**：`libtv-op-checklist.md`（CLI 执行层）· `libtv-canvas-nodes.md`（节点全书）。
 
 ---

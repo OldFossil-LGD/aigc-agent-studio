@@ -1,0 +1,175 @@
+{
+  "method": "Hashes and exact full captures of sources included in the initial review query; no proof of private model comprehension.",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "d0e43537d316a0a67648a3ddfcb3d8aef0b12ffb79287641b54d18294c75b652",
+      "bytes": 5056,
+      "capture": "captures/source_000.txt"
+    },
+    {
+      "path": "references/agent-autonomy.md",
+      "sha256": "cc95978924b139789ea3d02dc5f43dbc5b9b150abc6b37b3a4533f6bdf7f5cd8",
+      "bytes": 25462,
+      "capture": "captures/source_001.txt"
+    },
+    {
+      "path": "references/asset-prompt-spec-part2.md",
+      "sha256": "dac8a9bd8f010ba7d59542f1876a954723bfb84cdaf275c46c0fdffacce7048a",
+      "bytes": 7605,
+      "capture": "captures/source_002.txt"
+    },
+    {
+      "path": "references/asset-prompt-spec.md",
+      "sha256": "4163a82e5628d925f6dd81c9c124d6c5bd85c0a2b1be55485caee10568856638",
+      "bytes": 21094,
+      "capture": "captures/source_003.txt"
+    },
+    {
+      "path": "references/block-camera.md",
+      "sha256": "1bb5810b7acb9214435211c05565dd130c9d39bc63c440dc0d6230b3b2a51887",
+      "bytes": 13145,
+      "capture": "captures/source_004.txt"
+    },
+    {
+      "path": "references/camera-movement-library.md",
+      "sha256": "1b671d46f8bd52b8063c0dc85543d39a961f42b90775719efe76865252aa75d1",
+      "bytes": 18643,
+      "capture": "captures/source_005.txt"
+    },
+    {
+      "path": "references/context-dependencies.json",
+      "sha256": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef",
+      "bytes": 5320,
+      "capture": "captures/source_006.txt"
+    },
+    {
+      "path": "references/context-reading.md",
+      "sha256": "757283e8c18ea089b5244dc7a596376113735b023b791b458f50422bbd7569c3",
+      "bytes": 4611,
+      "capture": "captures/source_007.txt"
+    },
+    {
+      "path": "references/craft-delivery-entry.md",
+      "sha256": "67fc4f54a2d85eb59bbf61b63ae709e2a4434c5e4f90125157fe508820ca4316",
+      "bytes": 3167,
+      "capture": "captures/source_008.txt"
+    },
+    {
+      "path": "references/delivery-review.md",
+      "sha256": "06583c2cc5c9c90e07733ae6a2c9a7ba0aa3d1aad405b107c037a0d3c436a91d",
+      "bytes": 6621,
+      "capture": "captures/source_009.txt"
+    },
+    {
+      "path": "references/direction-reasoning.md",
+      "sha256": "2b22b8be35396b8f8c30d6299dc3a208e5ee6b4e0dd6a7d5995770079c542c51",
+      "bytes": 21545,
+      "capture": "captures/source_010.txt"
+    },
+    {
+      "path": "references/governance-law.md",
+      "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4",
+      "bytes": 26898,
+      "capture": "captures/source_011.txt"
+    },
+    {
+      "path": "references/motion-control.md",
+      "sha256": "13c3445ea58e479a9f75b02c40415d29673d50d1662831e8a2b639baf7252a8c",
+      "bytes": 20730,
+      "capture": "captures/source_012.txt"
+    },
+    {
+      "path": "references/motion-principles.md",
+      "sha256": "1a22cd4152b90717e4685eae6c84cd738d6ff334bdab346e51012865f3784bd1",
+      "bytes": 19798,
+      "capture": "captures/source_013.txt"
+    },
+    {
+      "path": "references/physical-feedback.md",
+      "sha256": "f93ad64d0aab7e4c3ed914c6ee0accf20d49edb30fe6395bd4d546ca8287601c",
+      "bytes": 9334,
+      "capture": "captures/source_014.txt"
+    },
+    {
+      "path": "references/production-compiler.md",
+      "sha256": "465c805db0df86638e0c3e34ac7ff572693e43794bb96e1f45898aa300eeea85",
+      "bytes": 15033,
+      "capture": "captures/source_015.txt"
+    },
+    {
+      "path": "references/prompt-ops.md",
+      "sha256": "1b6883526a7f387c5c460688543931e4cb2f2f1af86b81c4cbaee637c6dbee77",
+      "bytes": 14460,
+      "capture": "captures/source_016.txt"
+    },
+    {
+      "path": "references/segmented-shot.md",
+      "sha256": "10ab3a3e4e8fb5a7c062c11790514c2c73c7d48413e2e56d6c58bf122d24be76",
+      "bytes": 17253,
+      "capture": "captures/source_017.txt"
+    },
+    {
+      "path": "references/shot-craft-part2.md",
+      "sha256": "f25991da235c9d5bf86a33d010ce4e0c15f7d7ea7d5cbf3f72ff8cc4e109af7e",
+      "bytes": 8032,
+      "capture": "captures/source_018.txt"
+    },
+    {
+      "path": "references/shot-craft.md",
+      "sha256": "b92244e8c0935eb5452c297bf2246d01af3d7dd4ccd2e1ba45c57fc423578862",
+      "bytes": 30297,
+      "capture": "captures/source_019.txt"
+    },
+    {
+      "path": "references/sound-craft.md",
+      "sha256": "c5893ec372a806702d04fd09b3ece9f50e688a8f27b02d54515466ee3ff1c791",
+      "bytes": 18909,
+      "capture": "captures/source_020.txt"
+    },
+    {
+      "path": "references/sound-narrative.md",
+      "sha256": "04c0b0c0e12f54e6e4b1a2e5923a093233a1cbfe977913f425d37a58bff9fbac",
+      "bytes": 10979,
+      "capture": "captures/source_021.txt"
+    },
+    {
+      "path": "references/sound-prompt-craft.md",
+      "sha256": "1dacfd1719f9c1659734faad11e7acd8232bb27e1e0b2723529f08d305594eee",
+      "bytes": 16400,
+      "capture": "captures/source_022.txt"
+    },
+    {
+      "path": "references/stage1-delivery-entry.md",
+      "sha256": "9e6d88450296b83d57c0a1704dd0f7739a6119b70d9da1ff8c1c234722304338",
+      "bytes": 13051,
+      "capture": "captures/source_023.txt"
+    },
+    {
+      "path": "references/style-library-index.md",
+      "sha256": "30bbddb2136e861f6a8fb685fa55504d496e72d9adfcfd8371d31760051c2217",
+      "bytes": 10233,
+      "capture": "captures/source_024.txt"
+    },
+    {
+      "path": "references/style-library.md",
+      "sha256": "1919f98d88338ec2eaceba4ffa97e6126625f9c2ba325f428e81ecc2bd39eb69",
+      "bytes": 24601,
+      "capture": "captures/source_025.txt"
+    },
+    {
+      "path": "references/style-package-matching.md",
+      "sha256": "4bfc30f631b1e5dbc6b02ec4a94ca2e0028cd659d3be114f9d43d126eb883a88",
+      "bytes": 13450,
+      "capture": "captures/source_026.txt"
+    },
+    {
+      "path": "references/stylized-look-craft.md",
+      "sha256": "1f42737ad2fbe2bb2554d273a8672b21b3b206b543bf8eb54bdf6cd54b05e993",
+      "bytes": 15185,
+      "capture": "captures/source_027.txt"
+    }
+  ],
+  "initial_query_sha256": "f4f7449e701ae2c448400a1fd31e06f615062329ffb7fb960e71c15887ea1472",
+  "recorded_source_catalog_sha256": "fde6522fbb0fff4c6b9624821fdfd0ba25824168e0a3c81e9f7b81421db96d82"
+}

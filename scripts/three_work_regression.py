@@ -51,6 +51,11 @@ try:
 except Exception:                        # pragma: no cover - 只在文件被挪走时发生
     _HAS_LINT = False
 
+try:
+    from ._common import read as _read, wants_help
+except ImportError:
+    from _common import read as _read, wants_help
+
 GATE_PASS, GATE_FAIL, GATE_USAGE = 0, 1, 2
 GATE_NOT_CHECKED, GATE_NOT_APPLICABLE = 3, 5
 
@@ -100,11 +105,6 @@ ORDER_KEYS = ("imageListOrder", "mixedListOrder", "videoListOrder",
               "audioListOrder", "textListOrder")
 TIMERANGE_RE = re.compile(r"\d{1,2}\.\d\s*[\u2013\u2014-]\s*\d{1,2}\.\d")
 SHOTMARK_RE = re.compile(r"(?:\u955c\u5934|\u955c\u53f7|SHOT|SC\d|SCENE)")
-
-
-def _read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
 
 
 def load_snapshot(path):
@@ -686,6 +686,9 @@ def gate_records(results, base_dir):
 
 
 def main(argv):
+    if wants_help(argv):
+        print(__doc__)
+        return GATE_PASS
     if not argv:
         print(__doc__)
         return GATE_USAGE

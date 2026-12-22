@@ -1,26 +1,48 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
-- Restore the built-in GrillMe intake and host question adapter. Preserve proposal, preset and confirmed-user provenance when continuing a project.
-- Gate formal prompt delivery on a current final audit, with per-file review coverage and required-check execution receipts.
-- Reconcile physical incoming canvas edges and include owned geometry and edges in audit freshness checks. Failed platform reads stop integrity checks.
-- Bound subprocess cleanup and report timed-out mutation checks and failed scene detection as failures to verify.
-- Require an explicit project for live projection capture, and scope handbook timing and prompt-count examples to the current task.
-- Read node identity from either platform projection: `id`/`nodeKey` and `type`/`nodeType`. The single-node detail payload carries only the latter.
-- Verify declared canvas positions by reading them back from the project payload. `position: null` means "not declared", and assets and shots are both checked.
-- Reject assets without `subject`, which the asset schema requires and the node name is built from.
-- Stop rendering absent prompts and coordinates as the string `None`.
-- Report stacked node positions in canvas integrity output; they are reported, not treated as failures.
-- Check the bundled model-schema snapshot in `lib_doctor` for duplicate keys, the declared count, and missing files. This is snapshot consistency, not a review of schema contents.
-- Add a captured platform-projection fixture with a `--check` drift comparison, and a mutation case list for `mutation_check.py --cases`.
-- Treat a failed mutation restore as "not verified" rather than "caught".
-- Compare node parameters against both places the platform stores them (the `params` object and `params.settings`), so a storage difference alone no longer produces a false parameter mismatch when a build runs again. A real difference is still rejected.
-- Reject a declared parameter whose two stored copies disagree, instead of guessing which one the platform uses.
-- Compare parameter values with JSON semantics, so `true` and `1` are not treated as equal.
-- Explain hash-suffixed missing node names as collision renames: a duplicate display name renames every colliding node, which orphans nodes built earlier.
-- Stop repeating a unit a fact already carries (`二十岁上下岁`) and a label it already carries (`层高层高约三米`).
-- Report strict-mode artifact warnings as failures, matching the exit code instead of still printing `[WARN]`.
+Synchronised with the current studio tree (2026-12-22). The 1.1 line is the
+working skill; entries that only existed on the 1.0.1-beta public branch were
+not carried forward.
+
+- Reference library: 19 imported books (fight craft, fight pacing/effects
+  safety, fight routing, fight revision, asset registry, asset realism,
+  coverage and staging, director design basis, emotion translation,
+  generation and splice, light and sound stage, master skeleton and receipts,
+  opening confirm, performance depth, preview and evidence, reference slots,
+  scene and prop plates, spatial blueprint, timing and segmentation) plus
+  `references/workflow-delivery-discipline.md`.
+- Intake: new projects confirm through `references/opening-confirm.md`; the
+  unreleased GrillMe session tooling (`scripts/grill_*.py`,
+  `references/grill-me.md`, `schemas/creative_intent_contract.schema.json`,
+  `samples/grill_ledger_papercut_prompt.json`) is removed from the tree.
+- Format conflicts resolved in favour of the studio standard: 12-block / 13-15
+  delivery layout over imported two-zone draft layouts; `asset-standard` L1
+  plan + L2 camera-view library over human-review plate layouts; stated
+  machine checks limited to implemented checks.
+- Code quality: shared I/O primitives in `scripts/_common.py` with atomic
+  UTF-8/LF writes and `atomic_write_stream`; inline self-tests extracted to
+  `_audit_prompt_selftest.py` / `_libtv_orchestrate_selftest.py`; 0
+  duplicated top-level function bodies, 0 unused imports, 0 bare
+  `open(...).read()/write()`.
+- Security and robustness: sanitised, atomic downloads in
+  `reverse_shotlist.py`; ZIP member and total size caps in
+  `check_merged_delivery.py`; cache isolation and PATH-only lookup in
+  `work_units.py`; fail-closed handling of malformed gate input in
+  `production_capability_gate.py` (`evaluate` 536 to 278 lines).
+- Packaging: `[project.optional-dependencies].media`, `-h/--help` on every
+  CLI, CI validates the knowledge catalog before running tests.
+- Documentation: `README.md` rewritten around the offline demo, creator
+  journey, layer/evidence table and install verification;
+  `docs/implementation/CODE_OPTIMIZATION_REPORT.md` and
+  `docs/implementation/CODE_QUALITY_AUDIT_2026-12-20.md` added; local paths
+  normalised to `<HOME>`.
+- Removed from the published tree: `docs/LIBTV_SETUP.md`,
+  `docs/assets/public-beta.png`, `examples/grillme_walkthrough.py`,
+  `evals/mutation_cases.json`, `references/crowd-and-take-length.md`,
+  `references/final-delivery-audit.md`, `scripts/delivery_contract.py`,
+  `scripts/final_delivery_audit.py`, `scripts/proc.py` and their tests.
 
 ## 1.0.1-beta.2
 

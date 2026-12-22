@@ -32,7 +32,6 @@
 from __future__ import print_function
 
 import argparse
-import glob
 import hashlib
 import io
 import json
@@ -40,6 +39,13 @@ import os
 import shutil
 import sys
 import tempfile
+
+try:
+    from ._common import (err as _err, read_json as _load_json, sha256_file as _sha256,
+                          write_json as _write_json)
+except ImportError:
+    from _common import (err as _err, read_json as _load_json, sha256_file as _sha256,
+                         write_json as _write_json)
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN = 0, 1, 2, 3, 4
 
@@ -66,17 +72,6 @@ KNOWN_SHOT_KEYS = {
 
 # ───────────────────────────── 基础 I/O ─────────────────────────────
 
-def _err(code, message, level="fail", **where):
-    row = {"code": code, "level": level, "message": message}
-    row.update({k: v for k, v in where.items() if v is not None})
-    return row
-
-
-def _load_json(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
 def _load_jsonl(path):
     rows = []
     with io.open(path, encoding="utf-8") as f:
@@ -85,14 +80,6 @@ def _load_jsonl(path):
             if line:
                 rows.append(json.loads(line))
     return rows
-
-
-def _sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _canon(obj):
@@ -715,11 +702,6 @@ def _apply(art_dir, op):
             os.remove(path)
     else:
         raise ValueError("未知 mutation：%s" % op)
-
-
-def _write_json(path, doc):
-    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def _codes(violations):

@@ -1,7 +1,7 @@
-# 12 块提示词系统通用化实施记录
+# 目标：12 块提示词系统通用化改造（完成《改造书》全部要求）
 
-> 记录时状态为**进行中**。下文保留该次改造的任务状态与验证输出。
-> 依据：`AIGC_12Block_Prompt_System_Universal_Refactor_Spec_v1.0.md`（P0 至 P4）。
+> 目标状态：**进行中**。本文件是唯一进度板；每次改动后更新状态与验证命令的输出。
+> 依据：`AIGC_12Block_Prompt_System_Universal_Refactor_Spec_v1.0.md`（P0–P4）。
 > 纪律：不宣称未验证的完成；BLOCK 类问题必须修，不能绕过；每一项都要有可复跑的命令。
 
 ---
@@ -10,7 +10,7 @@
 
 | 章节 | 要求 | 状态 | 验证 |
 |---|---|---|---|
-| P0 §2 | 盘点实际代码、保留 12 块名称与顺序 | **DONE** | `docs/prompt_audit.md` §1（A1 至 A8，逐条代码证据） |
+| P0 §2 | 盘点实际代码、保留 12 块名称与顺序 | **DONE** | `docs/prompt_audit.md` §1（A1–A8，逐条代码证据） |
 | P0 §10.2 | `REQUIRED_BLOCKS` 覆盖全部 12 块、跨角色一致 | **DONE** | `scripts/compile_prompt_packages.py` 块表；`pytest`/unittest 76 例 |
 | P1 §3 | Production IR（唯一事实源 + 字段级 provenance） | **DONE** | `schemas/production_ir.schema.json`；`production_ir.py --self-test` 14 项 |
 | P1 §4 | 12 块 Canonical Prompt 确定性编译、块所有权唯一 | **DONE** | `production_ir.py render`；自检「12 块齐全/确定性/空镜 N/A」 |
@@ -27,11 +27,11 @@
 | P4 §9 | 跨题材/风格回归 fixtures | **DONE** | `tests/fixtures/ir_matrix/*.json`（5 例：空镜/人物/对白/机位冲突/空泛）+ `tests/test_ir_matrix.py`（5 例断言规则命中与 12 块形态） |
 | P4 §9 | 迁移报告与兼容性 | **DONE** | `docs/prompt_audit.md` §5/§6 + 本表 |
 | 全局 | 真实模型端到端 | **BLOCKED** | 无 provider 凭据与模型环境；不编造结果（见 §缺口） |
-| **有机纳入** | 默认执行标准流程，使用单命令入口和阶段门 | **DONE** | `scripts/studio_run.py`（一条命令出 10/11/12/15/16，自检 8 项）；`stage_gate.py` 默认在 S4 查拆解、S6 查 IR 与 12 块视图（老工程实测 S4/S6 双红）；零改造项目不再能绕过 |
+| **有机纳入** | 用户不知情也能走标准：一条命令 + 站门默认强制 | **DONE** | `scripts/studio_run.py`（一条命令出 10/11/12/15/16，自检 8 项）；`stage_gate.py` 默认在 S4 查拆解、S6 查 IR 与 12 块视图（老工程实测 S4/S6 双红）；零改造项目不再能绕过 |
 
 ---
 
-## 待完成项
+## 缺口（必须明说）
 
 1. **真实模型端到端**：仓库里没有可用的图像/视频 provider 凭据与本机模型服务，P3 的"真实适配"只能到接口与请求体层。要打通需用户提供：provider、模型名、endpoint、密钥注入方式。
 2. **资产注册表接素材库**：`identity_version/look_id` 目前由 02 的 `state_versions` 推导，未接实际出图记录（B1/B2 资产册）。
@@ -42,7 +42,7 @@
 ## 复跑命令（每次改动后必跑）
 
 ```powershell
-$PY='python'
+$PY='C:\Users\admin\.workbuddy\binaries\python\envs\default\Scripts\python.exe'
 & $PY scripts\production_ir.py --self-test
 & $PY scripts\audit_prompt.py --self-test
 & $PY -m unittest tests.test_intent_delivery tests.test_other_constraint_delivery tests.test_delivery_evidence_entry tests.test_quality_fixes_20261025 tests.test_craft_delivery tests.test_ir_matrix

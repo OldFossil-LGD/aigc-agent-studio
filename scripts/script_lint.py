@@ -32,14 +32,13 @@
 """
 from __future__ import print_function
 
-import io
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import (RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN,  # noqa: E402
-                     cells, die, read, run, to_seconds)
+                     cells, die, read, run, to_seconds, wants_help)
 
 # ---------- A 组：十二模块（规格权威源 = references/script-module.md） ----------
 MODULES = [
@@ -589,6 +588,9 @@ def cmd_self_test():
 
 
 def main(argv):
+    if wants_help(argv[1:]):
+        print(__doc__)
+        return RC_OK
     if len(argv) == 2 and argv[1] in ("--self-test", "-t"):
         return cmd_self_test()
     args = argv[1:]
@@ -619,7 +621,10 @@ def main(argv):
     target = args[0]
     if not os.path.exists(target):
         die("路径不存在：%s" % target, RC_USAGE)
-    return lint(target, mode, level)
+    try:
+        return lint(target, mode, level)
+    except UnicodeDecodeError as exc:
+        die("文件不是 UTF-8 文本：%s（%s）" % (target, exc), RC_USAGE)
 
 
 if __name__ == "__main__":

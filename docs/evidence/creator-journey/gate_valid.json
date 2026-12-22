@@ -1,0 +1,11 @@
+{
+  "status": "REVIEW_EVIDENCE_VALID",
+  "delivery_ready": true,
+  "failures": [],
+  "creative_quality_verified": false,
+  "media_quality_verified": false,
+  "generation_authorized": false,
+  "scope": "Source and decision evidence consistency; not proof of understanding or artistic quality",
+  "source_evidence_status": "SOURCE_EVIDENCE_VALID",
+  "decision_count": 9
+}

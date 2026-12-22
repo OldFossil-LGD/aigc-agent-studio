@@ -1,62 +1,19 @@
 # AIGC Agent Studio
 
-**Public Beta**
+An agent skill that helps filmmakers develop and review scripts, assets, storyboards and prompts while keeping creative decisions traceable to their brief and source material.
 
-[![Offline checks](https://github.com/OldFossil-LGD/aigc-agent-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/OldFossil-LGD/aigc-agent-studio/actions/workflows/tests.yml)
-
-## Product preview
-
-https://github.com/user-attachments/assets/0c283124-e093-463b-9c71-e9a3877c7506
-
-[Download the full-quality film](https://github.com/OldFossil-LGD/aigc-agent-studio/releases/download/v1.0.1-beta.1/AIGC_Agent_Studio_Public_Beta.mp4).
-
-A LibTV-based filmmaking skill for AI agents. Use it to develop a script, review a storyboard, plan assets and prepare shots for production on LibTV.
-
-**For the production workflow, connect LibTV to your agent through MCP or the LibTV CLI and sign in with your own LibTV account.** Canvas operations, model generation and production execution use that connection. Script review and the offline prompt demo can run before you connect LibTV.
-
-Give the agent a brief in plain language. It uses the filmmaking reference library to work through the task, keeps track of your requirements and checks the result before delivery. The Python tools handle structured handoffs, prompt compilation and offline checks.
-
-Every filmmaking task starts with the built-in GrillMe intake. The agent records what you have already said, then asks about missing decisions through your host's clickable question tool. A complete brief can move on without extra questions. If your host has no supported question tool, the agent explains this and asks for your consent to use text choices. The bundled adapter prepares questions and records replies. Your agent host provides the interface. See the [GrillMe workflow](references/grill-me.md).
-
-## Connect LibTV to your agent
-
-Install the complete skill folder in your agent host, then set up a LibTV connection. Your host needs access to the skill files and one of these tool interfaces.
-
-| Connection | What the agent needs |
-| --- | --- |
-| MCP | A remote HTTP MCP client with OAuth support. Add the LibTV server and authorize your own account. |
-| CLI | Shell access to the official `libtv` executable, a signed-in CLI session and access to the project files. |
-
-The Python platform executors included here invoke the LibTV CLI. Install the CLI too when using those scripts, including in an agent that already has an MCP connection.
-
-Follow the [LibTV connection guide](docs/LIBTV_SETUP.md) for official installation sources, authentication and a read-only connection check. Confirm the target account and canvas before allowing platform changes. Media generation needs separate approval and may use LibTV credits.
-
-## What you can use it for
-
-- Develop and review scripts, including character motivation and scene structure.
-- Plan characters, props and locations, then check continuity across shots.
-- Work on storyboards, camera placement, lighting, visual style and sound.
-- Analyze references or revise part of an existing project.
-- Prepare a production plan and execute approved production steps on LibTV through the connected agent.
-
-To use the skill, copy the complete folder into your agent host's configured skill directory and have the agent read [SKILL.md](SKILL.md). Describe the result you want. For example,
-
-> Review this storyboard. Check who initiates the handover, whether the final possession state is clear, and whether the action is physically reachable. Do not generate media.
-
-A review task can end with a review. Prompts can be delivered as text. Film production also needs generation approval, current platform information, media review and assembly.
+Creative requirements can disappear as a brief moves between writing, shot planning and generation tools. This project combines a filmmaking reference library, task-specific source reading and offline validation to make those handoffs reviewable. Intended users are independent filmmakers and creative agent operators; this is a design hypothesis, not a claim of completed user research.
 
 ## Try the offline demo
 
-This example exercises local prompt compilation. To work on a LibTV canvas or generate media, complete the connection setup above.
-
-Install Python 3.10+ and run these commands from the project folder.
+With Python 3.10+ installed, open the extracted project folder and run:
 
 ~~~bash
 python -m pip install -r requirements.txt
 python scripts/compile_intent_delivery.py samples/papercut_empty_shot_intent.en.json --out out/demo --draft
 ~~~
 
-The sample asks for a five-second vertical paper-cut shot with a clock shadow, a blue wall, a fixed overhead camera, negative space and rain only. It produces a draft prompt with these statuses.
+The synthetic brief asks for a five-second vertical paper-cut shot: a clock shadow, a blue wall, a fixed overhead camera, negative space and rain only. The actual run produces:
 
 ~~~text
 gate_status: PASS
@@ -66,41 +23,58 @@ delivery_readiness: DRAFT_REVIEW_REQUIRED
 output: out/demo/13_Draft_Prompt.md
 ~~~
 
-PASS and READY refer to the declared engineering constraints. Final delivery requires a completed GrillMe record supplied with `--grill` and a current review record. Removing `--draft` without those records returns a nonzero exit code and creates no current Final. The [demo notes](docs/DEMO.md) include captured output and rejected inputs.
+PASS/READY here describe declared engineering constraints. The output remains a draft. Removing --draft without supplying valid current review evidence returns nonzero and creates no current Final. [Read the captured output and failure examples](docs/DEMO.md). The demo uses no model API key, LibTV installation or media generation.
 
-The offline demo runs without an API key or LibTV. Agent/model usage and approved platform generation can have separate costs.
+[See an actual natural-language creator journey](docs/CREATOR_JOURNEY.md): intake, a rejected draft, scoped template repairs, rejected source citations and a recorded evidence-reviewed text result. The original failures and operator assistance are retained.
 
-## How the workflow fits together
+## Use it as a creative skill
+
+Creators describe their task to an Agent in natural language, for example:
+
+> Review this storyboard. Check who initiates the handover, whether the final possession state is clear, and whether the action is physically reachable. Do not generate media.
+
+The Agent follows [SKILL.md](SKILL.md): establish the requested endpoint, consider the library domains, read applicable original sources and exceptions, explain consequential choices briefly, then check the real artifact before delivery. A screenplay critique can end with a critique; a prompt request ends with prompts. A film workflow additionally requires approved generation, current platform evidence, media review and assembly. The user does not fill in JSON. The JSON sample above exposes the internal handoff for technical reviewers.
+
+| Layer | Available behavior | Evidence boundary |
+| --- | --- | --- |
+| Agent skill and reference library | Script development/review, assets, storyboards, visual craft, sound, reverse analysis, local rework and production workflow instructions | Agent operating rules; a library entry does not prove a successful film or universal understanding |
+| Offline Python tools | Structured handoff validation, graph/prompt compilation, declared-constraint checks, source/read-receipt validation, current-task delivery review | Runnable code and regression cases; semantic checks cover explicit supported predicates |
+| Optional platform adapters | LibTV command planning, execution/resume and readback interfaces | Live platform/media behavior is not exercised by the offline demo; separate authorization is required |
+
+## How it works
 
 ~~~mermaid
 flowchart LR
-  B[Natural-language brief] --> G[GrillMe: record known facts and clarify missing decisions]
-  G --> A[Agent: task and endpoint]
+  B[Natural-language brief] --> A[Agent: task and endpoint]
   A --> C[Consider domains and select sources]
   C --> R[Read full applicable sources and exceptions]
   R --> D[Task-grounded choices and artifact draft]
   D --> V[Check actual artifact and current evidence]
   V -->|missing or inconsistent| W[Draft or unresolved review]
   V -->|evidence valid| F[Evidence-reviewed text or plan]
-  F --> L[LibTV connected through MCP or CLI]
-  L --> P[Separately approved platform and media workflow]
+  F --> P[Separately approved platform and media workflow]
 ~~~
 
-The agent considers the library's domains, reads the sources relevant to the task and checks their exceptions before using them. The catalog helps find those sources. Changed or unregistered files require a catalog review and rebuild.
+The source catalog inventories the public tree, including historical examples and implementation support. The Agent must consider every domain, with task-specific reasons for applicability; only relevant sources need full reading. A changed or unregistered file invalidates the catalog until deliberate maintenance review. Hashes, receipts and quoted decisions check consistency, not private model thought or artistic correctness. See the [delivery protocol](references/delivery-review.md).
 
-User requirements and agent proposals stay separate in the internal handoff. Unsupported creative fields raise validation errors. A Final needs current task, source and output evidence, together with independent checks of supported constraints. An unreviewed rerun archives an older generated Final.
+Design choices:
 
-The graph fixtures are synthetic, so you can test schema and lineage failures without the original private project. Source hashes and review records check consistency. Artistic judgement and media quality need their own review. The [delivery protocol](references/delivery-review.md) describes the review requirements.
+- **Natural-language intake, explicit internal handoff.** The Agent interprets the brief; Python validates its structured representation. User locks and Agent proposals remain distinct. Unsupported creative fields are rejected rather than silently discarded.
+- **Draft availability, evidence-bound finalization.** Offline work stays usable; a Final requires current task/output/source evidence and independent constraint checks. Old generated Finals are archived on an unreviewed rerun.
+- **Domain-wide consideration, selective full reading.** The library stays discoverable without treating every reference as relevant to every shot. Metadata classification is a discovery aid; dependency and exception reading still require judgement.
+- **Synthetic public fixtures.** Graph failure cases remain reproducible without distributing the original private project. They do not establish visual fidelity.
 
-See the [case study](docs/case-study.md) for implementation choices and the [evaluation notes](docs/EVALUATION.md) for test coverage.
+[Case study and iteration evidence](docs/case-study.md) · [Evaluation method](docs/EVALUATION.md)
 
-## Install the Python tools
+## Related work
 
-Use the complete repository or release archive, including the entry file, reference library, schemas and scripts.
+This studio acknowledges overlap with Hell Grind AIGC Skill, AIGC Film Studio and screenwriting-skills. Its implemented emphasis is a shared boundary between current creative evidence and actual text/planning artifacts. [The source-backed comparison](docs/RELATED_WORK.md) distinguishes documented scope from tested behavior and makes no superiority claim.
 
-The tools require Python 3.10+ and jsonschema >= 4.0. A virtual environment keeps the dependencies separate from other projects.
+## Install and verify
 
-In PowerShell, activation is optional.
+Requirements: Python 3.10+ and jsonschema >= 4.0. A native Windows Python 3.13.14 environment was used for this local review; consult the [verification receipt](docs/evidence/verification.json) for executed commands and limits. Linux and remote GitHub Actions execution remain unverified.
+
+A virtual environment is recommended. In PowerShell, activation is optional:
 
 ~~~powershell
 python -m venv .venv
@@ -108,7 +82,7 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts/compile_intent_delivery.py samples/papercut_empty_shot_intent.en.json --out out/demo --draft
 ~~~
 
-On POSIX systems, run the following commands.
+On POSIX systems (documented, not locally exercised):
 
 ~~~bash
 python3 -m venv .venv
@@ -116,7 +90,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/compile_intent_delivery.py samples/papercut_empty_shot_intent.en.json --out out/demo --draft
 ~~~
 
-After installation, run the checks with that environment's Python.
+After installing dependencies, using that environment's Python:
 
 ~~~bash
 python -m unittest discover -s tests -v
@@ -125,32 +99,33 @@ python scripts/fidelity_regression.py
 python scripts/verify_recovery_index.py
 ~~~
 
-The [local verification record](docs/evidence/verification.json) lists the tested source files and commands. Local checks used Windows with Python 3.13.14. The workflow matrix covers Windows and Ubuntu with Python 3.10, 3.11 and 3.13. The badge above links to its current status.
+Optional media helpers (`reverse_shotlist.py`, `film_contact_sheets.py`, `subtitle_bands.py`, `consensus_cuts.py`) additionally use NumPy, OpenCV and `imageio-ffmpeg`. From the skill folder, install them with `python -m pip install -e ".[media]"` (a dependency install; this project is consumed as a skill folder, not as a published wheel) or install those packages directly. Core prompt/gate scripts and every script's `--help` work without those extras; invoking a media helper without them exits with an install hint instead of a traceback.
 
-For the bundled platform executors, set `LIBTV_BIN` to the LibTV executable, put `libtv` on PATH or use the official current-user installation. Complete CLI login as described in the [connection guide](docs/LIBTV_SETUP.md). Each user supplies their own LibTV authorization.
+To load the Agent skill, copy this complete folder into your host's configured skill directory and let it read SKILL.md. There is no bundled model or API credential. Agent/model usage and any approved platform generation can have separate costs. For the optional LibTV adapter, set LIBTV_BIN to its executable or install libtv on PATH; a user-home installation is also resolved. No platform binary is bundled.
 
 ## Project map
 
 | Path | Purpose |
 | --- | --- |
 | [SKILL.md](SKILL.md) | Agent entry and routing rules |
-| [references](references/) | Filmmaking guidance, source catalog and labelled historical material |
+| [references](references/) | Active craft/workflow rules, source catalog and labelled historical material |
 | [scripts](scripts/) / [schemas](schemas/) | Compilers, contracts, validators and platform adapters |
-| [samples](samples/) / [tests](tests/) / [evals](evals/) | Example inputs, regressions and evaluation fixtures |
-| [docs](docs/) | Demo, implementation notes, evaluation and publication details |
+| [samples](samples/) / [tests](tests/) / [evals](evals/) | Runnable inputs, automated regressions and evaluation fixtures |
+| [docs](docs/) | Demo, design process, evidence and publication boundaries |
+| [DI_OPTIMIZATION_REPORT.md](DI_OPTIMIZATION_REPORT.md) | Checklist disposition, actual verification and owner tasks |
 
-## Scope and limits
+## Evaluation and limitations
 
-This release is a public Beta. Interfaces, documentation and production workflows may change as the project is tested in more agent environments. Report the agent host, connection method and revision when filing an issue.
+The [local verification receipt](docs/evidence/verification.json) records the full suite and separate gates. Tests cover explicit constraints, style/state propagation, review evidence and tampering, portability and synthetic graph fidelity. The [evaluation note](docs/EVALUATION.md) separates these checks from future creative/user evaluation. CI is configured for Windows and Ubuntu; a workflow file is not a remote pass receipt.
 
-The offline tools check text, plans and supported declared constraints. Generated motion, contact, clipping and sound need to be checked against actual media. Source selection and artistic judgement still depend on the agent and reviewer. A creator study and finished-media evaluation have yet to be carried out.
+This iteration does not establish audience comprehension, finished-film quality, model thinking, real-world user benefit or cost savings. Source selection and artistic judgement remain fallible. Historical rules and examples require current applicability checks; external model capabilities and prices require fresh platform evidence. Text-only tasks do not verify actual motion, contact, clipping or sound. See [publication boundaries](docs/PUBLICATION_BOUNDARIES.md) for data handling.
 
-Historical examples need an applicability check for each task. Model capabilities and prices need current platform evidence. The [publication notes](docs/PUBLICATION_BOUNDARIES.md) cover data handling and reference material.
+## My Contributions
+
+Independently developed using AI-assisted coding. [Contribution details](docs/CONTRIBUTIONS.md) distinguish the owner's project decisions, AI assistance and credited upstream work.
 
 ## Credits and license
 
-Developed by jiangchenxi using AI-assisted coding. The [contribution notes](docs/CONTRIBUTIONS.md) describe project decisions, AI assistance and upstream work.
+The existing [LICENSE](LICENSE) is retained. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) preserves verified notices and lists unresolved provenance; it is not blanket clearance for all references. Owner identity, redistribution scope and public-release approval remain pending. README organization drew on the value/demo/setup structure of [Ruff](https://github.com/astral-sh/ruff/blob/main/README.md) and [MarkItDown](https://github.com/microsoft/markitdown/blob/main/README.md); their results, badges and wording were not adopted.
 
-The library draws on Hell Grind AIGC Skill, AIGC Film Studio and screenwriting-skills, among other sources. [Related work](docs/RELATED_WORK.md) describes their documented scope alongside the local implementation.
-
-See [LICENSE](LICENSE) for the project terms and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream notices and unresolved provenance. jiangchenxi has selected MIT for the project. Some third-party redistribution checks remain open.
+Prepared as a portfolio artifact for HKUST's [MEng in Design Intelligence](https://isd.hkust.edu.hk/academics/meng-in-design-intel/). Connections to iConnect and iMedia are the project's interpretation of its design/technology and media workflow; no affiliation, assessment or admissions outcome is claimed.

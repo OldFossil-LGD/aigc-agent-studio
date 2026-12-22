@@ -1,9 +1,7 @@
-# Higgsfield workflow notes from public sources
+# Higgsfield Workflow Distillation (Public Sources)
 
 Date: 2026-10-18
 Sources: Higgsfield official site/blog, OpenAI case study, Higgsfield MCP docs, community skills.
-
-These are historical research notes. Model lists, billing statements and account observations describe the sources and sessions recorded here. Case-study results are attributed reports. Check current interfaces and terms before using them. The suggestions for aigc-agent-studio are design proposals.
 
 ## 1. Platform shape
 - Web-based all-in-one creative suite: Image, Video, Audio, Edit, Canvas, MCP/API.
@@ -56,7 +54,7 @@ These are historical research notes. Model lists, billing statements and account
 
 ## 7. Workflow distillation for aigc-agent-studio
 - Planning-first mirrors our production compiler: intent → shot contract → model routing → generation → review.
-- Record model routing in a policy table that maps shot type to model.
+- Model routing should be encoded as a policy table (shot type → model) rather than ad hoc.
 - Character consistency should be represented as reusable asset (Soul ID) in asset graph.
 - Native audio models reduce post-production; keep audio node optional based on model.
 - Async job polling + status tracking belongs in platform adapter, with retries and idempotency.
@@ -82,7 +80,7 @@ Key video models available via MCP:
 - Seedance 2.0: 4-15s, reference-driven, audio, supports unlimited trials
 - Seedance 2.0 Mini: 4-15s, budget, audio
 
-Model routing needs duration limits and audio capabilities. Parallel candidates could be used to compare models.
+Implication: model routing should include duration constraints and audio capability; candidate generation can compare multiple models in parallel.
 
 ## 10. Canvas workflow distillation (public)
 Canvas is a node-based infinite board: prompt → image → video → edit, with typed connections and fan-out.
@@ -137,7 +135,7 @@ Multi-shot capability:
 - Cinema Studio 4.0 supports scene extension and editing
 - Seedance 2.5 supports video_extension (forward/backward)
 
-A routing policy could map shot_kind/segmented to multi-shot models and use extension for long sequences.
+Implication: aigc-agent-studio can map shot_kind/segmented to multi-shot models and use extension for long sequences.
 
 ## 12. Canvas node-graph templates (distilled)
 Node categories:
@@ -171,7 +169,7 @@ Reference handling:
 - Kling: connected image is start frame; character/element refs require @element tag
 - Audio nodes attach to video nodes for VO/sync
 
-The shot graph follows the Canvas node structure. compile_shot_graph could target its templates, using fan-out for multiple shots and extension for long takes.
+Implication for aigc-agent-studio: our shot graph already mirrors Canvas node graph; compile_shot_graph can target Canvas templates (fan-out for multi-shot, extend for long takes).
 
 ## 13. Agentic video generation procedure (distilled)
 1. Connect agent to platform (MCP/CLI); verify with read-only call (balance/models).
@@ -198,7 +196,7 @@ Workflow principle: fix characters and visual direction first, then build the wo
 - Value metric: reach the desired image sooner; reinvest saved time into thinking, experimenting, directing, refining.
 - Iteration makes variation practical; approvals stay flexible longer; clients see alternatives while direction is still being shaped.
 
-For aigc-agent-studio, lock assets and characters before shot generation and record visual direction (style + camera) in the contract.
+Implication for aigc-agent-studio: asset/character lock should precede shot generation; visual direction (style + camera) should be a first-class contract field, not an afterthought.
 
 ## 15. Case study distillation: Big Purple / Dreaming Broccoli (Türkiye Wealth Fund)
 Traditional baseline: 30 days pre-prod + 5 days shoot + 20 days post.
@@ -220,7 +218,7 @@ Gradual adoption:
 - Started with difficult wide shots (1950s Istanbul aerial from old photo).
 - Expanded to whole film after proving value.
 
-The studio could keep the traditional creative stages and use generation for execution. A canvas reference board would support changes at the detail level.
+Implication for aigc-agent-studio: keep traditional creative stages; replace execution with generation; preserve revision granularity; canvas as reference board.
 
 ## 16. Case study distillation: Vertex CGI (NBA Finals viral campaign)
 Workflow:
@@ -233,7 +231,7 @@ Workflow:
 - Resolution ladder: 720p for iteration (speed > quality), 1080p for final.
 - Result: SportsCenter pickup; weeks of traditional work compressed to 5 days.
 
-Generated stills could help agree on visual direction before final production. The plan would also record resolution stages and audience needs, with AI and traditional tools used in the same workflow.
+Implication for aigc-agent-studio: visual alignment via generated stills before final; resolution ladder; multi-audience creative blueprint; hybrid AI + traditional tools.
 
 ## 17. Case study distillation: BITT Animation (hybrid VFX + AI)
 Workflow:
@@ -250,7 +248,7 @@ Workflow:
 - Capacity: 1 major project -> ~6 in parallel; bottleneck moved from studio to client feedback.
 - Quality gate unchanged: composition, performance, timing, taste; technology changes how frame is made, not what is accepted.
 
-A hybrid VFX workflow would follow plate -> generative pass -> comp -> finish. A shared platform and team training could reduce tool fragmentation.
+Implication for aigc-agent-studio: hybrid VFX shot pipeline (plate -> generative pass -> comp -> finish) should be a first-class workflow; platform consolidation reduces tool sprawl; team training on unified system.
 
 ## 18. Case study distillation: Sinecera (hybrid production, approval-gated pipeline)
 Pipeline: script → boards → previz → offline → online, with client approval gate at every step.
@@ -285,7 +283,7 @@ Cost/time:
 - Crew: 30-50 on location -> 5-6 core on full-AI.
 - Revisions: from "reshoot" to "regenerate".
 
-A stage-based workflow could require approval before moving from stills to motion. It would support multishot from approved frames and live plates with generated backgrounds, while making visible seams clear to clients.
+Implication for aigc-agent-studio: approval gates per stage; keyframe-first (approved still -> motion); multishot for approved frames; hybrid plate + generated background; honesty about seams.
 
 ## 19. Case study distillation: AdQUA (Korean digital agency + Boosterz)
 Pain points before Higgsfield:
@@ -318,7 +316,7 @@ Results:
 - Boosterz: cost -97%, time -79%, personnel -85%
 - Scaling to more brands without proportional production burden
 
-A shared workspace could let marketers and planners test prompts and visuals directly. Reusable locked characters would carry identity between those tests.
+Implication for aigc-agent-studio: all-in-one reduces tool sprawl; character lock as reusable asset; LLM prompt design + visual validation loop; marketers/planners can experiment directly.
 
 ## 20. Case study distillation: Boxel Studio (Netflix/Hulu pre-production)
 Profile: 350+ artists/producers/engineers, 16+ years M&E, titles for Netflix/A&E/Mattel/Cartoon Network/FX/Blumhouse/Hulu.
@@ -352,7 +350,7 @@ Human-centric AI:
 - Does not replace creative process
 - Human artists remain responsible for original designs, creative direction, final execution
 
-Pre-production tests could measure time-to-visualization. Artists would retain creative direction, and enterprise work would require IP protections before production.
+Implication for aigc-agent-studio: pre-production visualization acceleration; human-centric AI (artists own creative direction); enterprise IP protection as hard requirement; time-to-visualization metric.
 
 ## 21. Case study distillation: Levector / Nestlé Tango ("Liberá tu cocodrilo")
 Hybrid live + AI pipeline:
@@ -375,7 +373,7 @@ Role shift:
 - Compositors help develop characters; editors explore environments; motion designers carry visual proposals into compositing.
 - More parallel work; artists involved earlier in decisions shaping finished film.
 
-A performance-led workflow could start with directed movement and a rehearsal test before the shoot. It would track cost per character and allow production roles to work in parallel.
+Implication for aigc-agent-studio: performance-first (direct real movement, then transform); rehearsal test before shoot; cost estimation per character; role parallelism in pipeline.
 
 ## 22. Case study distillation: Fantasmagorie / Adopt Parfums ("Don't Touch My Mini")
 Full-AI campaign (no live shoot):
@@ -388,7 +386,7 @@ Full-AI campaign (no live shoot):
 
 Key insight: agency kept full creative control (concept, direction, visual language); AI expanded range of ideas testable before production constraints narrowed them.
 
-A serial campaign could use generated storyboards to agree on direction with the client. Different models would share one Canvas, with sound and music completed in-house.
+Implication for aigc-agent-studio: full-AI serial campaign workflow; generated storyboards as client alignment tool; multi-model within one Canvas; in-house post (sound/music) remains.
 
 ## 23. Case study distillation: Double Shots (music videos for pop idol Ivy)
 Hybrid live + AI workflow:
@@ -409,7 +407,7 @@ Results:
 - Hand-drawn shot lists giving way to shot lists generated with Claude and produced on Higgsfield
 - "Pitch the craziest idea we love — because we think we can produce it on Higgsfield"
 
-Plan AI shots and capture continuity references during the shoot. Allow exploration before locking the look, and record cost per asset. The proposed tool chain uses Claude for prompts, Higgsfield for generation and Topaz for finishing.
+Implication for aigc-agent-studio: plan AI shots from the start (not rescue); capture source material on set for continuity; exploration phase before lock; cost transparency per asset; Claude prompt + Higgsfield generation + Topaz finishing pipeline.
 
 ## 24. Case study distillation: Gaia (streaming platform, AI animation at scale)
 Workflow:
@@ -430,7 +428,7 @@ Key insight: "Animation has run on that discipline for a century; the storyboard
 
 Cost reality: prompt failure rate eats credits; prompting skill + QC remain essential.
 
-The proposed plan would link script, scene and shot records with voiceover blocks. Claude prompts would reach Higgsfield through MCP, with Supercomputer handling batch shots. Approve stills before motion and settle enterprise privacy requirements before execution.
+Implication for aigc-agent-studio: script→scene→shot plan with voiceover blocks; Claude prompt + MCP to Higgsfield; Supercomputer for batch shot generation; stills-first approval before motion; enterprise privacy as hard gate.
 
 ## 25. Case study distillation: Kerri Zane Enterprises (Emmy producer, AI pipeline)
 Workflow before Higgsfield:
@@ -458,7 +456,7 @@ Results:
 - Feature film test: 24-hour brief completed in under 8 hours
 - Team keeps 2-3 projects moving at once; more considered options without more chaos
 
-Moving concepts could help clients choose between parallel treatments. The plan would expose camera controls and measure time-to-first-moving-concept.
+Implication for aigc-agent-studio: motion-first client alignment; camera controls as first-class parameters; parallel treatments; time-to-first-moving-concept metric.
 
 ## 26. Case study distillation: One of One (Maradona official brand world)
 AI-native studio built around talent/IP and AI rights to likeness.
@@ -476,7 +474,7 @@ Key insights:
 - Adopt tools fast, but energy should go into becoming better conductor; when everyone has same orchestra, differentiation is what you do with it.
 - Weeks instead of months; lean team takes on ambitious world-building projects.
 
-The proposed workflow would record model routing, reuse approved likeness assets and agree on a visual storyboard before execution. Delivery would still require the studio's quality review and creative judgement.
+Implication for aigc-agent-studio: model routing as first-class; talent likeness as reusable asset; visual storyboard before execution; quality standard gate; taste as differentiator.
 
 ## 27. Cross-case workflow patterns (synthesis)
 Common patterns across 13 case studies:

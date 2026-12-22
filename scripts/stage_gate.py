@@ -19,10 +19,14 @@ import argparse
 import io
 import json
 import os
-import re
 import shutil
 import sys
 import tempfile
+
+try:
+    from ._common import write_bytes, write_text
+except ImportError:
+    from _common import write_bytes, write_text
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY = 0, 1, 2, 3
 
@@ -116,17 +120,27 @@ def _check_json(root, st):
         d = json.loads(_read(path))
     except ValueError as exc:
         return ["JSON 不合法：%s" % exc]
+    if not isinstance(d, dict):
+        return ["JSON 顶层必须是对象"]
     out = []
     for c in st.get("checks") or []:
         if c == "manifest_ok":
-            if not d.get("ok") or (d.get("counts") or {}).get("fail"):
-                out.append("清单有 FAIL（ok=%r fail=%r）" % (d.get("ok"), (d.get("counts") or {}).get("fail")))
+            counts = d.get("counts")
+            failures = counts.get("fail") if isinstance(counts, dict) else None
+            if d.get("ok") is not True or type(failures) is not int or failures != 0:
+                out.append("清单要求 ok=true 且 counts.fail 为整数 0（ok=%r fail=%r）" %
+                           (d.get("ok"), failures))
         elif c == "refs_effective":
             rows = d.get("shots") or d.get("resolved") or []
-            if not rows:
+            if not isinstance(rows, list) or not rows:
                 out.append("没有任何镜头绑定")
-            for r in rows:
-                if r.get("effective") is not True or not r.get("node_key"):
+                continue
+            for index, r in enumerate(rows, 1):
+                if not isinstance(r, dict):
+                    out.append("第 %d 条绑定必须是对象" % index)
+                    continue
+                key = r.get("node_key")
+                if r.get("effective") is not True or not isinstance(key, str) or not key.strip():
                     out.append("绑定未生效：%s" % (r.get("shot") or r.get("asset_id")))
         elif c == "evidence4":
             for k in ("task_id", "params", "result_path", "criteria"):
@@ -213,9 +227,10 @@ def run(root, only=None):
             continue
         problems = CHECKERS[st["kind"]](root, st) + _check_extras(root, st)
         w = waivers.get(st["id"])
-        if problems and w and str(w.get("user_quote") or "").strip():
+        quote = w.get("user_quote") if isinstance(w, dict) else None
+        if problems and isinstance(quote, str) and quote.strip():
             rows.append({"id": st["id"], "name": st["name"], "status": "WAIVED",
-                         "problems": problems, "quote": w.get("user_quote")})
+                         "problems": problems, "quote": quote})
         elif problems:
             rows.append({"id": st["id"], "name": st["name"], "status": "FAIL", "problems": problems})
         else:
@@ -261,10 +276,9 @@ def _self_test():
             p = os.path.join(root, paths[sid])
             if os.path.dirname(p):
                 os.makedirs(os.path.dirname(p), exist_ok=True)
-            io.open(p, "w", encoding="utf-8").write(text + "正文" * 40)
+            write_text(p, text + "正文" * 40)
         # ★ 2026-10-31：标准件（拆解单 / IR / 12 块视图）——干净工程必须同时具备
-        io.open(os.path.join(root, "10_breakdown.json"), "w", encoding="utf-8").write(
-            json.dumps({"format": "breakdown/v1", "shots": [{"id": "shot_01"}],
+        write_text(os.path.join(root, "10_breakdown.json"), json.dumps({"format": "breakdown/v1", "shots": [{"id": "shot_01"}],
                         "characters": [], "props": [], "scenes": []}, ensure_ascii=False))
         _ir = {"schema_version": "1.0.0",
                "project": {"project_id": "PRJ_SELFTEST",
@@ -288,26 +302,20 @@ def _self_test():
                           "audio_policy": {"mode": "ambience_only", "allow": ["雨声"], "deny": ["人声"],
                                            "dialogue": "none", "sound_events": []},
                           "transition": {"kind": "cut", "target_shot_id": "END"}}]}
-        io.open(os.path.join(root, "16_production_ir.json"), "w", encoding="utf-8").write(
-            json.dumps(_ir, ensure_ascii=False))
-        io.open(os.path.join(root, "15_Canonical_Prompt.md"), "w", encoding="utf-8").write(
-            "【1 · 后期特效】" + "正文" * 30)
+        write_text(os.path.join(root, "16_production_ir.json"), json.dumps(_ir, ensure_ascii=False))
+        write_text(os.path.join(root, "15_Canonical_Prompt.md"), "【1 · 后期特效】" + "正文" * 30)
         os.makedirs(os.path.join(root, "assets"))
-        io.open(os.path.join(root, "assets/asset_manifest.json"), "w", encoding="utf-8").write(
-            json.dumps({"ok": True, "counts": {"fail": 0}}))
+        write_text(os.path.join(root, "assets/asset_manifest.json"), json.dumps({"ok": True, "counts": {"fail": 0}}))
         os.makedirs(os.path.join(root, "refs"))
-        io.open(os.path.join(root, "refs/resolved.json"), "w", encoding="utf-8").write(
-            json.dumps({"shots": [{"shot": "V1", "node_key": "n1", "effective": True}]}))
+        write_text(os.path.join(root, "refs/resolved.json"), json.dumps({"shots": [{"shot": "V1", "node_key": "n1", "effective": True}]}))
         os.makedirs(os.path.join(root, "gen"))
-        io.open(os.path.join(root, "gen/tasks.jsonl"), "w", encoding="utf-8").write(
-            json.dumps({"task_id": "t1", "refs": ["n1"], "status": "succeeded"}) + "\n")
+        write_text(os.path.join(root, "gen/tasks.jsonl"), json.dumps({"task_id": "t1", "refs": ["n1"], "status": "succeeded"}) + "\n")
         os.makedirs(os.path.join(root, "out"))
         os.makedirs(os.path.join(root, "qc"))
-        io.open(os.path.join(root, "out/final.mp4"), "wb").write(b"x")
-        io.open(os.path.join(root, "qc/container.json"), "w", encoding="utf-8").write("{}")
+        write_bytes(os.path.join(root, "out/final.mp4"), b"x")
+        write_text(os.path.join(root, "qc/container.json"), "{}")
         os.makedirs(os.path.join(root, "delivery"))
-        io.open(os.path.join(root, "delivery/evidence.json"), "w", encoding="utf-8").write(
-            json.dumps({"task_id": "t1", "params": {"model": "x"}, "result_path": "out/final.mp4", "criteria": "x"}))
+        write_text(os.path.join(root, "delivery/evidence.json"), json.dumps({"task_id": "t1", "params": {"model": "x"}, "result_path": "out/final.mp4", "criteria": "x"}))
 
         rows = run(root)
         if any(r["status"] == "FAIL" for r in rows):
@@ -320,7 +328,7 @@ def _self_test():
         if run(root, "S6")[0]["status"] != "FAIL":
             bad += 1
             print("[FAIL] 删掉 Production IR 没有变红")
-        io.open(_ir_path, "w", encoding="utf-8").write(_ir_backup)
+        write_text(_ir_path, _ir_backup)
         # 删一站 → 必须红
         os.remove(os.path.join(root, "04_script.md"))
         rows = run(root, "S4")
@@ -328,15 +336,13 @@ def _self_test():
             bad += 1
             print("[FAIL] 删掉剧本没有变红")
         # 空话 → 必须红
-        io.open(os.path.join(root, "04_script.md"), "w", encoding="utf-8").write(
-            "主旨 梗概 人物 节拍 无对白 分场 台词 电影感 " + "正文" * 40)
+        write_text(os.path.join(root, "04_script.md"), "主旨 梗概 人物 节拍 无对白 分场 台词 电影感 " + "正文" * 40)
         if run(root, "S4")[0]["status"] != "FAIL":
             bad += 1
             print("[FAIL] 空话词没有被拦")
         # 合法豁免 → 放行
-        io.open(os.path.join(root, "waivers.json"), "w", encoding="utf-8").write(
-            json.dumps({"S4": {"user_quote": "只给提示词，不要剧本", "reason": "用户豁免"}}))
-        io.open(os.path.join(root, "04_script.md"), "w", encoding="utf-8").write("x")
+        write_text(os.path.join(root, "waivers.json"), json.dumps({"S4": {"user_quote": "只给提示词，不要剧本", "reason": "用户豁免"}}))
+        write_text(os.path.join(root, "04_script.md"), "x")
         r = run(root, "S4")[0]
         if r["status"] != "WAIVED":
             bad += 1

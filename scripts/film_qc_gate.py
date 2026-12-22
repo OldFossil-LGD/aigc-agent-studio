@@ -15,16 +15,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
 try:
-    from . import proc
-except ImportError:  # 作为脚本直接运行时
-    import proc
-import sys
-from pathlib import Path
+    from .offline_package_lint import _no_duplicate_pairs
+except ImportError:
+    from offline_package_lint import _no_duplicate_pairs
 
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN = 0, 1, 2, 3, 4
@@ -36,24 +38,33 @@ DURATION_TOLERANCE_SEC = 0.35
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
-    try:
-        finished = proc.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            timeout=proc.FFMPEG)
-    except OSError as exc:  # 外部工具没装：返回失败码，由调用方决定是否声明跳过
-        return 127, "tool unavailable: %s" % exc
-    return finished.returncode, finished.stdout.decode("utf-8", "replace")
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    return proc.returncode, proc.stdout.decode("utf-8", "replace")
+
+
+def _fingerprint(path: str) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    byte_count = 0
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+            byte_count += len(block)
+    return digest.hexdigest(), byte_count
 
 
 def probe(path: str) -> dict | None:
     if not FFPROBE:
         return None
-    code, out = run([FFPROBE, "-v", "error", "-print_format", "json",
+    code, out = run([FFPROBE, "-v", "error", "-protocol_whitelist", "file", "-print_format", "json",
                      "-show_format", "-show_streams", path])
     if code != 0:
         return None
     data = json.loads(out)
     streams = data.get("streams") or []
-    video = next((s for s in streams if s.get("codec_type") == "video"), None)
+    # Match FFmpeg's 0:V:0 selection, not the album art of an audio file.
+    videos = [s for s in streams if s.get("codec_type") == "video"
+              and not (s.get("disposition") or {}).get("attached_pic")]
+    video = videos[0] if videos else None
     audio = [s for s in streams if s.get("codec_type") == "audio"]
     fps = 0.0
     if video and video.get("r_frame_rate", "0/0") != "0/0":
@@ -67,105 +78,134 @@ def probe(path: str) -> dict | None:
         "width": int(video.get("width") or 0) if video else 0,
         "height": int(video.get("height") or 0) if video else 0,
         "fps": round(fps, 3),
-        "video_streams": sum(1 for s in streams if s.get("codec_type") == "video"),
+        "video_streams": len(videos),
         "audio_streams": len(audio),
         "audio_codecs": [s.get("codec_name") for s in audio],
     }
 
 
-def _detect(cmd: list[str]) -> tuple[str, str | None]:
-    """跑一次检测，返回 (输出, 问题描述)。
+def _filter(path: str, expression: str, *, audio=False, allow_empty=False) -> str:
+    cmd = [FFMPEG, "-nostdin", "-hide_banner", "-nostats", "-xerror", "-protocol_whitelist", "file", "-i", path,
+           "-map", "0:a:0" if audio else "0:V:0", "-af" if audio else "-vf", expression]
+    if not allow_empty:
+        cmd.extend(["-abort_on", "empty_output"])
+    code, out = run(cmd + ["-f", "null", "-"])
+    if code:
+        raise RuntimeError(f"{expression} (exit {code}): {out[-800:]}")
+    return out
 
-    返回码必须看：超时或 ffmpeg 出错时输出为空，而"空"会被读成"没有黑帧/没有静音"，
-    最终得出假 PASS（2026-11-12 审计指出）。
-    """
-    code, out = run(cmd)
-    if code != 0:
-        return out, "检测进程返回 %d，结果不可信" % code
-    return out, None
+
+def _timestamp(line: str, key: str) -> float:
+    match = re.search(r"\b%s:\s*([^\s|]+)" % key, line)
+    if not match or not math.isfinite(value := float(match.group(1))):
+        raise ValueError(f"invalid {key} in filter output")
+    return value
 
 
-def black_segments(path: str) -> tuple[list[dict], str | None]:
-    if not FFMPEG:
-        return [], "找不到 ffmpeg，黑帧未检测"
-    out, problem = _detect([FFMPEG, "-i", path, "-vf", "blackdetect=d=0.5:pix_th=0.10",
-                            "-f", "null", "-"])
-    if problem:
-        return [], problem
+def black_segments(path: str) -> list[dict]:
+    out = _filter(path, "blackdetect=d=0.5:pix_th=0.10")
     rows = []
     for line in out.splitlines():
         if "black_start:" not in line:
             continue
-        row = {}
-        for key in ("black_start", "black_end", "black_duration"):
-            match = re.search(r"%s:([0-9.]+)" % key, line)
-            if match:
-                row[key] = float(match.group(1))
-        if row:
-            rows.append(row)
-    return rows, None
+        row = {key: _timestamp(line, key) for key in ("black_start", "black_end", "black_duration")}
+        if row["black_end"] <= row["black_start"] or row["black_duration"] <= 0:
+            raise ValueError("invalid black interval")
+        rows.append(row)
+    return rows
 
 
-def silence_segments(path: str) -> tuple[list[dict], str | None]:
-    if not FFMPEG:
-        return [], "找不到 ffmpeg，静音未检测"
-    out, problem = _detect([FFMPEG, "-i", path, "-af", "silencedetect=noise=-50dB:d=0.5",
-                            "-f", "null", "-"])
-    if problem:
-        return [], problem
+def silence_segments(path: str) -> list[dict]:
+    out = _filter(path, "silencedetect=noise=-50dB:d=0.5", audio=True)
     rows, current = [], {}
     for line in out.splitlines():
         if "silence_start:" in line:
-            match = re.search(r"silence_start:\s*(-?[0-9.]+)", line)
-            if match:
-                current = {"start": float(match.group(1))}
-        elif "silence_end:" in line and current:
-            match = re.search(r"silence_end:\s*(-?[0-9.]+)", line)
-            duration = re.search(r"silence_duration:\s*(-?[0-9.]+)", line)
-            current["end"] = float(match.group(1)) if match else None
-            current["duration"] = float(duration.group(1)) if duration else None
+            if current:
+                raise ValueError("missing silence end")
+            current = {"start": _timestamp(line, "silence_start")}
+        elif "silence_end:" in line:
+            if not current:
+                raise ValueError("missing silence start")
+            current["end"] = _timestamp(line, "silence_end")
+            current["duration"] = _timestamp(line, "silence_duration")
+            if current["end"] <= current["start"] or current["duration"] <= 0:
+                raise ValueError("invalid silence interval")
             rows.append(current)
             current = {}
-    return rows, None
+    if current:
+        raise ValueError("missing silence end")
+    return rows
 
 
-def hard_cuts(path: str) -> int | None:
-    if not FFMPEG:
-        return None
-    code, out = run([FFMPEG, "-i", path, "-filter:v", "select='gt(scene,0.30)',showinfo",
-                     "-f", "null", "-"])
-    if code != 0:
-        return None      # 检测没跑成：None 表示"不知道"，不能当成 0 个切换
+def hard_cuts(path: str) -> int:
+    # No output frames is normal for a single shot.
+    out = _filter(path, "select='gt(scene,0.30)',showinfo", allow_empty=True)
     return len(re.findall(r"pts_time:", out))
 
 
+def _positive(value) -> float:
+    number = float(value)
+    if isinstance(value, bool) or not math.isfinite(number) or number <= 0:
+        raise ValueError("expected a finite positive number")
+    return number
+
+
 def evaluate(path: str, expect: dict) -> dict:
+    result = {"scope": "technical_only", "review_status": "NOT_VERIFIED", "path": path,
+              "status": "FAIL", "exit_code": RC_FAIL}
     if not FFPROBE or not FFMPEG:
         return {
+            **result,
             "status": "WARN",
             "exit_code": RC_WARN,
             "failures": [{"code": "FFMPEG_UNAVAILABLE", "ffmpeg": bool(FFMPEG), "ffprobe": bool(FFPROBE)}],
             "message": "ffmpeg/ffprobe 不可用 → 判 WARN（EXIT=4），不判 PASS，也不判 FAIL。",
-            "path": path,
         }
-    facts = probe(path)
-    if facts is None:
-        return {"status": "FAIL", "exit_code": RC_FAIL, "path": path,
-                "failures": [{"code": "UNREADABLE_MEDIA"}]}
+    try:
+        if not Path(path).is_file():
+            raise ValueError("missing local media")
+        path = str(Path(path).absolute())
+        initial = Path(path).stat()
+        facts = probe(path)
+        if facts is None:
+            raise ValueError("ffprobe failed")
+        if facts["video_streams"] < 1:
+            if not math.isfinite(facts["duration"]):
+                facts["duration"] = None
+            return {**result, "facts": facts, "failures": [{"code": "NO_VIDEO_STREAM"}]}
+        for key in ("width", "height", "fps", "duration"):
+            _positive(facts[key])
+    except (OSError, ValueError, TypeError, OverflowError, AttributeError, KeyError) as exc:
+        return {**result, "failures": [{"code": "UNREADABLE_MEDIA", "detail": str(exc)}]}
+    result["facts"] = facts
     if not expect:
-        return {"status": "NOT_VERIFIED", "exit_code": RC_EMPTY, "path": path, "facts": facts,
+        return {**result, "status": "NOT_VERIFIED", "exit_code": RC_EMPTY,
                 "failures": [{"code": "NO_EXPECTATION_GIVEN"}]}
-
-    blacks, black_problem = black_segments(path)
-    silences, silence_problem = silence_segments(path)
-    cuts = hard_cuts(path)
+    try:
+        if not isinstance(expect, dict) or set(expect) - {"duration", "ratio", "fps", "cuts"}:
+            raise ValueError("unknown technical expectation")
+        for key in ("duration", "fps"):
+            if key in expect:
+                _positive(expect[key])
+        if "ratio" in expect:
+            width, height = str(expect["ratio"]).split(":")
+            want = _positive(_positive(width) / _positive(height))
+        if "cuts" in expect and (type(expect["cuts"]) is not int or expect["cuts"] < 0):
+            raise ValueError("cuts must be a non-negative integer")
+    except (ValueError, TypeError, OverflowError) as exc:
+        return {**result, "failures": [{"code": "INVALID_EXPECTATION", "detail": str(exc)}]}
+    try:
+        blacks = black_segments(path)
+        silences = silence_segments(path) if facts["audio_streams"] else []
+        cuts = hard_cuts(path)
+        digest, size = _fingerprint(path)
+        current = Path(path).stat()
+        if not size or (initial.st_ino, initial.st_size, initial.st_mtime_ns) != (
+                current.st_ino, current.st_size, current.st_mtime_ns):
+            return {**result, "failures": [{"code": "MEDIA_CHANGED_DURING_QC"}]}
+    except (RuntimeError, OSError, ValueError) as exc:
+        return {**result, "failures": [{"code": "MEDIA_ANALYSIS_FAILED", "detail": str(exc)}]}
     failures, warnings = [], []
-    # 检测没跑成 ≠ 没有黑帧/没有静音。必须报出来，否则会得出假 PASS。
-    for problem in (black_problem, silence_problem):
-        if problem:
-            failures.append({"code": "DETECTION_UNAVAILABLE", "message": problem})
-    if cuts is None:
-        failures.append({"code": "DETECTION_UNAVAILABLE", "message": "场景切换检测失败，切换数未知"})
 
     expected_duration = expect.get("duration")
     if expected_duration is not None:
@@ -176,14 +216,9 @@ def evaluate(path: str, expect: dict) -> dict:
                              "tolerance": DURATION_TOLERANCE_SEC})
 
     expected_ratio = expect.get("ratio")
-    if expected_ratio and facts["height"]:
+    if expected_ratio is not None:
         actual_ratio = facts["width"] / facts["height"]
-        want_w, _, want_h = str(expected_ratio).partition(":")
-        try:
-            want = float(want_w) / float(want_h)
-        except (ValueError, ZeroDivisionError):
-            want = None
-        if want and abs(actual_ratio - want) / want > 0.02:
+        if abs(actual_ratio - want) / want > 0.02:
             failures.append({"code": "RATIO_MISMATCH", "expected": expected_ratio,
                              "actual": round(actual_ratio, 4)})
 
@@ -197,24 +232,24 @@ def evaluate(path: str, expect: dict) -> dict:
             failures.append({"code": "CUT_COUNT_MISMATCH", "expected": expected_cuts, "actual": cuts})
 
     if blacks:
-        failures.append({"code": "BLACK_FRAMES", "segments": blacks[:5],
+        failures.append({"code": "BLACK_FRAMES", "segments": blacks,
                          "total_sec": round(sum(s.get("black_duration") or 0 for s in blacks), 3)})
     if silences:
         total = sum(s.get("duration") or 0 for s in silences)
         if total >= 1.0:
-            failures.append({"code": "SILENCE", "segments": silences[:5], "total_sec": round(total, 3)})
+            failures.append({"code": "SILENCE", "segments": silences, "total_sec": round(total, 3)})
         else:
             warnings.append({"code": "SHORT_SILENCE", "total_sec": round(total, 3)})
-    # 平台导出会强制加一条静音 aac，所以"零音轨"不能当交付判据（站 6.6 实测）
     if facts["audio_streams"] == 0:
         warnings.append({"code": "NO_AUDIO_TRACK",
-                         "message": "无音轨不等于无声；平台导出通常强制带一条 aac。这条只记 WARN。"})
+                         "message": "本文件无音轨，未执行静音检测。请另核对交付的声音要求。"})
 
     return {
+        **result,
         "status": "FAIL" if failures else "PASS",
         "exit_code": RC_FAIL if failures else RC_OK,
-        "path": path,
-        "facts": facts,
+        "media_sha256": digest,
+        "media_byte_count": size,
         "cuts": cuts,
         "black_segments": blacks,
         "silence_segments": silences,
@@ -235,13 +270,7 @@ def verify_review_binding(path: str, record: dict, review: dict | None = None) -
               "review_status": "NOT_VERIFIED", "scope": "review_binding_only", "path": path,
               "failures": failures, "pending": pending}
     try:
-        digest = hashlib.sha256()
-        byte_count = 0
-        with Path(path).open("rb") as handle:
-            for block in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(block)
-                byte_count += len(block)
-        actual_hash = digest.hexdigest()
+        actual_hash, byte_count = _fingerprint(path)
     except OSError:
         pending.append({"code": "MEDIA_NOT_AVAILABLE"})
         return result
@@ -249,10 +278,17 @@ def verify_review_binding(path: str, record: dict, review: dict | None = None) -
         pending.append({"code": "MEDIA_NOT_AVAILABLE"})
         return result
     result["media_sha256"] = actual_hash
+    result["media_byte_count"] = byte_count
     if not isinstance(record, dict):
         failures.append({"code": "INVALID_PRODUCTION_RECORD"})
         record = {}
-    if not isinstance(record.get("record_id"), str) or not record.get("record_id"):
+    if record.get("state", "generated") != "generated" or record.get("review_status", "NOT_VERIFIED") != "NOT_VERIFIED":
+        failures.append({"code": "INVALID_RECORD_STATE"})
+    for label, data in (("record", record), ("review", review)):
+        if isinstance(data, dict) and "media_byte_count" in data:
+            if type(data["media_byte_count"]) is not int or data["media_byte_count"] != byte_count:
+                failures.append({"code": "MEDIA_BYTE_COUNT_MISMATCH", "source": label})
+    if not isinstance(record.get("record_id"), str) or not record["record_id"].strip():
         failures.append({"code": "MISSING_RECORD_ID"})
     if type(record.get("version")) is not int or record["version"] < 1:
         failures.append({"code": "INVALID_RECORD_VERSION"})
@@ -263,15 +299,16 @@ def verify_review_binding(path: str, record: dict, review: dict | None = None) -
     elif not isinstance(review, dict):
         failures.append({"code": "INVALID_REVIEW_RECEIPT"})
     else:
-        if review.get("status") == "FAIL":
-            failures.append({"code": "REVIEW_NOT_PASSED", "layer": "summary"})
-        elif review.get("status") in ("INCONCLUSIVE", "NOT_VERIFIED"):
+        if review.get("status") in ("INCONCLUSIVE", "NOT_VERIFIED", "WARN"):
             pending.append({"code": "REVIEW_INCONCLUSIVE", "layer": "summary"})
+        elif "status" in review and review["status"] != "PASS":
+            failures.append({"code": "REVIEW_NOT_PASSED", "layer": "summary"})
         if review.get("record_id") != record.get("record_id"):
             failures.append({"code": "REVIEW_RECORD_MISMATCH"})
         if type(review.get("version")) is not int or review.get("version") != record.get("version"):
             failures.append({"code": "REVIEW_VERSION_MISMATCH"})
-        if "source_revision" in record and review.get("source_revision") != record["source_revision"]:
+        if "source_revision" in record and (not isinstance(record["source_revision"], str)
+                or not record["source_revision"].strip() or review.get("source_revision") != record["source_revision"]):
             failures.append({"code": "REVIEW_SOURCE_REVISION_MISMATCH"})
         if review.get("media_sha256") != actual_hash:
             failures.append({"code": "REVIEW_MEDIA_MISMATCH"})
@@ -318,7 +355,6 @@ def _make(path: Path, args: list[str]) -> bool:
 
 
 def self_test() -> int:
-    import tempfile
     cases = []
     if not FFMPEG or not FFPROBE:
         print(json.dumps({"self_test": "warn", "reason": "ffmpeg/ffprobe unavailable",
@@ -375,6 +411,23 @@ def self_test() -> int:
     return RC_OK if not failed and cases else RC_FAIL
 
 
+def _write_report(output: Path, sources, text: str) -> None:
+    output = output.resolve()
+    for source in sources:
+        if source is not None and (output == Path(source).resolve() or
+                (output.exists() and Path(source).exists() and output.samefile(source))):
+            raise ValueError("--json-out must differ from every input file")
+    # Publish both successes and errors atomically, without truncating a linked input.
+    tmp = tempfile.NamedTemporaryFile(dir=output.parent, mode="w", encoding="utf-8", delete=False)
+    staged = Path(tmp.name)
+    try:
+        with tmp:
+            tmp.write(text + "\n")
+        staged.replace(output)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--video")
@@ -396,26 +449,43 @@ def main() -> int:
     expect = {}
     if args.expect_duration is not None:
         expect["duration"] = args.expect_duration
-    if args.expect_ratio:
+    if args.expect_ratio is not None:
         expect["ratio"] = args.expect_ratio
     if args.expect_fps is not None:
         expect["fps"] = args.expect_fps
     if args.expect_cuts is not None:
         expect["cuts"] = args.expect_cuts
 
-    if args.review_receipt and not args.review_record:
-        parser.error("--review-receipt requires --review-record")
-    if args.review_record and expect:
-        parser.error("--review-record cannot be combined with --expect-*; run technical QC separately")
-    if args.review_record:
-        record = json.loads(Path(args.review_record).read_text(encoding="utf-8"))
-        review = json.loads(Path(args.review_receipt).read_text(encoding="utf-8")) if args.review_receipt else None
-        result = verify_review_binding(args.video, record, review)
-    else:
-        result = evaluate(args.video, expect)
-    text = json.dumps(result, ensure_ascii=False, indent=2)
-    if args.json_out:
-        Path(args.json_out).write_text(text + "\n", encoding="utf-8")
+    def error_report(exc):
+        return {"status": "ERROR", "exit_code": RC_USAGE, "review_status": "NOT_VERIFIED",
+                "scope": "review_binding_only" if args.review_record is not None else "technical_only",
+                "path": args.video, "error": str(exc)}
+
+    try:
+        if args.review_receipt is not None and args.review_record is None:
+            raise ValueError("--review-receipt requires --review-record")
+        if args.review_record is not None and expect:
+            raise ValueError("--review-record cannot be combined with --expect-*; run technical QC separately")
+        if args.review_record is not None:
+            record = json.loads(Path(args.review_record).read_text(encoding="utf-8-sig"),
+                                object_pairs_hook=_no_duplicate_pairs)
+            review = (json.loads(Path(args.review_receipt).read_text(encoding="utf-8-sig"),
+                                 object_pairs_hook=_no_duplicate_pairs)
+                      if args.review_receipt is not None else None)
+            result = verify_review_binding(args.video, record, review)
+        else:
+            result = evaluate(args.video, expect)
+        text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
+    except (OSError, ValueError, RuntimeError) as exc:
+        result = error_report(exc)
+        text = json.dumps(result, ensure_ascii=False, indent=2)
+        print(str(exc), file=sys.stderr)
+    if args.json_out is not None:
+        try:
+            _write_report(Path(args.json_out), (args.video, args.review_record, args.review_receipt), text)
+        except (OSError, ValueError, RuntimeError) as exc:
+            result = error_report(f"--json-out not updated: {exc}")
+            text = json.dumps(result, ensure_ascii=False, indent=2)
     print(text)
     return result["exit_code"]
 

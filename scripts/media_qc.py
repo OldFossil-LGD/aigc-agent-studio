@@ -24,19 +24,18 @@ from __future__ import print_function
 import argparse
 import io
 import json
+import math
 import os
 import subprocess
-
-try:
-    from . import proc
-except ImportError:  # 作为脚本直接运行时
-    import proc
 import sys
+from decimal import Decimal, InvalidOperation
 
 try:
     from .filmdsl_bridge import RC_FAIL, RC_OK, RC_USAGE
+    from .film_qc_gate import _fingerprint
 except ImportError:
     from filmdsl_bridge import RC_FAIL, RC_OK, RC_USAGE
+    from film_qc_gate import _fingerprint
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GATE = os.path.join(HERE, "film_qc_gate.py")
@@ -45,11 +44,28 @@ RC_EMPTY, RC_WARN = 3, 4
 
 def _shots(ir):
     out = []
-    t = 0.0
-    for s in ir.get("shots") or []:
-        dur = (((s.get("delivery") or {}).get("duration_sec") or {}).get("value") or 0)
-        out.append({"shot_id": s.get("shot_id"), "start": t, "end": t + float(dur)})
-        t += float(dur)
+    t = Decimal(0)
+    seen = set()
+    if not isinstance(ir.get("shots", []), list):
+        raise ValueError("shots must be a list")
+    for s in ir.get("shots", []):
+        sid = s.get("shot_id")
+        if not isinstance(sid, str) or not sid.strip() or sid in seen:
+            raise ValueError("missing or duplicate shot_id")
+        seen.add(sid)
+        value = (s.get("delivery") or {}).get("duration_sec")
+        value = value.get("value") if isinstance(value, dict) else value
+        try:
+            duration = Decimal(str(value))
+        except InvalidOperation as exc:
+            raise ValueError(f"invalid duration for {sid}") from exc
+        if not duration.is_finite() or not math.isfinite(float(duration)) or duration <= 0:
+            raise ValueError(f"invalid duration for {sid}")
+        start = float(t)
+        t += duration
+        if not math.isfinite(float(t)) or float(t) <= start:
+            raise ValueError(f"invalid interval for {sid}")
+        out.append({"shot_id": sid, "start": start, "end": float(t)})
     return out
 
 
@@ -63,16 +79,19 @@ def shot_at(shots, sec):
 def run_gate(video, expect=None):
     if not os.path.isfile(video):
         return RC_EMPTY, {"error": "找不到视频：%s" % video}
-    command = [sys.executable, GATE, "--video", video]
+    command = [sys.executable, GATE, "--video", os.path.abspath(video)]
     for key, flag in (("duration", "--expect-duration"), ("ratio", "--expect-ratio"),
-                      ("fps", "--expect-fps")):
+                      ("fps", "--expect-fps"), ("cuts", "--expect-cuts")):
         if (expect or {}).get(key) is not None:
             command.extend([flag, str(expect[key])])
-    r = proc.run(command, capture_output=True, text=True, encoding="utf-8",
-                 env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"),
-                 timeout=proc.FFMPEG)
+    try:
+        r = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return RC_FAIL, {"error": str(exc)}
     try:
         payload = json.loads(r.stdout or "")
+        json.dumps(payload, allow_nan=False)
     except ValueError:
         payload = None
     if not isinstance(payload, dict):
@@ -83,17 +102,36 @@ def run_gate(video, expect=None):
 def normalize(payload, shots):
     issues = []
     for item in payload.get("failures") or payload.get("issues") or []:
-        segments = item.get("segments") or [item]
-        for index, segment in enumerate(segments):
+        if not isinstance(item, dict) or not isinstance(item.get("code"), str) or not item["code"].strip():
+            raise ValueError("invalid gate failure")
+        segments = item.get("segments", [item])
+        if not isinstance(segments, list) or not segments:
+            raise ValueError("invalid failure segments")
+        for segment in segments:
+            if not isinstance(segment, dict):
+                raise ValueError("invalid failure segment")
             time = segment.get("time_sec", segment.get("time", segment.get("black_start", segment.get("start"))))
-            issues.append({
-                "issue_id": "QC_%s_%d" % (item.get("code") or "UNKNOWN", index),
-                "rule_id": item.get("code") or "QC_UNKNOWN",
-                "severity": "BLOCK", "affected_paths": ["media"],
-                "shot_id": shot_at(shots, float(time)) if time is not None else None,
-                "evidence": [str(item)[:300], str(segment)[:300]],
-                "suggestion": "按检查原因修复受影响镜头或全片容器，重新核验",
-            })
+            end = segment.get("black_end", segment.get("end"))
+            if time is not None:
+                time = float(time)
+                if not math.isfinite(time):
+                    raise ValueError("invalid segment time")
+            if end is not None:
+                end = float(end)
+                if time is None or not math.isfinite(end) or end <= time:
+                    raise ValueError("invalid segment interval")
+                # Half-open intervals avoid blaming the next shot at an exact cut.
+                hits = [s["shot_id"] for s in shots if s["start"] < end and s["end"] > time]
+            else:
+                hits = [shot_at(shots, time)] if time is not None else []
+            for sid in hits or [None]:
+                issues.append({
+                    "issue_id": "QC_%s_%d" % (item["code"], len(issues)),
+                    "rule_id": item["code"],
+                    "severity": "BLOCK", "affected_paths": ["media"], "shot_id": sid,
+                    "evidence": [str(segment)[:300]],
+                    "suggestion": "按检查原因修复受影响镜头或全片容器，重新核验",
+                })
     return issues
 
 
@@ -105,7 +143,9 @@ def repair_plan(issues, shots):
     for sid, rules in by_shot.items():
         plan.append({"scope": sid, "rules": sorted(set(rules)),
                      "affected_downstream": ["assembly", "final_composite"] if sid == "UNMAPPED" else ["assembly"],
-                     "action": "重生成该镜并重合成；其余镜头不动", "auto_retry": False})
+                     "action": ("检查母版、封装与导出设置，修正后复测" if sid == "UNMAPPED"
+                                else "核对源素材、剪辑点和声轨，优先局部修复后复测"),
+                     "auto_retry": False})
     return plan
 
 
@@ -144,31 +184,66 @@ def main(argv=None):
         ap.print_help()
         return RC_USAGE
     ir = {}
-    if args.ir:
-        with io.open(args.ir, encoding="utf-8") as handle:
-            ir = json.load(handle)
-    delivery = (ir.get("project") or {}).get("delivery") or {}
+    report = {"scope": "technical_only", "review_status": "NOT_VERIFIED", "issues": []}
+    try:
+        if args.ir is not None:
+            with io.open(args.ir, encoding="utf-8-sig") as handle:
+                ir = json.load(handle)
+        delivery = ir.get("project", {}).get("delivery", {})
+        if not isinstance(delivery, dict):
+            raise ValueError("invalid delivery settings")
+        shots = _shots(ir)
+    except (ValueError, OSError, AttributeError, TypeError) as exc:
+        print(json.dumps(dict(report, status="ERROR", exit_code=RC_USAGE, error=str(exc)), ensure_ascii=False))
+        return RC_USAGE
     expect = {}
-    for field, key in (("duration_sec", "duration"), ("aspect_ratio", "ratio"), ("fps", "fps")):
+    for field, key in (("duration_sec", "duration"), ("aspect_ratio", "ratio"), ("fps", "fps"), ("cuts", "cuts")):
         value = delivery.get(field)
         value = value.get("value") if isinstance(value, dict) else value
         if value is not None:
             expect[key] = value
+    try:
+        initial = os.stat(args.video)
+    except OSError:
+        initial = None  # Preserve the gate's missing-file status unless it claims PASS.
     rc, payload = run_gate(args.video, expect)
-    valid_result = (rc == RC_OK and payload.get("status") == "PASS") or (
-        rc == RC_FAIL and payload.get("status") == "FAIL" and bool(payload.get("failures") or payload.get("issues")))
-    if not valid_result:
-        status = {RC_EMPTY: "NOT_VERIFIED", RC_WARN: "WARN"}.get(rc, "ERROR")
-        print(json.dumps({"status": status, "issues": [], "gate_exit_code": rc,
-                          "gate_result": payload}, ensure_ascii=False, indent=2))
-        return rc if rc in (RC_USAGE, RC_EMPTY, RC_WARN) else RC_FAIL
-    shots = _shots(ir)
-    issues = normalize(payload, shots)
-    report = {"status": "BLOCK" if issues else "PASS", "issues": issues}
-    if args.repair_plan:
-        report["repair_plan"] = repair_plan(issues, shots)
+    report.update(gate_exit_code=rc, gate_result=payload)
+    statuses = {RC_OK: "PASS", RC_FAIL: "FAIL", RC_USAGE: "ERROR", RC_EMPTY: "NOT_VERIFIED", RC_WARN: "WARN"}
+    try:
+        if (not isinstance(payload, dict) or rc not in statuses
+                or payload.get("status", statuses[rc] if rc >= RC_USAGE else None) != statuses[rc]
+                or type(payload.get("exit_code", rc)) is not int or payload.get("exit_code", rc) != rc
+                or payload.get("scope", "technical_only") != "technical_only"
+                or payload.get("review_status", "NOT_VERIFIED") != "NOT_VERIFIED"
+                or ("path" in payload and os.path.abspath(payload["path"]) != os.path.abspath(args.video))):
+            raise ValueError("inconsistent technical gate report")
+        report.update(status=statuses[rc], exit_code=rc)
+        if rc in (RC_OK, RC_FAIL):
+            failures = payload.get("failures", payload.get("issues"))
+            if (not isinstance(failures, list) or bool(failures) != (rc == RC_FAIL)
+                    or (rc == RC_OK and (payload.get("issues") or payload.get("error")))):
+                raise ValueError("missing or contradictory technical findings")
+            if rc == RC_OK:
+                if not payload.get("path") or initial is None or not os.path.isfile(args.video):
+                    raise ValueError("missing technical gate media identity")
+                digest, size = _fingerprint(args.video)
+                current = os.stat(args.video)
+                if (not size or size != current.st_size or payload.get("media_sha256") != digest
+                        or type(payload.get("media_byte_count")) is not int or payload["media_byte_count"] != size
+                        or not os.path.samestat(initial, current) or initial.st_size != size
+                        or initial.st_mtime_ns != current.st_mtime_ns):
+                    raise ValueError("technical gate media identity mismatch")
+            issues = normalize(payload, shots)
+            for issue in issues:
+                if issue["rule_id"] in {"INVALID_EXPECTATION", "MEDIA_ANALYSIS_FAILED", "MEDIA_CHANGED_DURING_QC"}:
+                    raise ValueError(issue["rule_id"])
+            report.update(status="BLOCK" if issues else "PASS", issues=issues)
+            if args.repair_plan:
+                report["repair_plan"] = repair_plan(issues, shots)
+    except (ValueError, TypeError, OverflowError, OSError) as exc:
+        report.update(status="ERROR", exit_code=RC_FAIL, error=str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return RC_FAIL if issues else RC_OK
+    return report["exit_code"]
 
 
 if __name__ == "__main__":

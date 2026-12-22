@@ -1,7 +1,7 @@
 # LibTV 合成节点（`video-clip`）与时间线字段细则
 
 > **来源**：官方 CLI 文档 `libtv-cli/node-types/video-clip.md` 与 `node-types/image.md`（**一手 · 2026-10-15 读**）。
-> **为什么单列**：`libtv-canvas-nodes.md` 已 279 行贴顶；而合成层字段（`clipTimelineData` 必填项、静音/音量语义、两条合成路径）此前在本库**几乎没有记载**（`sourceOffset` / `sourceDuration` / `audioTrackMuted` / `gridType` 全库 **0 命中**）。
+> **新建本册时单列的原因**：`libtv-canvas-nodes.md` 已 279 行贴顶；而合成层字段（`clipTimelineData` 必填项、静音/音量语义、两条合成路径）此前在本库**几乎没有记载**（`sourceOffset` / `sourceDuration` / `audioTrackMuted` / `gridType` 全库 **0 命中**）。
 > **读完回哪**：`libtv-canvas-nodes.md`（节点全书）· `run-sheet.md` 站 6.6（剪辑与合成）。
 
 ---

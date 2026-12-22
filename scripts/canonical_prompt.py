@@ -52,6 +52,16 @@ CANON_BLOCKS = [
 
 DELIVERABLE_ROLES = ("video_candidate", "candidate_image", "storyboard")
 EMPTY_MARK = "未给"
+# A compiler placeholder carries provenance, not a filled production decision.
+_MISSING = re.compile(r"N/A（[^）\n]*未给[^）\n]*）|未给（缺：[^）\n]*）")
+
+
+def _coverage(text):
+    if not text or text.strip() in {"N/A", EMPTY_MARK}:
+        return "unfilled"
+    if not _MISSING.search(text):
+        return "filled"
+    return "partial" if _MISSING.sub("", text).strip(" ；;，,。\n") else "unfilled"
 
 
 def _clean(text):
@@ -87,7 +97,6 @@ def pick_deliverable(packages):
 def project(packages, shot=None):
     """→ [{no,label,text,status,supplier}]，12 条，顺序固定。"""
     shot = shot or {}
-    used = set()
     merged = {}
     for package in pick_deliverable(packages):
         for name, text in _package_blocks(package).items():
@@ -98,8 +107,7 @@ def project(packages, shot=None):
         texts = []
         for key in keys:
             text = merged.get(key)
-            if text and text not in used:
-                used.add(text)
+            if text and text not in texts:
                 texts.append(text)
         if no == "4" and not texts and shot.get("purpose"):
             texts.append(_clean(shot["purpose"]))
@@ -107,7 +115,7 @@ def project(packages, shot=None):
             texts.append(_clean(shot["description"]))
         text = "\n".join(texts).strip()
         rows.append({"no": no, "label": label, "text": text,
-                     "status": "filled" if text else "unfilled", "supplier": supplier})
+                     "status": _coverage(text), "supplier": supplier})
     return rows
 
 
@@ -134,7 +142,7 @@ def render(rows, header="# 提示词（12 块标准）\n", settings=None, extras
         lines.append("")
     for row in rows:
         lines.append("【%s · %s】" % (row["no"], row["label"]))
-        if row["status"] == "filled":
+        if row["text"]:
             lines.append(row["text"])
         else:
             lines.append("%s（缺：%s → %s）" % (EMPTY_MARK, row["label"], row["supplier"] or "剧本/本合同未给"))
@@ -147,18 +155,19 @@ def render(rows, header="# 提示词（12 块标准）\n", settings=None, extras
                 lines.append(text)
                 lines.append("")
     missing = [r["label"] for r in rows if r["status"] == "unfilled"]
-    lines.append("覆盖率：12 块已填 %d，未给 %d%s" % (
-        len(filled), len(missing), ("：" + "、".join(missing)) if missing else "（全部有据）"))
+    partial = [r["label"] for r in rows if r["status"] == "partial"]
+    lines.append("覆盖率：12 块已填 %d，部分填写 %d，未给 %d。仅统计文本占位情况。" % (
+        len(filled), len(partial), len(missing)))
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_many(packages, header="# 提示词标准视图（12 块）\n"):
+def render_many(packages, header="# 提示词标准视图（12 块）\n", shot=None):
     """多镜：每镜一个 `## 节点`，每镜都排满 12 块。"""
     chosen = pick_deliverable(packages)
     parts = [header.rstrip(), ""]
     for package in chosen:
         blocks = _package_blocks(package)
-        rows = project([package], {})
+        rows = project([package], shot if len(chosen) == 1 else None)
         settings = blocks.get("delivery_settings")
         extras = [(k, v) for k, v in blocks.items() if k not in MAPPED_KEYS and k != "delivery_settings"]
         parts.append(render(rows, "", settings=settings, extras=extras,
@@ -170,9 +179,7 @@ def render_many(packages, header="# 提示词标准视图（12 块）\n"):
 def render_from_file(packages_path, shot=None, header=None):
     with io.open(packages_path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
-    if len(pick_deliverable(rows)) > 1:
-        return render_many(rows, header or "# 提示词（12 块标准）\n")
-    return render(project(rows, shot), header or "# 提示词（12 块标准）\n")
+    return render_many(rows, header or "# 提示词（12 块标准）\n", shot=shot)
 
 
 # ───────────────────────────── 自检 ─────────────────────────────
@@ -252,7 +259,7 @@ def main(argv=None):
     if not rows:
         print("[EMPTY] 包里没有节点：没投影到 ≠ 通过")
         return RC_EMPTY
-    text = render_many(rows) if len(pick_deliverable(rows)) > 1 else render(project(rows))
+    text = render_many(rows)
     if args.out:
         parent = os.path.dirname(os.path.abspath(args.out))
         if parent and not os.path.isdir(parent):

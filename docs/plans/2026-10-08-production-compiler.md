@@ -1,16 +1,16 @@
-# Production compiler implementation plan
+# aigc-agent-studio Production Compiler Implementation Plan
 
-> This is an earlier implementation plan. Its tasks and expected test results describe the work planned at that time. Checkboxes (`- [ ]`) track the steps.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-The goal was to turn `aigc-agent-studio` from a reference library into a production compiler that converts simple inputs into asset graphs, shot graphs, prompt packages, platform plans, and capability gates.
+**Goal:** Turn `aigc-agent-studio` from a reference library into a production compiler that converts simple inputs into asset graphs, shot graphs, prompt packages, platform plans, and capability gates.
 
-The proposed architecture keeps existing `references/` as lookup knowledge. Add schemas, compiler scripts, and gates under `scripts/` plus one router document. The compiler emits machine-readable artifacts; platform execution remains a separate adapter and never ignites without approval.
+**Architecture:** Keep existing `references/` as lookup knowledge. Add schemas, compiler scripts, and gates under `scripts/` plus one router document. The compiler emits machine-readable artifacts; platform execution remains a separate adapter and never ignites without approval.
 
-The proposed stack uses Python 3.12 standard library, JSON Schema, Markdown routing, existing LibTV CLI.
+**Tech Stack:** Python 3.12 standard library, JSON Schema, Markdown routing, existing LibTV CLI.
 
-Design specification `<HOME>/Documents/Codex/2026-10-04/wo/outputs/放殃_成片逆推_20261008/05_skill生产化改造设计.md`
+**Spec:** `<HOME>/Documents/Codex/2026-10-04/wo/outputs/放殃_成片逆推_20261008/05_skill生产化改造设计.md`
 
-## Constraints
+## Global Constraints
 
 - Do not delete or rewrite existing validated `references/` content.
 - Do not ignite, generate, upload, export, or modify source canvases.
@@ -20,7 +20,7 @@ Design specification `<HOME>/Documents/Codex/2026-10-04/wo/outputs/放殃_成片
 - Regression must cover W1, W2, W3, and the 放殃 source-copy metrics.
 - `source_replica` must run `scripts/source_fidelity_lint.py`.
 
-## Review criteria
+## Review Focus
 
 - A simple input that omits duration/style: compiler must either ask one question or record explicit defaults.
 - A 2-minute multi-shot script: shot graph must contain production roles, not only storyboard/prompt/video.
@@ -272,7 +272,7 @@ Expected: FAIL because the pipeline entrypoint does not exist.
 
 - [ ] **Step 3: Implement the one-command pipeline**
 
-Wire Tasks 1 through 5 in order. Write all artifacts. Exit non-zero when gate status is FAIL. Update `SKILL.md` so the compiler is the primary entrypoint and existing references are lookup material.
+Wire Tasks 1–5 in order. Write all artifacts. Exit non-zero when gate status is FAIL. Update `SKILL.md` so the compiler is the primary entrypoint and existing references are lookup material.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -286,7 +286,7 @@ Expected: PASS for W1/W2/W3/source metrics and the two-minute no-source fixture;
 
 ---
 
-## Plan review
+## Self-Review
 
 - Spec coverage: all five modules, schemas, gates, regression, and skill routing have tasks.
 - Step scan: each task has fail → implement → pass.

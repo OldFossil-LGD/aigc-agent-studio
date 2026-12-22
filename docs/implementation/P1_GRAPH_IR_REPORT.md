@@ -51,7 +51,7 @@ python -m unittest tests.test_graph_video_reference_actions tests.test_libtv_bin
 
 覆盖：分支/重复边/自环/环/未知端口/未知 purpose/参考顺序变化/端点缺失/编译期只落数据参考边。
 
-## 6 · 待验证与待实现项
+## 6 · 未做（明确）
 
 - 端口能力注册表只有 `text/image/video` 三类的事实端口；`audio / video-clip` 标 `UNKNOWN`（平台未验证）。
 - 未接真实 LibTV 读回（P3）。

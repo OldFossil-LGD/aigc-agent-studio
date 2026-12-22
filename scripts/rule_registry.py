@@ -16,39 +16,68 @@
 from __future__ import print_function
 
 import argparse
-import io
 import json
 import os
+from pathlib import Path
 import sys
+
+try:
+    from ._common import read_json as load
+except ImportError:
+    from _common import read_json as load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RC_OK, RC_FAIL, RC_USAGE = 0, 1, 2
 SEV = ("ERROR", "WARN", "UNDET")
 
 
-def load(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
+def _valid_reference(reference, root, test=False):
+    path, marker, fragment = reference.partition("#")
+    try:
+        target = (root / path).resolve(strict=True)
+        if not target.is_relative_to(root) or not target.is_file():
+            return False
+        if test and marker:
+            return fragment == "self-test" and "--self-test" in target.read_text(encoding="utf-8")
+        return True
+    except (OSError, RuntimeError, ValueError):
+        return False
 
 
 def validate(reg, root=ROOT):
+    if not isinstance(reg, dict) or reg.get("schema_version") != "rule-registry/v1":
+        return [{"code": "REGISTRY_VERSION_INVALID"}]
+    rules = reg.get("rules")
+    if not isinstance(rules, list) or not rules:
+        return [{"code": "REGISTRY_RULES_INVALID"}]
+    root = Path(root).resolve()
     issues = []
     seen = set()
-    for rule in reg.get("rules") or []:
+    for index, rule in enumerate(rules):
+        if not isinstance(rule, dict):
+            issues.append({"code": "RULE_NOT_OBJECT", "index": index})
+            continue
         rid = rule.get("rule_id")
-        for key in ("rule_id", "owner_doc", "severity", "applies_to", "test_id"):
-            if not rule.get(key):
-                issues.append({"rule_id": rid, "code": "RULE_FIELD_MISSING", "field": key})
+        for key in ("rule_id", "owner_doc", "severity", "test_id"):
+            value = rule.get(key)
+            if not isinstance(value, str) or not value.strip() or value.strip() != value:
+                issues.append({"index": index, "code": "RULE_FIELD_MISSING", "field": key})
+        scopes = rule.get("applies_to")
+        if not isinstance(scopes, list) or not scopes or not all(
+                isinstance(scope, str) and scope.strip() for scope in scopes):
+            issues.append({"index": index, "code": "RULE_SCOPE_INVALID"})
+        if not isinstance(rid, str) or not rid.strip():
+            continue
         if rid in seen:
             issues.append({"rule_id": rid, "code": "RULE_ID_DUPLICATE"})
         seen.add(rid)
         if rule.get("severity") not in SEV:
             issues.append({"rule_id": rid, "code": "RULE_SEVERITY_BAD", "severity": rule.get("severity")})
-        owner = str(rule.get("owner_doc") or "").split("#")[0]
-        if owner and not os.path.isfile(os.path.join(root, owner)):
+        owner = rule.get("owner_doc")
+        if isinstance(owner, str) and not _valid_reference(owner, root):
             issues.append({"rule_id": rid, "code": "RULE_OWNER_MISSING", "owner_doc": owner})
-        test = str(rule.get("test_id") or "").split("#")[0]
-        if test and not os.path.isfile(os.path.join(root, test)):
+        test = rule.get("test_id")
+        if isinstance(test, str) and not _valid_reference(test, root, test=True):
             issues.append({"rule_id": rid, "code": "RULE_TEST_MISSING", "test_id": test})
     return issues
 
@@ -78,7 +107,8 @@ def self_test():
         ("合法规则不误报", not any(i["rule_id"] == "A" for i in issues)),
         ("按 applies_to 查询", len(query(reg, applies_to="graph-plan")) == 1),
         ("重复 id 被抓", any(i["code"] == "RULE_ID_DUPLICATE" for i in validate(
-            {"rules": [reg["rules"][0], reg["rules"][0]]}))),
+            dict(reg, rules=[reg["rules"][0], reg["rules"][0]])))),
+        ("不接受无规则的登记表", bool(validate(dict(reg, rules=[])))),
     ]
     bad = 0
     for label, ok in checks:
@@ -100,10 +130,26 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
-    reg = load(args.registry)
-    issues = validate(reg)
-    print(json.dumps({"issues": issues, "count": len(reg.get("rules") or [])}, ensure_ascii=False, indent=2))
-    if args.applies_to or args.rule_id:
+    try:
+        reg = load(args.registry)
+    except (OSError, ValueError) as exc:
+        reg = None
+        issues = [{"code": "REGISTRY_READ_FAILED", "message": str(exc)}]
+    else:
+        issues = validate(reg)
+    rules = reg.get("rules") if isinstance(reg, dict) else None
+    # ★ 2026-12-19 修字段语义（实测被下游误读）：
+    #   原来 `"count": len(rules)` 是**规则总数**，但字段名叫 `count` —— 读的人
+    #   （含本轮新加的 lib_doctor 第十项门禁）自然理解成"问题数"，
+    #   于是 13 条合法规则被报成"13 处结构问题"。
+    #   → 改成 `issue_count`（问题数）/ `rule_count`（规则总数），
+    #     并保留 `count` ＝ `issue_count` 作兼容（旧调用方按"问题数"用才对）。
+    print(json.dumps({"issues": issues,
+                      "issue_count": len(issues),
+                      "rule_count": len(rules) if isinstance(rules, list) else 0,
+                      "count": len(issues)},
+                     ensure_ascii=False, indent=2))
+    if not issues and (args.applies_to or args.rule_id):
         print(json.dumps(query(reg, args.applies_to, args.rule_id), ensure_ascii=False, indent=2))
     return RC_FAIL if issues else RC_OK
 

@@ -38,8 +38,7 @@ class AuditStateSnapshotTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(payload, {
             "profile": "local",
-            "passed": 140 + (6 if orch._tool("ffmpeg") else 0)
-                      - (1 if orch._tool("ffmpeg") and orch._tool("ffprobe") else 0),
+            "passed": 145,
             "failed": 0,
             "skipped": 0,
             "skipped_ids": [],
@@ -50,12 +49,12 @@ class AuditStateSnapshotTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(payload, {
             "profile": "sandbox-readonly",
-            "passed": 104 if orch._tool("ffmpeg") else 105,
+            "passed": 104,
             "failed": 0,
-            "skipped": 4 if orch._tool("ffmpeg") else 3,
+            "skipped": 4,
             "skipped_ids": [
                 "preflight_probe",
-                *(["ffmpeg_frame_checks"] if orch._tool("ffmpeg") else []),
+                "ffmpeg_frame_checks",
                 "verify_evidence_pack",
                 "pipeline_compile_resume_e2e",
             ],

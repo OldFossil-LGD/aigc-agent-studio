@@ -1,4 +1,4 @@
-# 架构审查与标准化实施记录（2026-10-31 起）
+# 目标（2026-10-31 起）：完成《架构审查 + 标准化实施任务书》全部要求
 
 > 依据：
 > - `AIGC_Agent_Studio_Architecture_Audit_20261031.md`
@@ -8,8 +8,6 @@
 > 纪律：先审计后改；先红后绿；不宣称未验证的完成；不碰真实画布与付费生成。
 
 ## 1 · 任务状态
-
-2026-11-10 补记。下表保留原实施批次状态。P2-02 的源码现已从旧交付包恢复，并接入站 0 与编译器，现行流程见 `references/grill-me.md`。第 3 节第 3 项为历史阻断。
 
 | 任务 | 状态 | 证据 |
 |---|---|---|
@@ -32,7 +30,7 @@
 ## 2 · 复跑命令
 
 ```powershell
-$PY='python'
+$PY='C:\Users\admin\.workbuddy\binaries\python\envs\default\Scripts\python.exe'
 & $PY -m unittest tests.test_graph_video_reference_actions tests.test_libtv_binding_uniqueness tests.test_graph_ir_v2
 & $PY scripts\workflow_graph_ir.py --self-test
 & $PY scripts\prompt_ast.py --self-test
@@ -42,11 +40,11 @@ $PY='python'
 & $PY scripts\lib_doctor.py
 ```
 
-## 3 · 阻断与待完成项
+## 3 · 阻断与缺口（不得冒充完成）
 
 1. LibTV 真实读回 / 写前版本指纹 / PARTIAL_APPLY 恢复：无授权环境。
 2. 真实媒体 QC 与基准集：无生成环境与人工标注。
-3. GrillMe：本仓库缺该模块，P2-02 需要相应源码。
+3. GrillMe：本仓库缺该模块，不能凭空实现后宣称 P2-02 完成。
 4. 资产版本与 revision 历史：字段已留，未接素材库。
 
 ## 4 · 变更日志

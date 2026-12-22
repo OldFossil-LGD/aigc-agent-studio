@@ -44,6 +44,11 @@ except ImportError:
             return {"code": code, "severity": severity, "message": message, "path": path,
                     "node_id": node_id, "edge_id": edge_id, "suggested_fix": fix}
 
+try:
+    from ._common import read_json as _load, write_text
+except ImportError:
+    from _common import read_json as _load, write_text
+
 RC_OK, RC_FAIL, RC_USAGE, RC_WARN = 0, 1, 2, 4
 VERSION = "workflow-graph-ir/v2"
 
@@ -340,11 +345,6 @@ def summary(gir):
             "edge_kinds": kinds, "loss_report": len(gir.get("loss_report") or [])}
 
 
-def _load(path):
-    with io.open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
 def self_test():
     legacy = {"nodes": [{"id": "shot__a", "node_type": "text", "role": "prompt"},
                         {"id": "shot__a__img", "node_type": "image", "role": "candidate_image"},
@@ -416,7 +416,7 @@ def main(argv=None):
         gir = build_legacy_v1(_load(args.inp))
         text = json.dumps(gir, ensure_ascii=False, indent=2, sort_keys=True)
         if args.out:
-            io.open(args.out, "w", encoding="utf-8", newline="\n").write(text + "\n")
+            write_text(args.out, text + "\n")
         print(text)
         issues = validate(gir)
         return RC_FAIL if any(i["severity"] == "ERROR" for i in issues) else (

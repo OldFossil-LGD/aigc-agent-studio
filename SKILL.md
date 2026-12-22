@@ -1,6 +1,6 @@
 ---
 name: aigc-agent-studio
-description: 基于LibTV的AI影视工作室。Use when：制作AI短片/长片、影视剧本、资产与角色一致性、分镜/故事板、影视提示词、风格化与声音设计、镜头生成工作流、剪辑交付、局部返工、作品反推/复刻，或操作LibTV影视画布。含写实及各类工艺渲染。NOT for：独立单张图片/海报、纯音频、一般写作或数据分析。
+description: AI影视工作室。适用于影视剧本、资产与角色一致性、分镜、表演、单镜或合并提示词、声音设计、镜头制作、剪辑、音画审片、交付、返工、作品反推、LibTV 影视画布及工作室自身维护。独立单张图片、纯音频、一般写作或数据分析请优先用对应专项技能。
 metadata:
   agent_created: "true"
 ---
@@ -9,21 +9,22 @@ metadata:
 
 先确认用户要停在哪里；只交提示词就停在提示词，不自动变成画布或成片任务。
 用户不用填写JSON：Agent理解原话并形成现有intent交接，脚本负责校验和机械派生。
+**每次任务读完本文件立即读 references/workflow-delivery-discipline.md（任务执行纪律：读齐闭包 · 逐项核对 · 固定六段输出 · 自检表；强制生效）。**
 
-## 站 0 · GrillMe（所有影视制作前的共同入口）
+## 高质量交付默认流程（时间可以慢，证据不能少）
 
-先完整读 references/grill-me.md，建立或恢复内置 GrillMe 会话。先把用户原话中的已知项和创作委托落账，再选择下一题；完整 brief 可按 L0 零提问通过。每个制作任务都先过这一环节，问几轮由缺口决定。
-有问题时，Agent 调用宿主当前实际提供的原生询问工具，以可点击选项和自由输入收集答案；每轮一个主问题，附推荐、依据和适用的“由 AI 决定”出口。发出工具请求后等待真实用户回复，推荐项与派发回执均不算用户选择。
-宿主缺交互工具时先暂停说明，取得文字交互同意后才使用文字选项。问题适配器见 scripts/grill_ui.py；宿主 UI 由宿主提供，安装本项目后由 Agent 调用可用工具。
-会话形成带来源、锁定与修订的 Creative Intent Contract 和台账，站 0 就绪后再进入对应创作或制作路径。用户说“其他你定”记为提案，自拟值保留 agent_proposed、locked=false。生成与画布写入仍分别按授权边界处理。
+除非用户明确只要快速草稿或口述速答，默认按高质量交付执行：
 
-## LibTV 接入前提
-
-完整制作工作流依赖 LibTV。Agent 须通过 LibTV MCP 或官方 CLI 接入并完成用户自己的账号授权，再执行画布操作、模型生成和制作交付。安装说明见 docs/LIBTV_SETUP.md。
-随包 Python 平台执行脚本调用 LibTV CLI，使用这些脚本时仍须安装 CLI 并单独完成 CLI 登录。先只读确认实际账号与目标画布，再按用户授权操作。未接入时可做剧本审阅、资料阅读和离线提示词编译。
+1. **先问再读、再动手**：先确认交付终点、范围以及会改变结果的关键参数与锁定项。新故事 / 新建分镜 / 故事改视频按 `references/opening-confirm.md` 发确认卡并等用户回复；只问会改变结果的问题，已确认条件不重复问。只有用户明确说“不用前置确认 / 跳过确认”才免问；“直接完整版 / 按推荐 / 其余你定”不免确认，不要把未回答项当作已确认。
+2. **把回答落成 intent**：把用户原话与确认回复转成现有 intent-handoff（用户不填 JSON）；未知、矛盾与未锁项保留在 `unresolved`，不得自行补成事实。
+3. **按需求决定读哪些来源**：用 `scripts/knowledge_routes.py` 联合任务 profile、全部适用 features 与完整 intent 生成 `plan_context`；先全文读计划内所有来源及其直接依赖/例外，再按原文补 `extra_refs`。不得凭目录、关键词或哈希假装已读；也不要求读与当前任务无关的全库文件。
+4. **按证据正式交付**：高质量交付不走 `--draft` 捷径；按 `references/delivery-review.md` 完成任务 / 来源 / 决策 / 产物证据绑定与独立约束复核。只有 `REVIEW_EVIDENCE_VALID`、`unresolved` 为空且约束复核通过才算正式交付；未达到时只交草稿并列出缺口。
+5. **质量优先于速度**：时间不够时缩小范围或停在草稿 / 待确认，不跳过问询、全文阅读或复核来赶进度。
 
 ## 共同边界
 
+- 每个新任务先核对交付终点、当前版本与用户锁定项。按工序复查本次模型实际可接收的模态和已启用工具，组合 Studio 规范与适用专项技能。换会话、模型或工具后重新确认可用性。区分“可调用、已调用、实际返回了证据”，不要沿用旧任务的能力假设。
+- 运行脚本前用同一 Python 确认依赖。若本机有专用环境 `~/.codex/venvs/aigc-agent-studio`，可用其中的解释器直接运行。其他环境按 README.md 安装 requirements.txt，避免依赖上个项目的临时目录。
 - 先读唯一治理源 references/governance-law.md 的L1/L2/L6–L8；读取方法见 references/context-reading.md。
 - 用户显式值、参考素材用途及适用例外必须进入当前任务的实际交付，不能被默认模板替换。
 - 结构/工程、文本创作判断、实际媒体效果分别报告；未验证就保留未验证。
@@ -43,33 +44,57 @@ metadata:
 | 用户要什么 | 必读入口与真实执行路径 |
 |---|---|
 | 可复制提示词，含空镜/风格化/人物镜 | references/stage1-delivery-entry.md → scripts/compile_intent_delivery.py；工艺消费见 references/craft-delivery-entry.md。**块序由 block-spec.md 裁决，用户不选模板**：一次出 13（交付正文）+ 15（统一 12 块标准视图，scripts/canonical_prompt.py） |
-| 用户只说一句话要做一条片子 | 先经过站 0 GrillMe，形成可用剧本后进入 **scripts/studio_run.py**（拆解→编译→IR→12 块视图一条命令跑完，产物 10/11/12/15/16 自动落盘）；用户不需要知道 IR / 12 块 / 拆解单这些词；停下来就地说明缺什么、回哪一站 |
-| 要改提示词系统本身（块契约 / 编译器 / 校验规则） | **先读 references/prompt-ir-contract.md**（IR 唯一事实源、来源与锁定、12 块映射、规则清单）＋ docs/prompt_audit.md（审计与缺口）；再用 scripts/production_ir.py build/validate/render；不改 13 号排法前先看审计 §6 |
+| 用户只给一句目标，需要制作计划 | 先由导演落实剧本和约束。已有剧本用 `scripts/studio_run.py --script`，已有同版 01–04 用 `--artifacts`。读 00 运行报告与 17 校验报告，解释实际缺口。此入口只做离线规划 |
+| 要改提示词系统本身（块契约 / 编译器 / 校验规则） | 先读 references/prompt-ir-contract.md 与 docs/prompt_audit.md。区分 04 号正本派生的交付正文和 16 号制作视图，改 13 号排法前先看审计 §6 |
 | 单镜或完整影视生产 | 完整读 references/studio-workflow.md 与 references/run-sheet.md，再用 references/production-compiler.md 的主编译链 |
 | 影视任务内的角色/道具/场景资产 | **先读 references/asset-standard.md（四层 / 版本 / 状态 / 数量的唯一裁决）**，再读 references/asset-pipeline.md（引用计划与四层 QC）与 references/asset-prompt-spec.md；**清单→画布用 scripts/libtv_canvas_build.py（七件＋两类边，默认 dry-run）**；先按 references/style-library.md 确定风格，不给空镜补人物 |
+| 资产清单要出、资产该不该建、建到多细、编号怎么给、变体何时生效 | **先读 references/asset-registry.md**（三条筛查判据与四条否决项 · 四类分级与变体预算 · 锁定串五条硬要求 · 视图分流与五格版式 · 三套标识 · 状态生效点表 · 漂移五问）；分层与状态机仍以 references/asset-standard.md 为准 |
 | 反推、复刻、蒸馏或盲测 | 先读唯一 references/reverse-fidelity-contract.md，分别声明mode、deliverable、source_access；副本不能升格原项目，未解不编 |
-| 镜头里**多人同框**，或一份素材要**剪出长短两个版本** | references/crowd-and-take-length.md（群像动作差异、同步表演的适用例外、动作预算与步速、长短版取点和手柄成本；手册数值按当前镜头与参考校准） |
 | 局部返工、版本变化、审片回执 | references/offline-continuity-entry.md 与 references/review-passes.md；图失效建议不等于已执行返工，绑定PASS不等于媒体已审 |
+| 成片或生成素材审片、配音、字幕、屏幕合成 | 用 `--feature review` 选取审片规范，按内容加声音、表演、连续性等专项。按 references/review-passes.md 在同一文件和时间轴上看画面、听原声，分别记录实听实看范围、工程结果与未验证项 |
 | 剧本要拆成资产与分镜（"哪些资产、多少镜、每镜什么景别"） | **唯一入口 references/script-breakdown-bridge.md**（认哪三种版式、字段契约、未解怎么记），再用 scripts/breakdown_compile.py 出 10/11/12 三件；站 5 用 asset_manifest 对账，站 6 用 compile_production 编译 |
 | 与外部 crew / 别的 agent 系统交换分镜契约 | **唯一入口 references/filmdsl-interchange.md**（派生视图与权威分界、五层归属、crew 角色换算、回修梯度），再用 scripts/filmdsl_bridge.py 导出与对账；`filmdsl/v1` 不是新权威 |
 | 交给 agent 后端跑到成片（ViMax / 同类 runtime） | **先读 references/vimax-runtime.md**（工作流点名闸门、会话产物权威、十阶段绑定、跳过≠通过），再用 scripts/vimax_backend_compile.py 出**不执行**的作业单；点火仍须显式批准 |
+| 动作戏 / 打斗 / 追逐 / 器械交锋的镜头 | **先读 references/fight-craft.md**（七槽因果链 · 接触三选一 · 动作量红线 · 受力与受击级 · 机位三判据 · 动作场连续性八项 · 角色动作档案）；特效去水/强度速度/高危词转译读 references/fight-pacing-effects-safety.md；再按 references/motion-control.md 选动作路径、references/physical-feedback.md 算受力 |
+| 要给动作戏定打法 / 分流派 / 选结构类型 | **先读 references/fight-routing.md**（四流派按胜负机制分流 · 七类结构 · 六大底层法则 · 空间推进骨架 · 环境三层）；再按 references/fight-craft.md 拆拍 |
+| 要改写已有打戏段落 / 换招 / 同一结果出多版本 | **先读 references/fight-revision.md**（三层锁定：结果/对象/状态 · 招式重设计五步 · 详细度分级 · 锁定声明区） |
+| 要给人物表演定幅度（演多狠）· 失焦怎么写 · 说话时脸怎么动 · 镜内秒轴怎么统一 | **先读 references/performance-depth.md**（幅度档收/常/放 · 微反应预算 · 可读证据按景别分档 · 失焦三件 · 发声克制三档 · 触发锚点与发声窗同轴）；表演方法与量表见 references/performance-craft.md |
+| 要给一场对白切几刀 · 每刀切在哪 · 谁在演 · 多段怎么接 | **先读 references/coverage-and-staging.md**（单视点承载上限 · 覆盖镜型职责表 · 施动与承受双线 · 群演三层 · 站位锁与纵深三层 · 段界机位必变）；空间底稿见 references/spatial-blueprint.md |
+| 多人场要先定空间底稿 · 机位怎么挂地标 · 观众与角色各自知道什么 | **先读 references/spatial-blueprint.md**（内部世界蓝图十项 · 机位挂地标 · 知情与观察中心）；轴线与越轴见 references/character-continuity.md |
+| 要写声音有在场感 · 布光服务信息 · 角色戴面具仍要说话 | **先读 references/light-and-sound-stage.md**（声音沉浸四律 · 饱满三件与环境床 · 对白场谁亮谁暗 · 视觉中心与光岛 · 遮挡类角色口型三条）；光影方法见 references/lighting-philosophy.md |
+| 新故事第一轮要定参数 · 免确认怎么判 · 条件回执怎么写 | **先读 references/opening-confirm.md**（七项参数卡 · 免确认与回复语义 · 六类合法来源 · 平台参数不是能力证据 · 卡片形态 · 三条任务路径） |
+| 每张参考图供什么不供什么 · 这稿子算不算能投喂 · 四组槽位 | **先读 references/reference-slots.md**（四项证据与三种稿件状态 · 四组参考职责 · 继承维度与隔离边界 · 按镜生效与状态变化） |
+| 动作有承重抓握 · 多段拼接 · 交付正文怎么复制 | **先读 references/generation-and-splice.md**（接触物理五项 · 非人主体约束 · 段尾锚点镜 · 复制测试 · 段界对照 · 冲突排查顺序；**正式交付仍按 12 块/13/15号，两区仅可选转换稿**） |
+| 动笔前要把导演决策想清楚 | **先读 references/director-design-basis.md**（22 项必填清单 · 质量铁律无档 · 各项的交接口径） |
+| 情绪名怎么换成能拍的动作 · 混合情绪怎么排 | **先读 references/emotion-translation.md**（翻译公式 · 十种情绪对照 · 支配性笑 · 混合情绪主行动+泄露通道 · 非人角色按结构分类） |
+| 出场景 / 道具 / 载具设定图 | **先读 references/scene-and-prop-plates.md**（仅人审概念卡：微俯四分之三 + 三层纵深 · 可选四方位 · 道具视图参考 · 禁正交正视；**L1 平面图/L2 机位库与正式套件仍以 asset-standard.md 为准**） |
+| 写资产母版提示词 · 修复已有资产图 · 出片后记回执 · 本次交付的质检 | **先读 references/master-skeleton-and-receipts.md**（视觉定调四行 · 五段正文的七项检查 · 负面词池 · 修复通道 · 出片回执与证据强度 · 一轮适用质检） |
+| 用户要一份能拍板的镜头清单（时间总览）· 引用平台参数 · 光的叙事反用 · 资产出场统计 | **先读 references/preview-and-evidence.md**（时间总览四列与画面重点四段 · 固定提醒 · 平台参数证据口径 · 光的叙事反用 · 出场统计表） |
+| 给全片定时长、切段、估每段几秒 | **先读 references/timing-and-segmentation.md**（自然长度先于分段 · 上限不是目标 · 双时钟 · 反注水十二项 · 固定总长冲突）；段数档位仍查 references/segmented-shot.md §四 |
+| 角色资产的脸不像活人、记不住、撞脸 | **先读 references/asset-realism.md**（三防 · 血色五区 · 活体六质感 · 介质档 · 三测试）；分层与投喂纪律仍以 references/asset-standard.md 为准 |
 
 prompt_only停在Prompt Package与草稿/受审阅门控的正式Markdown：不产05/08执行计划，不建画布、不生成媒体。
 正本是prompt-package/v1，最终文档从同一正本派生；未知格式或未支持task_type不得静默换成full_film。
 
+### 合并镜头、精简提示词及返工
+
+- 先读 references/segmented-shot.md §一、三、四。逐个取景判断能否合并，精确对口型、跨地点、复杂手部等先拆。用户锁定条数时优先用同场反应镜、画外声或既有素材承接，说明取舍。若同时锁定可见口型等冲突要求，列出冲突请用户裁决。总时长写首行，分秒和帧率换算留在排镜表；触发线索、可见变化、终态与谁开口必须进入实际正文。
+- 先按剧本和锁定项独立列出各段验收依据，再编译。逐条核对说听双方、首字与嘴部、声音来源、道具起止、动作负荷、可剪余量。每段只分配一个主要表演变化。后期声轨与模型应出声部分分开。按实际素材帧率重算切点。
+- 按 references/stage1-delivery-entry.md §4 复核最后导出的合并稿。用 `python scripts/check_merged_delivery.py 交付包.zip 包外审阅清单.json --require-views` 逐取景对账，也可直接传单份 TXT。每次压缩、改写、换格式或重新打包后重验。TEXT_MATCH_ONLY 仅证明文本核对结果，复制操作、逐段语义和实际视听另验。
+- 返工先核对实际提交版本、参考图、生成素材和剪辑时间线，分别定位。未获提交记录标明只核本地稿。将反例纳入下次验收。按当前工具能力组合专业技能、原生音画联合检查与工程复测，明确抽样范围。后期避开缺陷不能算生成端已验证。
+
 ## 最小状态链
 
-站 0 的会话和契约先于制作规划；缺口或冲突保留在会话中。其余定义与停止点见 references/studio-workflow.md 开篇“最小状态链”及 references/run-sheet.md §一。
+定义与停止点见 references/studio-workflow.md 开篇“最小状态链”及 references/run-sheet.md §一。
 
 ## 交付前自检
 
-按 references/studio-workflow.md 的分镜交付检查及 references/run-sheet.md 对应工位执行；提示词交付另按 references/stage1-delivery-entry.md §4 独立验收。
-
-**最后一道环节是最终审计**：任何影视交付前完整读 references/final-delivery-audit.md，逐项审阅用户需求、内容、文件完整性、结构执行、来源证据、适用媒体与交付状态，再运行 scripts/final_delivery_audit.py。对实际文件和平台读回核验；失败或关键项未验证时停止交付。Agent 在已授权范围内修复后重跑审计，删除重建及付费动作另行确认。审计后改动任何交付物，旧报告失效，重新审计。
+按 references/studio-workflow.md 的分镜交付检查及 references/run-sheet.md 对应工位执行；提示词交付另按 references/stage1-delivery-entry.md §4 独立验收；输出格式按 references/workflow-delivery-discipline.md §四，缺段不算交付。
 
 ## 任务读取计划
 
 用 scripts/knowledge_routes.py 联合任务、全部适用features与结构化intent，不能在空镜/无声/固定机位/风格间任选一个。
+合并镜头显式加 `--feature segmented`，新故事需要确认参数时加 `--feature opening`，明确有打戏时加 `--feature fight`。有表演、道具交互、声音或资产引用时，按 references/context-reading.md 校对各自的来源与适用例外。
 原文中发现额外直接依赖或例外时加入extra_refs；未覆盖的需求必须保留未解。
 完整原文只在同会话、来源未变且实际读过有证据时复用；hash或路由命中不能当作已读。
 该工具仅规划来源和核对机械证据，不解析任意散文、不证明理解或生产就绪、不授生成权限。

@@ -12,13 +12,16 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
 import tempfile
 from pathlib import Path
 
 try:
     from scripts.compile_production import compile_production
+    from scripts._common import wants_help
 except ImportError:
     from compile_production import compile_production
+    from _common import wants_help
 
 
 BASELINE_LABEL = "static recorded fixture (not live source verification)"
@@ -260,6 +263,9 @@ def run_regression() -> dict:
 
 
 def main() -> int:
+    if wants_help(sys.argv[1:]):
+        print(__doc__)
+        return 0
     result = run_regression()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["status"] == "PASS" else 1

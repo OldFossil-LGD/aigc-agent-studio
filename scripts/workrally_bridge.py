@@ -45,11 +45,6 @@ import json
 import os
 import re
 import subprocess
-
-try:
-    from . import proc
-except ImportError:  # 作为脚本直接运行时
-    import proc
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +54,11 @@ try:
     import shotlist_lint as sl          # noqa: E402  —— 解析口径的唯一权威源
 except ImportError:                     # pragma: no cover
     sl = None
+
+try:
+    from ._common import read, wants_help
+except ImportError:
+    from _common import read, wants_help
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN = 0, 1, 2, 3, 4
 
@@ -111,11 +111,6 @@ FENCE_RE = re.compile(r"```[^\n]*\n([\s\S]*?)```")
 SEG_DECOR = re.compile(r"^\s*[─—=\-]{2,}.*[─—=\-]{2,}\s*$")
 # 画幅：本库两种写法都出现过（`画幅 16:9` 与 `画幅16比9`），都要认 —— 认不出就报 WARN，不猜
 RATIO_RE = re.compile(r"画幅\s*[:：]?\s*([0-9]{1,2}\s*[:：比]\s*[0-9]{1,2}|adaptive|2\.39\s*:\s*1)")
-
-
-def read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
 
 
 def _segment_spans(text):
@@ -208,8 +203,8 @@ def _gate(path, mode):
     sp = os.path.join(HERE, "shotlist_lint.py")
     if not os.path.isfile(sp):
         return None, ""
-    r = proc.run([sys.executable, sp, path, "--mode", mode],
-                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=proc.DEFAULT)
+    r = subprocess.run([sys.executable, sp, path, "--mode", mode],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return r.returncode, r.stdout.decode("utf-8", "replace")
 
 
@@ -567,6 +562,9 @@ def die(msg, rc):
 
 
 def main(argv):
+    if wants_help(argv[1:]):
+        print(__doc__)
+        return RC_OK
     if len(argv) == 2 and argv[1] in ("--self-test", "-t"):
         return cmd_self_test()
     args = argv[1:]

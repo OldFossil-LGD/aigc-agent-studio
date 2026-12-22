@@ -13,7 +13,6 @@
 from __future__ import print_function
 
 import argparse
-import json
 import sys
 
 RC_OK, RC_FAIL, RC_USAGE = 0, 1, 2

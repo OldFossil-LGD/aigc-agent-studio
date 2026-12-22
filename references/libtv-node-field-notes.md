@@ -1,7 +1,7 @@
 # LibTV 节点字段补遗（`audio` / `text` / `script` / `storyboard`）
 
 > **来源**：官方 CLI 文档 `libtv-cli/node-types/{audio,text,script,storyboard}.md`（**一手 · 2026-10-15 读**）。
-> **为什么单列**：`libtv-canvas-nodes.md`（281 行）与 `libtv-compose-timeline.md` 已各自负责节点全景与合成层；**这四个类型的字段级细节此前多处零命中**（`music_length_ms` / `force_instrumental` / `scriptImage` / `shotColumns` / `viewMode` / `linkedImageGroupId` 全库 **0**）。
+> **新建本册时单列的原因**：`libtv-canvas-nodes.md`（281 行）与 `libtv-compose-timeline.md` 已各自负责节点全景与合成层；**这四个类型的字段级细节此前多处零命中**（`music_length_ms` / `force_instrumental` / `scriptImage` / `shotColumns` / `viewMode` / `linkedImageGroupId` 全库 **0**）。
 > **读完回哪**：`libtv-canvas-nodes.md` · `libtv-compose-timeline.md` · `sound-prompt-craft.md`。
 
 ---

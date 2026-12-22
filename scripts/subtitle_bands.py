@@ -17,31 +17,22 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import sys
-
-try:  # 可选视频后端：pip install aigc-agent-studio[video]
+try:
     import cv2
-    import numpy as np
-except ImportError:  # 缺后端时模块仍可导入，只有入口拒绝运行
+except ImportError:  # optional media dependency
     cv2 = None
+try:
+    import numpy as np
+except ImportError:  # optional media dependency
     np = None
 
-
-VIDEO_BACKEND_HINT = "本功能需要视频后端：pip install aigc-agent-studio[video]"
-
-
-def _require_video_backend():
-    missing = [name for name, mod in (("cv2", cv2), ("numpy", np)) if mod is None]
-    if missing:
-        print("%s（缺 %s）" % (VIDEO_BACKEND_HINT, ", ".join(missing)), file=sys.stderr)
-        return False
-    return True
+try:
+    from ._common import MissingOptionalDependency, format_timestamp as ts, require_modules
+except ImportError:
+    from _common import MissingOptionalDependency, format_timestamp as ts, require_modules
 
 
-
-def ts(seconds: float) -> str:
-    m, s = divmod(seconds, 60)
-    return f"{int(m):02d}:{s:05.2f}"
+_MEDIA_DEPS = (("opencv-python", cv2), ("numpy", np))
 
 
 def label(img: np.ndarray, text: str, scale: float) -> np.ndarray:
@@ -61,8 +52,6 @@ def content_bounds(frame: np.ndarray, thresh: float = 8.0) -> tuple[int, int]:
 
 
 def main() -> int:
-    if not _require_video_backend():
-        return 2
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
@@ -73,6 +62,7 @@ def main() -> int:
     ap.add_argument("--rows", type=int, default=24)
     ap.add_argument("--width", type=int, default=900)
     args = ap.parse_args()
+    require_modules(_MEDIA_DEPS)
 
     src = Path(args.video)
     out = Path(args.out)
@@ -131,4 +121,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except MissingOptionalDependency as exc:
+        raise SystemExit(str(exc))

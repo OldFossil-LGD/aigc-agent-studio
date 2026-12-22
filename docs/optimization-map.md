@@ -1,6 +1,6 @@
 # Skill Corpus Optimization Map (2026-10-17)
 
-## Inventory at the recorded date
+## Inventory
 - Registers (references/*.md, top level): 241
 - Scripts (scripts/*.py): 55 (51 referenced somewhere in *.md; 4 unreferenced: __init__.py, layout_build_plan.py, make_fidelity_fixtures.py, shot_strips.py)
 - Gate status at map time: lib_health exit=0; lib_doctor exit=0; audit_prompt index/claims exit=0; 11 validators exit=0.
@@ -41,11 +41,11 @@ run-sheet-part2.md(291)
 shot-orchestration.md(290)
 color-science.md(290)
 
-## Planned maintenance
+## Recommended next slices
 1. Split the 6 registers at 299 lines into part2 files, preserving mount points.
 2. Merge duplicate source-data rows only after lib_health confirms zero rule repeats.
 3. Archive the 4 unreferenced scripts only after a manual reference check.
 4. Keep all changes gated by lib_health/lib_doctor/audit_prompt/validators.
 
 ## Operating rule
-At the time of this map, the next planned step was to split the 6 registers at 299 lines and verify library health before further feature work.
+No new feature work until the 6 near-limit registers at 299 are split and health stays green.

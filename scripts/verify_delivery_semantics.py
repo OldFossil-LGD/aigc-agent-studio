@@ -36,6 +36,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -76,18 +77,15 @@ except ImportError:
         ) from exc
 
 
-CREATIVE_CRAFT_KEYS = frozenset(
-    {
-        "performance",
-        "action_feedback",
-        "continuity_state",
-        "transition",
-        "style_detail",
-        "sound_craft",
-        "motion_path",
-        "style_notes",
-    }
-)
+from scripts.canonical_prompt import CANON_BLOCKS
+
+
+_CRAFT_BLOCKS = {
+    "performance": "action", "action_feedback": "action", "motion_path": "action",
+    "continuity_state": "continuity", "transition": "continuity",
+    "style_detail": "visual", "style_notes": "visual", "sound_craft": "sound",
+}
+CREATIVE_CRAFT_KEYS = frozenset(_CRAFT_BLOCKS)
 CANONICAL_PROMPT_FORMAT = "prompt-package/v1"
 
 # Roles that can carry a deliverable candidate. A shot that declares
@@ -95,10 +93,25 @@ CANONICAL_PROMPT_FORMAT = "prompt-package/v1"
 CANDIDATE_ROLES = ("video_candidate", "candidate_image")
 
 # Markdown section headings in the final delivery document.
-_SECTION_SPLIT = re.compile(r"^##\s+(.+)$", re.MULTILINE)
+_SECTION_SPLIT = re.compile(r"^ {0,3}##[ \t]+(.+)$", re.MULTILINE)
+
+
+def _heading_id(heading: str) -> str:
+    parts = heading.split(maxsplit=1)
+    return parts[0].strip("`") if parts else ""
 
 # Markdown block markers like ``【duration】``.
-_MARKDOWN_BLOCK_SPLIT = re.compile(r"^【(.+?)】\s*$", re.MULTILINE)
+_MARKDOWN_BLOCK_SPLIT = re.compile(r"^ {0,3}【(.+?)】[ \t\r]*$", re.MULTILINE)
+_STANDARD_LABELS = {f"{n} · {label}": keys for n, label, keys, _ in CANON_BLOCKS}
+_PROJECTED_LABEL = {key: label for label, keys in _STANDARD_LABELS.items() for key in keys}
+_PLACEHOLDERS = {
+    f"未给（缺：{label} → {supplier or '剧本/本合同未给'}）" for _, label, _, supplier in CANON_BLOCKS
+}
+_LAYOUT_LINE = re.compile(
+    r"^(?:覆盖率：12 块已填 \d+，部分填写 \d+，未给 \d+。仅统计文本占位情况。"
+    r"|> 统一标准：任何输入都按 12 块交付，块序固定；块内文字逐字取自正本，未填的块只说明缺口，不代写。)\r?$",
+    re.MULTILINE,
+)
 
 
 def _markdown_control_blocks(text: str) -> list[tuple[str | None, str]]:
@@ -108,21 +121,28 @@ def _markdown_control_blocks(text: str) -> list[tuple[str | None, str]]:
     the compiler, so ``【可复制设置】`` becomes ``delivery_settings`` and
     ``【duration】`` stays ``duration``.
     """
-    body = str(text or "")
+    body = _LAYOUT_LINE.sub("", str(text or ""))
     matches = list(_MARKDOWN_BLOCK_SPLIT.finditer(body))
     if not matches:
         return [(None, body)]
     out: list[tuple[str | None, str]] = []
-    if matches[0].start() > 0:
+    if body[:matches[0].start()].strip():
         out.append((None, body[: matches[0].start()]))
     for index, match in enumerate(matches):
         raw = match.group(1).strip()
-        block_name = raw
-        if raw == "可复制设置":
-            block_name = "delivery_settings"
+        block_name = "delivery_settings" if raw == "可复制设置" else raw.removeprefix("附 · ")
         end = matches[index + 1].start() if index + 1 < len(matches) else len(body)
         out.append((block_name, body[match.end() : end]))
     return out
+
+
+def _section_body(text: str, key: str | None = None) -> str:
+    """Read evidence from actual text, excluding titles and unfilled slots."""
+    return "。\n".join(
+        value.strip() for name, value in _markdown_control_blocks(text)
+        if (not key or name in (None, key, _PROJECTED_LABEL.get(key)))
+        and value.strip() not in _PLACEHOLDERS
+    )
 
 
 def _consuming_roles(kind: str) -> list[str]:
@@ -148,7 +168,7 @@ def _package_text(package: dict[str, Any]) -> str:
             for block in (blocks or [])
             if isinstance(block, dict)
         ]
-    return "\n".join("%s\n%s" % (key, value) for key, value in items)
+    return "。\n".join(str(value) for _, value in items)
 
 
 def _norm(text: Any) -> str:
@@ -436,17 +456,17 @@ def _shot_allowed_durations(intent: Any, graph: Any = None) -> dict[str, set[flo
 
 
 def _shot_id_for_heading(heading: Any, graph: Any, packages: list[dict[str, Any]]) -> Any:
-    text = str(heading or "")
+    text = _heading_id(str(heading or ""))
     if isinstance(graph, dict):
         for node in (graph.get("nodes") or []):
             if not isinstance(node, dict):
                 continue
             nid = node.get("id")
-            if nid and str(nid) in text:
+            if nid and str(nid) == text:
                 return node.get("shot_id")
     for package in packages or []:
         nid = package.get("node_id")
-        if nid and str(nid) in text:
+        if nid and str(nid) == text:
             return package.get("shot_id")
     return None
 
@@ -701,16 +721,9 @@ def _where_duration_is_delivered(
         number = float(duration)
     except (TypeError, ValueError):
         return []
-    text_forms = {
-        str(duration),
-        ("%g" % number),
-        ("%d" % round(number)) if float(number).is_integer() else ("%g" % number),
-    }
     where: list[str] = []
-    if markdown:
-        body = _norm(markdown)
-        if any(form in body for form in text_forms):
-            where.append("final_markdown")
+    if markdown and number in _duration_numbers(markdown):
+        where.append("final_markdown")
     for package in packages:
         blocks = package.get("blocks")
         if not isinstance(blocks, dict):
@@ -718,7 +731,7 @@ def _where_duration_is_delivered(
         for name, value in blocks.items():
             if not isinstance(value, str):
                 continue
-            if any(form in value for form in text_forms):
+            if number in _duration_numbers(value):
                 where.append("package:%s:%s" % (package.get("node_id"), name))
                 break
     if isinstance(graph, dict):
@@ -727,7 +740,7 @@ def _where_duration_is_delivered(
                 continue
             settings = node.get("settings") or {}
             node_duration = settings.get("duration")
-            if node_duration is not None and str(node_duration) in text_forms:
+            if _float_or_none(node_duration) == number:
                 where.append("graph_settings:%s" % node.get("id"))
     return sorted(set(where))
 
@@ -797,6 +810,88 @@ def _markdown_sections(markdown: str) -> list[tuple[str, str]]:
     return sections
 
 
+def _block_layout_valid(text: str, package: dict[str, Any], canonical: bool) -> bool:
+    """Check layout against package keys, allowing synonyms within a block."""
+    blocks = package.get("blocks") or {}
+    if isinstance(blocks, list):
+        blocks = {b.get("name"): b.get("text") for b in blocks if isinstance(b, dict)}
+    if not isinstance(blocks, dict):
+        return False
+    keys = {name for name, value in blocks.items() if isinstance(name, str) and any(
+        line.strip() and not re.fullmatch(r"引用[：:]\s*\{\{Node[^}]*\}\}(?:\s*/\s*\{\{Node[^}]*\}\})*", line.strip())
+        for item in (value if isinstance(value, list) else [value])
+        for line in str(item or "").splitlines()
+    )}
+    labels = [m.group(1).strip() for m in _MARKDOWN_BLOCK_SPLIT.finditer(text)]
+    if canonical:
+        prefix = ["可复制设置"] if "delivery_settings" in keys else []
+        ordered = prefix + list(_STANDARD_LABELS)
+        extras = {"附 · " + key for key in keys - _PROJECTED_LABEL.keys() - {"delivery_settings"}}
+        if labels[:len(ordered)] != ordered or Counter(labels[len(ordered):]) != Counter(extras):
+            return False
+    elif Counter(labels) != Counter("可复制设置" if k == "delivery_settings" else k for k in keys):
+        return False
+    for name, value in _markdown_control_blocks(text):
+        if not name or not value.strip():
+            return False
+        if value.strip() in _PLACEHOLDERS and keys.intersection(_STANDARD_LABELS.get(name, [name])):
+            return False
+        if name in ("delivery_settings", "duration"):
+            source = str(blocks.get(name) or "")
+            required = {c["field"] for c in _parse_control_duration_claims(source, name)} - {"total"}
+            present = {c["field"] for c in _parse_control_duration_claims(value, name)}
+            if required - present or set(_ratio_pairs(source)) - set(_ratio_pairs(value)):
+                return False
+    return True
+
+
+def _copyable_node_failures(markdown: str, candidates: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    """Check the compiler's one-section-per-candidate format, not arbitrary prose."""
+    expected = Counter(str(p.get("node_id") or "") for p in candidates)
+    by_node = {str(p.get("node_id")): p for p in candidates}
+    document = markdown.lstrip("\ufeff \t\r\n")
+    canonical = bool(re.search(r"(?m)^【(?:\d+|附) · |^> 统一标准：", document))
+    standard = canonical or document.startswith(("# 最终提示词（", "# 提示词草稿（", "# 提示词标准视图（", "# 提示词（12 块标准）"))
+    sections = _markdown_sections(document)
+    if not standard and len(candidates) == 1 and not re.search(r"(?m)^ {0,3}#", document):
+        return None
+
+    failures = []
+    if re.search(r"(?m)^ {0,3}(?:#|#{3,6})(?:[ \t]|$)|^ {0,3}##[ \t]*$", document.partition("\n")[2]):
+        failures.append({"code": "DELIVERY_TEXT_HEADING_INVALID"})
+    actual = Counter()
+    for heading, text in sections:
+        if not heading:
+            continue
+        node_id = _heading_id(heading)
+        if heading not in (node_id, "`" + node_id + "`"):
+            failures.append({"code": "DELIVERY_TEXT_HEADING_INVALID", "heading": heading})
+        if not standard and node_id not in expected:
+            # A legacy shot heading is unambiguous only for one candidate.
+            matching = [nid for nid, p in by_node.items() if p.get("shot_id") == node_id]
+            if len(matching) == 1:
+                node_id = matching[0]
+        actual[node_id] += 1
+        if not _section_body(text).strip():
+            failures.append({"code": "DELIVERY_TEXT_NODE_EMPTY", "node_id": node_id})
+        if node_id in by_node and (standard or _MARKDOWN_BLOCK_SPLIT.search(text)):
+            if not _block_layout_valid(text, by_node[node_id], canonical):
+                failures.append({"code": "DELIVERY_TEXT_BLOCK_INVALID", "node_id": node_id})
+    if not expected or "" in expected:
+        failures.append({"code": "DELIVERY_TEXT_CANDIDATE_MISSING", "message": "缺少可核对的交付候选节点。"})
+    for node_id, count in expected.items():
+        if count > 1:
+            failures.append({"code": "CANDIDATE_NODE_PACKAGE_DUPLICATED", "node_id": node_id, "count": count})
+        if not actual[node_id]:
+            failures.append({"code": "DELIVERY_TEXT_NODE_MISSING", "node_id": node_id})
+    for node_id, count in actual.items():
+        if node_id not in expected:
+            failures.append({"code": "DELIVERY_TEXT_NODE_UNKNOWN", "node_id": node_id})
+        if count > 1:
+            failures.append({"code": "DELIVERY_TEXT_NODE_DUPLICATED", "node_id": node_id, "count": count})
+    return failures
+
+
 def _sections_for_shot(markdown: str, shot_id: str) -> list[tuple[str, str]]:
     """Sections of the final document that belong to ``shot_id``.
 
@@ -808,7 +903,7 @@ def _sections_for_shot(markdown: str, shot_id: str) -> list[tuple[str, str]]:
     tagged = [
         (heading, text)
         for heading, text in sections
-        if shot_id and shot_id in heading
+        if shot_id and _heading_id(heading).split("__", 1)[0] == shot_id
     ]
     if tagged:
         return tagged
@@ -818,14 +913,119 @@ def _sections_for_shot(markdown: str, shot_id: str) -> list[tuple[str, str]]:
 def _sections_for_node(markdown: str, node_id: str, shot_id: str | None = None) -> list[tuple[str, str]]:
     sections = _markdown_sections(markdown)
     if node_id:
-        tagged = [(heading, text) for heading, text in sections if node_id in heading]
+        tagged = [(heading, text) for heading, text in sections if node_id == _heading_id(heading)]
         if tagged:
             return tagged
     if shot_id:
-        tagged = [(heading, text) for heading, text in sections if shot_id in heading]
-        if tagged:
-            return tagged
+        return _sections_for_shot(markdown, shot_id)
     return sections
+
+
+def _source_content_failures(intent, packages, graph, markdown, *, check_snapshots):
+    """Bind the compiler's copied source fields independently of semantic constraints."""
+    from scripts.compile_shot_graph import EMPTY_SHOT_KINDS
+    from scripts.production_ir import _audio_policy, craft_conflicts
+
+    failures = []
+    graph = graph or {}
+    shots = {str(s["id"]): s for s in intent.get("shots") or [] if isinstance(s, dict) and s.get("id")}
+    for shot in graph.get("shots") or []:
+        if not isinstance(shot, dict) or "description" not in shot:
+            continue
+        sid = str(shot.get("id"))
+        expected = _norm(shots.get(sid, {}).get("description"))
+        if expected and expected != _norm(shot["description"]):
+            failures.append({"code": "GRAPH_SHOT_DESCRIPTION_MISMATCH", "shot_id": sid})
+
+    decision = (intent.get("decisions") or {}).get("visual_style")
+    if decision is None:
+        decision = next((d for d in intent.get("decision_log") or []
+                         if isinstance(d, dict) and d.get("field") == "visual_style"), None)
+    if decision is None:
+        style = {"text": intent.get("visual_style"), "technique": intent.get("visual_style_technique")}
+    elif decision.get("locked") or decision.get("source") == "user_explicit":
+        style = decision.get("value") or {}
+    else:
+        style = {}
+    if isinstance(style, str):
+        style = {"text": style}
+
+    records = graph.get("production_records") or {}
+    bound_nodes = {str(n.get("id")) for n in graph.get("nodes") or []
+                   if isinstance(n, dict) and "prompt_content_sha256" in n}
+    if check_snapshots:
+        recorded = {nid for nid, record in records.items() if "source_prompt_package" in record}
+        for nid in sorted((recorded | bound_nodes) - {p.get("node_id") for p in packages}):
+            failures.append({"code": "GRAPH_PROMPT_PACKAGE_MISSING", "node_id": nid})
+    structured = bool(markdown and _MARKDOWN_BLOCK_SPLIT.search(markdown))
+    if structured and check_snapshots and any("record_binding" in p for p in packages):
+        # Compare the actual shot bodies, including instructions removed since an earlier batch.
+        # The independent constraint judges below still check the content of those bodies.
+        from scripts.compile_intent_delivery import build_copyable_markdown, build_standard_markdown
+        standard = bool(re.search(r"(?m)^【\d+ · |^> 统一标准：", markdown))
+        rendered = build_standard_markdown(packages) if standard else build_copyable_markdown(packages)
+        def bodies(doc):
+            return [(_heading_id(title), text.strip()) for title, text in _markdown_sections(doc) if title]
+        if bodies(markdown) != bodies(rendered):
+            failures.append({"code": "DELIVERY_BODY_MISMATCH", "message": "交付正文与本批 04 正本派生的逐镜内容或顺序不一致。"})
+    final_role = "video_candidate" if any(p.get("role") == "video_candidate" for p in packages) else "candidate_image"
+    for package in packages:
+        nid = str(package.get("node_id") or "")
+        sid = str(package.get("shot_id") or "")
+        record = records.get(nid, {})
+        if check_snapshots and ("source_prompt_package" in record or nid in bound_nodes):
+            source = record.get("source_prompt_package")
+            if source != {k: v for k, v in package.items() if k != "record_binding"}:
+                failures.append({"code": "GRAPH_PROMPT_PACKAGE_MISMATCH", "node_id": nid,
+                                 "message": "03 的源提示词包与 04 正本不一致。"})
+        if record and ("record_binding" in package or nid in bound_nodes):
+            if package.get("record_binding") != {k: record.get(k) for k in ("record_id", "version", "source_revision")}:
+                failures.append({"code": "GRAPH_RECORD_BINDING_MISMATCH", "node_id": nid})
+        role = package.get("role")
+        if role not in CANDIDATE_ROLES:
+            continue
+        # Legacy manual snippets can specify only timing or craft. Only the
+        # compiler's packages and structured views promise literal source fields.
+        if not (structured or record or "record_binding" in package or "style" in package):
+            continue
+        blocks = package.get("blocks") or {}
+        if isinstance(blocks, list):
+            blocks = {b.get("name"): b.get("text") for b in blocks if isinstance(b, dict)}
+        sections = []
+        if markdown is not None and role == final_role:
+            sections = _sections_for_node(markdown, nid, sid)
+        shot = shots.get(sid, {})
+        description = _norm(shot.get("description"))
+        if role == "video_candidate":
+            empty = _norm(shot.get("shot_kind") or shot.get("kind")).lower() in EMPTY_SHOT_KINDS
+            policy = _audio_policy(intent, shot)
+            directions = [("candidate_package", blocks.get("action"), blocks.get("sound"))]
+            if structured:
+                directions.extend(("final_markdown", _section_body(text, "action"), _section_body(text, "sound"))
+                                  for _, text in sections)
+            for surface, action, sound in directions:
+                craft = {"performance": action, "sound_craft": sound}
+                for code in sorted(craft_conflicts(craft, empty, policy)):
+                    failures.append({"code": code, "node_id": nid, "shot_id": sid, "surface": surface})
+        target = "action" if role == "video_candidate" and "action" in blocks else "visual"
+        for field, key, expected in (
+            ("visual_style", "visual", _norm(style.get("text"))),
+            ("visual_style_technique", "visual", _norm(style.get("technique"))),
+            ("description", target, description),
+        ):
+            if not expected:
+                continue
+            original = _norm(blocks.get(key))
+            surfaces = [("candidate_package", original)]
+            surfaces.extend(("final_markdown", _section_body(text, key)) for _, text in sections)
+            for surface, text in surfaces:
+                if expected in text and evaluate_constraint(text, {"required_all": [expected]})["ok"]:
+                    continue
+                failures.append({"code": "SHOT_DESCRIPTION_NOT_DELIVERED" if field == "description"
+                                 else "DECISION_VISUAL_STYLE_NOT_DELIVERED", "field": field,
+                                 "shot_id": sid, "node_id": nid, "block": key,
+                                 "surface": surface, "expected": expected})
+    return failures
 
 
 def _world_state_delivery_failures(intent, packages, graph, markdown):
@@ -883,13 +1083,13 @@ def _world_state_delivery_failures(intent, packages, graph, markdown):
         actual = matches[0].get("blocks")
         actual = actual if isinstance(actual, dict) else {}
         sections = [(heading, text) for heading, text in _markdown_sections(markdown or "")
-                    if heading.split() and heading.split()[0].strip(chr(96)) == node_id]
+                    if _heading_id(heading) == node_id]
         final_blocks = {}
         if role == final_role and markdown is not None and len(sections) != 1:
             failures.append({"code": "WORLD_STATE_FINAL_SECTION_INVALID", "node_id": node_id})
         elif role == final_role and sections:
-            for block, text in _markdown_control_blocks(sections[0][1]):
-                final_blocks[block] = final_blocks.get(block, "") + "\n" + text
+            for block in blocks:
+                final_blocks[block] = _section_body(sections[0][1], block)
         for block, text in blocks.items():
             count += 1
             if not state_text_matches(actual.get(block), text):
@@ -906,12 +1106,14 @@ def verify_delivery(
     packages: list[dict[str, Any]],
     graph: dict[str, Any] | None = None,
     markdown: str | None = None,
+    *,
+    check_snapshots: bool = False,
 ) -> dict[str, Any]:
     """Judge the delivered prompt text against the authoritative intent."""
 
     failures: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
-    checks: dict[str, Any] = {}
+    checks: dict[str, Any] = {"verification_scope": "packages_only" if markdown is None else "packages_and_text"}
 
     packages = packages if isinstance(packages, list) else []
     constraints = _authoritative_constraints(intent)
@@ -993,6 +1195,14 @@ def verify_delivery(
     if structure_failures:
         failures.extend(structure_failures)
     checks["package_structure"] = not structure_failures
+
+    # The package-only API also evaluates in-progress semantic paraphrases.
+    # A file audit or a delivery including Markdown must match the saved 03.
+    source_failures = _source_content_failures(
+        intent, packages, graph, markdown, check_snapshots=check_snapshots or markdown is not None
+    )
+    failures.extend(source_failures)
+    checks["source_content"] = not source_failures
 
     # --- provenance: the packages may not invent or rewrite constraints -----
     authoritative_ids = {item["id"] for item in constraints}
@@ -1095,19 +1305,19 @@ def verify_delivery(
                     }
                 )
 
+    deliverable_packages = by_role.get("video_candidate") or by_role.get("candidate_image") or []
     # A shot that owes a deliverable must have at least one candidate package
     # even when the graph itself does not spell the candidate nodes out.
-    shots_with_obligations = sorted(
-        {
-            shot
-            for constraint in judged
-            for shot in (constraint.get("shots") or [])
-        }
-    )
-    for shot_id in shots_with_obligations:
+    shots_with_obligations = {shot for constraint in judged for shot in constraint.get("shots") or []}
+    prompt_document = markdown is not None and intent.get("task_type") == "prompt_only"
+    if prompt_document:
+        shots_with_obligations.update(
+            str(shot["id"]) for shot in intent.get("shots") or [] if isinstance(shot, dict) and shot.get("id")
+        )
+    for shot_id in sorted(shots_with_obligations):
         candidates = [
             package
-            for package in packages
+            for package in (deliverable_packages if prompt_document else packages)
             if str(package.get("role")) in CANDIDATE_ROLES
             and str(package.get("shot_id")) == shot_id
         ]
@@ -1188,6 +1398,10 @@ def verify_delivery(
                 continue
             for package in candidates:
                 report = evaluate_constraint(_package_text(package), constraint["semantics"])
+                blocks = package.get("blocks")
+                if report["ok"] and role in CANDIDATE_ROLES and isinstance(blocks, dict):
+                    target = CONSTRAINT_DELIVERY_BY_KIND[constraint["kind"]][role]
+                    report = evaluate_constraint(blocks.get(target, ""), constraint["semantics"])
                 record = {
                     "constraint_id": constraint["id"],
                     "kind": constraint["kind"],
@@ -1293,7 +1507,7 @@ def verify_delivery(
                 if isinstance(graph, dict):
                     for node in (graph.get("nodes") or []):
                         nid = node.get("id")
-                        if nid and str(nid) in str(heading) and str(nid) in control_specs:
+                        if nid and str(nid) == _heading_id(heading) and str(nid) in control_specs:
                             spec = control_specs[str(nid)]
                             section_role = node.get("role")
                             break
@@ -1357,6 +1571,10 @@ def verify_delivery(
     # --- the copyable document must not carry unlanded node references ------
     if markdown is not None:
         body = str(markdown)
+        node_failures = _copyable_node_failures(body, deliverable_packages)
+        if node_failures is not None:
+            checks["delivery_text_node_coverage"] = not node_failures
+            failures.extend(node_failures)
         if "{{Node" in body or "{{Node " in body:
             failures.append(
                 {
@@ -1380,7 +1598,13 @@ def verify_delivery(
                 shots = constraint.get("shots") or [None]
                 for shot_id in shots:
                     for heading, text in _sections_for_shot(body, str(shot_id) if shot_id else ""):
-                        report = evaluate_constraint(text, constraint["semantics"])
+                        report = evaluate_constraint(_section_body(text), constraint["semantics"])
+                        # A prohibition applies to the whole section. Its positive
+                        # requirements must reach the assigned block as well.
+                        role = deliverable_packages[0]["role"] if deliverable_packages else None
+                        key = CONSTRAINT_DELIVERY_BY_KIND.get(constraint["kind"], {}).get(role)
+                        if key and report["ok"] and _MARKDOWN_BLOCK_SPLIT.search(text):
+                            report = evaluate_constraint(_section_body(text, key), constraint["semantics"])
                         record = {
                             "constraint_id": constraint["id"],
                             "shot_id": shot_id,
@@ -1424,12 +1648,7 @@ def verify_delivery(
                     craft_directives.append((_sid, _key, _item))
 
     candidate_packages_by_shot: dict[str, list[dict[str, Any]]] = {}
-    deliverable_role = "candidate_image"
-    if any(str(_pkg.get("role") or "") == "video_candidate" for _pkg in packages):
-        deliverable_role = "video_candidate"
-    for _pkg in packages:
-        if str(_pkg.get("role") or "") != deliverable_role:
-            continue
+    for _pkg in deliverable_packages:
         candidate_packages_by_shot.setdefault(str(_pkg.get("shot_id") or ""), []).append(_pkg)
 
     craft_failures: list[dict[str, Any]] = []
@@ -1455,7 +1674,10 @@ def verify_delivery(
         for _pkg in candidates:
             node_id = str(_pkg.get("node_id") or "")
             # The positive block in the canonical package must carry the craft.
-            if _norm_value not in _norm(_package_text(_pkg)):
+            target = _CRAFT_BLOCKS[_key]
+            blocks = _pkg.get("blocks")
+            source_text = blocks.get(target) if isinstance(blocks, dict) else _package_text(_pkg)
+            if _norm_value not in _norm(source_text):
                 craft_failures.append(
                     {
                         "code": "CRAFT_CONSUMPTION_MISSING",
@@ -1470,7 +1692,7 @@ def verify_delivery(
             # The corresponding final Markdown segment must carry the same craft.
             if markdown:
                 _sections = _sections_for_node(markdown, node_id, _sid)
-                _md_text = _norm(" ".join(text for _heading, text in _sections))
+                _md_text = _norm(" ".join(_section_body(text, target) for _heading, text in _sections))
                 if _norm_value not in _md_text:
                     craft_failures.append(
                         {
@@ -1520,20 +1742,53 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def _load_maybe(path: Path | None) -> Any:
-    if path is None or not Path(path).exists():
-        return None
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def _verify_inputs(args: argparse.Namespace) -> dict[str, Any]:
+    """Requested files are mandatory. Only an omitted argument can mean None."""
+    intent = json.loads(Path(args.intent).read_text(encoding="utf-8-sig"))
+    if not isinstance(intent, dict):
+        raise ValueError("--intent 需要 JSON 对象。")
+    if isinstance(intent.get("production_contract"), dict):
+        intent = intent["production_contract"]
+
+    packages_path = args.packages
+    if packages_path is None:
+        raise ValueError("请指定 --out 或 --packages。")
+    packages = _load_jsonl(packages_path)
+    if any(not isinstance(package, dict) for package in packages):
+        raise ValueError(f"{packages_path} 每行必须是提示词包对象。")
+    for package in packages:
+        for name, kinds in (("blocks", (dict, list)), ("missing_blocks", list), ("constraint_evidence", list)):
+            if name in package and not isinstance(package[name], kinds):
+                raise ValueError(f"{packages_path} 节点 {package.get('node_id')} 的 {name} 类型错误。")
+
+    graph_path = args.graph
+    graph = None
+    if graph_path is not None:
+        graph = json.loads(graph_path.read_text(encoding="utf-8-sig"))
+        nodes = graph.get("nodes") if isinstance(graph, dict) else None
+        if not isinstance(nodes, list) or not nodes or any(
+            not isinstance(n, dict) or not n.get("id") or not n.get("role") for n in nodes
+        ):
+            raise ValueError(f"{graph_path} 缺少有效节点列表，无法核对权威图。")
+        if len({str(node["id"]) for node in nodes}) != len(nodes):
+            raise ValueError(f"{graph_path} 存在重复节点 ID。")
+        for node in nodes:
+            if "settings" in node and not isinstance(node["settings"], dict):
+                raise ValueError(f"{graph_path} 节点 {node['id']} 的 settings 必须是对象。")
+
+    markdown_path = args.markdown
+    markdown = markdown_path.read_text(encoding="utf-8-sig") if markdown_path is not None else None
+    return verify_delivery(intent, packages, graph, markdown, check_snapshots=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="final delivery semantic acceptance")
-    parser.add_argument("--intent", help="权威输入（intent-handoff/v1 或合同 JSON）")
-    parser.add_argument("--out", help="交付目录（读 04_prompt_packages.jsonl / 13_Final_Prompt.md）")
-    parser.add_argument("--packages", help="直接指定 Prompt Package JSONL")
-    parser.add_argument("--markdown", help="直接指定最终交付 Markdown")
-    parser.add_argument("--graph", help="直接指定权威图 JSON")
-    parser.add_argument("--report", help="把结果写成 JSON")
+    parser.add_argument("--intent", type=Path, help="权威输入（intent-handoff/v1 或合同 JSON）")
+    parser.add_argument("--out", type=Path, help="读取 03_shot_graph_plan.json、04_prompt_packages.jsonl 和 13_Final_Prompt.md，核草稿请显式指定 --markdown")
+    parser.add_argument("--packages", type=Path, help="直接指定 Prompt Package JSONL")
+    parser.add_argument("--markdown", type=Path, help="直接指定最终交付 Markdown")
+    parser.add_argument("--graph", type=Path, help="直接指定权威图 JSON")
+    parser.add_argument("--report", type=Path, help="把结果写成 JSON，不得覆盖输入")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
@@ -1544,34 +1799,32 @@ def main() -> int:
         parser.print_help()
         return 2
 
-    intent_path = Path(args.intent)
-    intent = json.loads(intent_path.read_text(encoding="utf-8"))
-    if isinstance(intent.get("production_contract"), dict):
-        intent = intent["production_contract"]
+    if args.out:
+        args.packages = args.packages or args.out / "04_prompt_packages.jsonl"
+        args.graph = args.graph or args.out / "03_shot_graph_plan.json"
+        args.markdown = args.markdown or args.out / "13_Final_Prompt.md"
 
-    packages: list[dict[str, Any]] = []
-    packages_path = Path(args.packages) if args.packages else None
-    if packages_path is None and args.out:
-        packages_path = Path(args.out) / "04_prompt_packages.jsonl"
-    if packages_path and packages_path.exists():
-        packages = _load_jsonl(packages_path)
-
-    graph = _load_maybe(Path(args.graph) if args.graph else (Path(args.out) / "03_shot_graph_plan.json" if args.out else None))
-
-    markdown = None
-    markdown_path = Path(args.markdown) if args.markdown else None
-    if markdown_path is None and args.out:
-        candidate = Path(args.out) / "13_Final_Prompt.md"
-        if candidate.exists():
-            markdown_path = candidate
-    if markdown_path and markdown_path.exists():
-        markdown = markdown_path.read_text(encoding="utf-8")
-
-    result = verify_delivery(intent, packages, graph, markdown)
-    if args.report:
-        Path(args.report).write_text(
-            json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+    report = None
+    try:
+        if args.report:
+            for source in (args.intent, args.packages, args.graph, args.markdown, args.out):
+                if source and (source.resolve() == args.report.resolve() or (
+                        source.exists() and args.report.exists() and args.report.samefile(source))):
+                    raise ValueError(f"--report 与输入路径冲突：{source}")
+            report = args.report
+        result = _verify_inputs(args)
+        exit_code = 0 if result["status"] == "PASS" else 1
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError) as exc:
+        result = {"status": "FAIL", "checks": {},
+                  "failures": [{"code": "DELIVERY_INPUT_INVALID", "message": str(exc)}]}
+        exit_code = 2
+    if report:
+        try:
+            report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except OSError as exc:
+            result["status"] = "FAIL"
+            result["failures"].append({"code": "DELIVERY_REPORT_INVALID", "message": str(exc)})
+            exit_code = 2
     print(json.dumps(
         {
             "status": result["status"],
@@ -1581,7 +1834,7 @@ def main() -> int:
         ensure_ascii=False,
         indent=2,
     ))
-    return 0 if result["status"] == "PASS" else 1
+    return exit_code
 
 
 def self_test() -> int:

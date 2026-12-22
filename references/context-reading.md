@@ -18,6 +18,13 @@ context-dependencies.json中的直接依赖和适用例外。全库导航在stud
 
     python scripts/knowledge_routes.py --profile prompt_only --feature empty --feature silent --feature camera --feature stylized --intent intent.json --out context_plan.json
 
+合并提示词与成片审阅分别规划。下列命令示范带人物、声音和资产的场景，按实际任务增减专项。
+
+    python scripts/knowledge_routes.py --profile prompt_only --feature segmented --feature performance --feature sound --feature assets --intent intent.json --out merged-plan.json
+    python scripts/knowledge_routes.py --profile rework --feature review --feature performance --feature sound --feature continuity --out review-plan.json
+
+`character` 触发表演，`dialogue` 同时触发表演与声音。写实镜的 `style_detail` 也需读造型与用光，只有明确的风格化要求才走相应工艺。引用资产时另核资产标准、造型版本、用途及引用顺序。反应镜、画外音与可见说话者要分别判断。计划为 PLAN_ONLY 时，继续查原文与适用例外。审阅路径不改变 rework 的生产支持状态。
+
 每个显式decision、constraint与已声明工艺字段应在coverage中有来源与触发项。
 无法机械判断任意散文是否提取完整，工具不替代这一步Agent判断。
 unknown feature/kind、缺依赖、越界路径、治理版本不一致或权限冲突均不可当作完整计划。

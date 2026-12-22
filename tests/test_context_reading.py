@@ -19,11 +19,9 @@ class ContextReadingTests(unittest.TestCase):
     def setUp(self):
         TEMP.mkdir(exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=TEMP)
+        self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name)
         self.assertTrue(self.work.resolve().is_relative_to(TEMP.resolve()))
-
-    def tearDown(self):
-        self.temp.cleanup()
 
     def plan(self, profile="prompt_only", features=(), root=ROOT, **kw):
         self.assertTrue(callable(getattr(routes, "plan_context", None)),

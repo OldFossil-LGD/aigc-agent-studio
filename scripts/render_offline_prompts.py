@@ -23,13 +23,17 @@
 不联网、不点火、不写平台画布。
 """
 import argparse
-import hashlib
 import io
 import json
 import os
 import shutil
 import sys
 import tempfile
+
+try:
+    from ._common import sha256_file as sha256
+except ImportError:
+    from _common import sha256_file as sha256
 
 
 # The canonical package format produced by scripts/compile_prompt_packages.py.
@@ -42,14 +46,6 @@ LEGACY_FORMAT_MARKERS = ("prompt_id", "target_type")
 
 class UnsupportedPackageFormat(RuntimeError):
     """Raised when the input is neither the canonical nor the legacy format."""
-
-
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def load_jsonl(path):

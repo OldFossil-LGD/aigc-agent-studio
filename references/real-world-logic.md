@@ -157,6 +157,8 @@
 | 光位谱、软硬光的物理解释、色温标度 | `light-physics.md` |
 | 柔光的五种造法、双影 | `light-quality-construction.md` |
 | 被拖被推被带动的反馈链、六个物理杠杆 | `physical-feedback.md` |
+| 动作戏的因果链与接触结果（七槽 · 接触三选一 · 动作量红线 · 连续性八项） | `fight-craft.md` |
+| 规划层的时长预算与反注水（自然长度 · 上限不是目标 · 双时钟） | `timing-and-segmentation.md` |
 | 哪些动作是门槛（走路、手、多人、文字） | `feasibility.md` |
 | 动作控制的工具路径与时间纪律 | `motion-control.md` |
 | 站位、主陪关系、谁动谁静 | `staging-craft.md` |

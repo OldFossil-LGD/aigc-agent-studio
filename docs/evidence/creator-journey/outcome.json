@@ -1,0 +1,103 @@
+{
+  "scope": "One observed synthetic natural-language creator task through an Agent-assisted text endpoint. Not user research, unaided reliability, a film demo or a reusable current approval.",
+  "actors": "Hermes beam-free / opencode-go formed intake/refinement/review/corrections; Codex planned sources, found extra template conflicts, applied scoped code fixes, translated/normalized proposal metadata and independently executed checks.",
+  "phases": [
+    {
+      "phase": "intake",
+      "exit": 0,
+      "valid_json": true,
+      "tool_use_events": 0,
+      "source_unchanged": true,
+      "same_review_session": null
+    },
+    {
+      "phase": "initial_review",
+      "exit": 0,
+      "valid_json": false,
+      "tool_use_events": 0,
+      "source_unchanged": true,
+      "same_review_session": true
+    },
+    {
+      "phase": "refinement",
+      "exit": 0,
+      "valid_json": true,
+      "tool_use_events": 0,
+      "source_unchanged": true,
+      "same_review_session": true
+    },
+    {
+      "phase": "current_review",
+      "exit": 0,
+      "valid_json": true,
+      "tool_use_events": 0,
+      "source_unchanged": true,
+      "same_review_session": true
+    },
+    {
+      "phase": "citation_correction",
+      "exit": 0,
+      "valid_json": true,
+      "tool_use_events": 0,
+      "source_unchanged": true,
+      "same_review_session": true
+    }
+  ],
+  "source_method": "All 28 planned sources were included in the initial review query and captured verbatim. Later review turns used the same actual Hermes session after checking each source hash unchanged. Current plans were regenerated after compiler/task changes.",
+  "coverage_requirements": [
+    "decision:duration_sec",
+    "decision:aspect_ratio",
+    "decision:visual_style",
+    "decision:shot_count",
+    "decision:shot_kind",
+    "decision:sound_mode",
+    "decision:delivery_scope",
+    "c_camera",
+    "c_subject",
+    "c_static",
+    "c_sound",
+    "c_negative",
+    "sound",
+    "shot_01:shot_kind",
+    "shot_01:sound",
+    "shot_01:silence",
+    "shot_01:style_notes"
+  ],
+  "initial_schema_and_runtime_valid": true,
+  "initial_draft_exit": 0,
+  "initial_review_format_valid": false,
+  "after_fix_targeted_tests": {
+    "count": 81,
+    "result": "OK"
+  },
+  "new_regressions": {
+    "count": 5,
+    "before": {
+      "failures": 4,
+      "passing": 1
+    },
+    "after": {
+      "failures": 0,
+      "passing": 5
+    }
+  },
+  "old_plan_after_compiler_change": "REPLAN_REQUIRED",
+  "ready_self_report_rejected": {
+    "cli_exit": 1,
+    "no_final": true,
+    "reason": "Two source quotes absent; additional scope corrections required"
+  },
+  "corrected_review": {
+    "gate": "REVIEW_EVIDENCE_VALID",
+    "decision_count": 9,
+    "cli_exit": 0,
+    "delivery_readiness": "REVIEW_EVIDENCE_READY",
+    "verification_status": "PASS",
+    "final_file": "13_Final_Prompt.md",
+    "final_sha256": "cdf1d480ceef0727a935d4eb64aadfca22bd13e66c9402d64e658f01671f5842",
+    "creative_quality_verified": false,
+    "media_quality_verified": false,
+    "generation_authorized": false
+  },
+  "publication_note": "Raw text/replies and captures are preserved; CLI absolute output prefixes are normalized below. The bound review refers to catalog.snapshot.json of the evaluated immutable snapshot; it must not be replayed as a current approval for another catalog/session/task/output."
+}

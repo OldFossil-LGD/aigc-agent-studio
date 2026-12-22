@@ -1,0 +1,28 @@
+{
+  "normalization": "Absolute output directory prefix only replaced with <RECORDED_OUTPUT>; statuses, exits and errors unchanged",
+  "draft_stdout": {
+    "gate_status": "PASS",
+    "contract_status": "READY",
+    "proposed_decisions": [],
+    "copyable_markdown": "<RECORDED_OUTPUT>/13_Draft_Prompt.md",
+    "verification_status": "PASS",
+    "delivery_readiness": "DRAFT_REVIEW_REQUIRED"
+  },
+  "rejected_stdout": {
+    "gate_status": "PASS",
+    "contract_status": "READY",
+    "proposed_decisions": [],
+    "copyable_markdown": "<RECORDED_OUTPUT>/13_Draft_Prompt.md",
+    "verification_status": "PASS",
+    "delivery_readiness": "DRAFT_REVIEW_REQUIRED"
+  },
+  "rejected_stderr": "DRAFT_REVIEW_REQUIRED: full current source and decision evidence required before formal delivery\r\n",
+  "formal_stdout": {
+    "gate_status": "PASS",
+    "contract_status": "READY",
+    "proposed_decisions": [],
+    "copyable_markdown": "<RECORDED_OUTPUT>/13_Final_Prompt.md",
+    "verification_status": "PASS",
+    "delivery_readiness": "REVIEW_EVIDENCE_READY"
+  }
+}

@@ -22,13 +22,13 @@ import io
 import json
 import os
 import subprocess
-
-try:
-    from . import proc
-except ImportError:  # 作为脚本直接运行时
-    import proc
 import sys
 import tempfile
+
+try:
+    from ._common import sha256_file
+except ImportError:
+    from _common import sha256_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
@@ -67,9 +67,9 @@ def load_jsonl_strict(path):
 
 
 def run(cmd):
-    finished = proc.run(cmd, capture_output=True, text=True,
-                        encoding="utf-8", env=CHILD_ENV, timeout=proc.DEFAULT)
-    return finished.returncode, (finished.stdout or "") + (finished.stderr or "")
+    proc = subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", env=CHILD_ENV)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
 def find_one(package, pattern):
@@ -257,15 +257,6 @@ def _render_manifest_check(package):
         return 0, "%d/%d 生成与审计文档与 manifest 一致" % (total, total)
     except Exception as exc:
         return 1, str(exc)
-
-
-def sha256_file(path):
-    import hashlib
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def lint(package, schema_dir):

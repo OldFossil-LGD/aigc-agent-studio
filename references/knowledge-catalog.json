@@ -92,7 +92,7 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "4091aae42d273d57d702600128fde35943b6d2d60abf6aa51ef0feede5e42a93"
+      "sha256": "cada01a1da486ee293c3381ebaea1f8851628cb1fa4f9e1278c790c9e1865ee4"
     },
     ".gitignore": {
       "role": "publishing",
@@ -109,12 +109,12 @@
       ],
       "headings": [
         "Changelog",
-        "Unreleased",
+        "1.1.0",
         "1.0.1-beta.2",
         "1.0.1-beta.1",
         "1.0.0"
       ],
-      "sha256": "8bd46663a67be765b8fcfffe42ad306f9c6020ede91577d3088d3747cdcdbaf5"
+      "sha256": "781eccb9b08444f9e282b703e1feb9b0989a930010c2677f3391797aaa83f1db"
     },
     "CONTRIBUTING.md": {
       "role": "publishing",
@@ -124,7 +124,38 @@
       "headings": [
         "Contributing"
       ],
-      "sha256": "407aa295dfd0bdee6f4ada39a4cb6acea42912f111ee6414038942794fffa8cc"
+      "sha256": "b1c3ad1a467c9bb0529f7f3e52f89992c3a4855c724741733dd10238c6273fef"
+    },
+    "DI_OPTIMIZATION_REPORT.md": {
+      "role": "publishing",
+      "domains": [
+        "camera_space",
+        "implementation_publication"
+      ],
+      "headings": [
+        "DI Optimization Report",
+        "1. Project Snapshot",
+        "2. Baseline Issues",
+        "3. Changes Made",
+        "4. Quality Checklist Score",
+        "5. Verification"
+      ],
+      "sha256": "fadf508025a1b3a716d6b6d71b95e032490689ae0a6ac85facb5d80aa85fbc4d"
+    },
+    "HKUST_DI_GitHub_Optimization_Checklist.md": {
+      "role": "publishing",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [
+        "香港科技大学 DI 申请｜GitHub 现有项目高质量优化执行清单",
+        "0. 给 AI 编程助手的总任务（请先完整阅读）",
+        "最终成功标准",
+        "1. 第一步：审计现有项目（P0，修改前必做）",
+        "2. 可执行质量清单（20 项 × 5 分 = 100 分）",
+        "A. 问题定义与创新价值（20 分）"
+      ],
+      "sha256": "ffcb377330f443368d10393e9b717c7788b9b37c81cd6fddeacfa9b0d50ea4e4"
     },
     "LICENSE": {
       "role": "publishing",
@@ -132,23 +163,22 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "e0626b880c36af884594ef3b3f960459a3860c4c45145558831f19d336b79144"
+      "sha256": "1126322e2cc8d165adc4c792eeb195717de2bcc7b39be1ce77959d78e87ef685"
     },
     "README.md": {
       "role": "publishing",
       "domains": [
-        "implementation_publication",
-        "workflow_governance"
+        "implementation_publication"
       ],
       "headings": [
         "AIGC Agent Studio",
-        "Product preview",
-        "Connect LibTV to your agent",
-        "What you can use it for",
         "Try the offline demo",
-        "How the workflow fits together"
+        "Use it as a creative skill",
+        "How it works",
+        "Related work",
+        "Install and verify"
       ],
-      "sha256": "b6e8e885de46e1edc1d4f1b8b04dfdc529a7c9a702f0a83a29235435fa4529c3"
+      "sha256": "329ce52f451c998ddf508e4191a1c123937a2ac754984c0b3d6896db9acfcd08"
     },
     "SECURITY.md": {
       "role": "publishing",
@@ -167,13 +197,13 @@
       ],
       "headings": [
         "AIGC 影视工作室",
-        "站 0 · GrillMe（所有影视制作前的共同入口）",
-        "LibTV 接入前提",
+        "高质量交付默认流程（时间可以慢，证据不能少）",
         "共同边界",
         "制作执行链（按已确定的交付终点进入）",
-        "按交付终点进入"
+        "按交付终点进入",
+        "合并镜头、精简提示词及返工"
       ],
-      "sha256": "b24d901f9f73fdc6a2f4830d19c2d56af3688ceecbe1bac4b9c8b83e333fa715"
+      "sha256": "fe7b32fc0f38c06937000f391c4b0fd8140875914e220691e7598a1ce673d6ba"
     },
     "THIRD_PARTY_NOTICES.md": {
       "role": "publishing",
@@ -183,12 +213,23 @@
       "headings": [
         "Third-party notices and rights review",
         "Scope ledger",
-        "Recorded upstream license notices",
+        "Verified current upstream license notices",
         "renmu2017/Hell-Grind-AIGC-Skill",
         "ifeihong/aigc-film-studio",
         "higgsfield-ai/skills"
       ],
-      "sha256": "4e53b51172f1de34a41052abe8ce16759c6bb36b8290d1dc36b5f25e542e3f1c"
+      "sha256": "a9aaf13b3d92cc3efa7decaf1b7951bdd154ca432dbc8f8fe41d6a343266d8a4"
+    },
+    "docs/CHECKLIST_STATUS.md": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [
+        "Complete checklist disposition",
+        "Human confirmation retained"
+      ],
+      "sha256": "97a68fcaa959f52aa9912bce0db9e01706e4b89abe7ebd2eb32b57032c92b53a"
     },
     "docs/CONTRIBUTIONS.md": {
       "role": "documentation",
@@ -196,11 +237,24 @@
         "implementation_publication"
       ],
       "headings": [
-        "Contributions",
-        "Project decisions and assistance",
-        "Publication details"
+        "Contributions and owner confirmation",
+        "Observed in this collaboration",
+        "Remaining application details"
       ],
-      "sha256": "9f6c20ded8399262b8f17b4cb4ce9cefca10650b6e9ca3a25f86b43c011ac5d4"
+      "sha256": "7e1f03d32d8a236204c7b12b5b6c9e973dcd558e8659c94e690693df22712b85"
+    },
+    "docs/CREATOR_JOURNEY.md": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [
+        "Creator journey: a brief becomes reviewed text",
+        "Brief and endpoint",
+        "What actually happened",
+        "Reproduce a safe engineering draft"
+      ],
+      "sha256": "79df48f7c5540db7d5343fccf420a96a55797b247ac42e8a10143601901c6c15"
     },
     "docs/DEMO.md": {
       "role": "documentation",
@@ -214,23 +268,22 @@
         "Invalid input is explained",
         "What to review"
       ],
-      "sha256": "f8a85d5667b6ba8a9f2a634693a9106350bedb2cc3c71a89c773d86c66fa31a4"
+      "sha256": "7f95f89e2e8625ff7c0800ac5d7f8b7a3224f878236d7979721f851babf1476b"
     },
     "docs/EVALUATION.md": {
       "role": "documentation",
       "domains": [
-        "assets",
         "implementation_publication"
       ],
       "headings": [
-        "Evaluation",
+        "Evaluation: evidence and limits",
         "What is measured now",
         "Baseline and iteration",
-        "Cross-mode text evaluation",
-        "Empty-scene regressions",
+        "Bounded cross-mode text evaluation actually performed",
+        "Observed creator journey and regressions",
         "Creator study protocol (not yet performed)"
       ],
-      "sha256": "3e2717cf172c18dc8f4487cf937c54a94a7b07c5f26e2add04faa7e15ea6df9c"
+      "sha256": "c93144b2691484b28334d4a8a8e8f6c00307cdf53e7a6f435801e0fb14718380"
     },
     "docs/GOAL_12Block_Refactor.md": {
       "role": "documentation",
@@ -239,13 +292,13 @@
         "performance"
       ],
       "headings": [
-        "12 块提示词系统通用化实施记录",
+        "目标：12 块提示词系统通用化改造（完成《改造书》全部要求）",
         "验收总表（按改造书章节）",
-        "待完成项",
+        "缺口（必须明说）",
         "复跑命令（每次改动后必跑）",
         "变更日志"
       ],
-      "sha256": "6199c0113ff306d75429447423dbd72fc0f5e126a809e04804804d60b05a983d"
+      "sha256": "4896e507174532dda62f5d8e93b477d16e227f3047c3c4fbae51d4ec0e7640cd"
     },
     "docs/GOAL_REFACTOR_20261031.md": {
       "role": "documentation",
@@ -254,28 +307,13 @@
         "performance"
       ],
       "headings": [
-        "架构审查与标准化实施记录（2026-10-31 起）",
+        "目标（2026-10-31 起）：完成《架构审查 + 标准化实施任务书》全部要求",
         "1 · 任务状态",
         "2 · 复跑命令",
-        "3 · 阻断与待完成项",
+        "3 · 阻断与缺口（不得冒充完成）",
         "4 · 变更日志"
       ],
-      "sha256": "87378c474fdec05de2af3b087e23ca299d7237bb1dfd8e52780bf94ae53dbd81"
-    },
-    "docs/LIBTV_SETUP.md": {
-      "role": "documentation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [
-        "Connect LibTV to your agent",
-        "Choose a connection",
-        "MCP setup",
-        "CLI setup",
-        "Before production",
-        "Resume a canvas build"
-      ],
-      "sha256": "d0ddd8a74591b6872c380c0c2e0158d16516f1ebc713ef6816c2d92b713baae1"
+      "sha256": "025b0ae36210668f9c9fbd868ccc4e67ef375e88bace89ca6d795f2cbd510eac"
     },
     "docs/PUBLICATION_BOUNDARIES.md": {
       "role": "documentation",
@@ -285,7 +323,7 @@
       "headings": [
         "Publication data boundaries"
       ],
-      "sha256": "584050fa1c1357967de63b838d7cadefe83f395f467d9a69d749d889eb57195d"
+      "sha256": "72e25c76dc09c2270f50bf3bbff49012011e411262a04e6324f889a66d395248"
     },
     "docs/RELATED_WORK.md": {
       "role": "documentation",
@@ -294,20 +332,11 @@
         "workflow_governance"
       ],
       "headings": [
-        "Related work",
-        "Handoffs and review",
+        "Related work and design position",
+        "Why these choices fit the problem",
         "Choosing a workflow"
       ],
-      "sha256": "32fd7dcf55d9ffaf3e8f3e147877cbc5c01ec83206b79d30e24f3e9c73b66ac6"
-    },
-    "docs/assets/public-beta.png": {
-      "role": "documentation",
-      "domains": [
-        "assets",
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "fab708c0a7cea1ed8576544457a050e1549c562cc5ba3eec59906e61102049a9"
+      "sha256": "da3682d6d6a0eea501443bb2236e768ec3b17c420784896e75a764ce418a4d75"
     },
     "docs/case-study.md": {
       "role": "documentation",
@@ -316,14 +345,14 @@
         "workflow_governance"
       ],
       "headings": [
-        "Case study",
+        "Case study: keeping a creative handoff accountable",
         "Problem and intended users",
         "Requirements and workflow",
-        "Implementation changes",
-        "A stationary scarf",
+        "Iteration observed in this release",
+        "Second observed iteration: a stationary scarf",
         "Architecture and trade-offs"
       ],
-      "sha256": "4ff030f3297e8323ebbd8b3cd9f5b84c9f707546d3b321645e954d69cf88f0cf"
+      "sha256": "3c5c050afb1d2a173038032e6be9151fee31f4f71a2eae2c30726ae0bc62f779"
     },
     "docs/evidence/13_Draft_Prompt.md": {
       "role": "documentation",
@@ -526,6 +555,377 @@
       "headings": [],
       "sha256": "3299f0f30bc77c8fb1cdd10b2b9deb9a27964f05baa008ef209d68a3f210bb9b"
     },
+    "docs/evidence/creator-journey/13_Draft_before_fix.md": {
+      "role": "documentation",
+      "domains": [
+        "camera_space",
+        "implementation_publication"
+      ],
+      "headings": [
+        "提示词草稿（创作审阅证据未完成，不是正式交付）",
+        "shot_01__video_candidate_A"
+      ],
+      "sha256": "d44b255434de382272865de267b63a938334cd9257fd0ee4afe00feb60746aac"
+    },
+    "docs/evidence/creator-journey/13_Final_Prompt.md": {
+      "role": "documentation",
+      "domains": [
+        "camera_space",
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [
+        "最终提示词（可直接复制投喂）",
+        "shot_01__video_candidate_A"
+      ],
+      "sha256": "cdf1d480ceef0727a935d4eb64aadfca22bd13e66c9402d64e658f01671f5842"
+    },
+    "docs/evidence/creator-journey/bound_review.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "08412f4d816896548c80a28cfe7162feacc5deab35b6684aaa0696a8853c639d"
+    },
+    "docs/evidence/creator-journey/brief.zh.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "2cbbfc41386fa3c5bb7d70218fe88c363455f7f683812f882d62ca02ce1c4fec"
+    },
+    "docs/evidence/creator-journey/captures/source_000.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "d0e43537d316a0a67648a3ddfcb3d8aef0b12ffb79287641b54d18294c75b652"
+    },
+    "docs/evidence/creator-journey/captures/source_001.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "cc95978924b139789ea3d02dc5f43dbc5b9b150abc6b37b3a4533f6bdf7f5cd8"
+    },
+    "docs/evidence/creator-journey/captures/source_002.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "dac8a9bd8f010ba7d59542f1876a954723bfb84cdaf275c46c0fdffacce7048a"
+    },
+    "docs/evidence/creator-journey/captures/source_003.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "4163a82e5628d925f6dd81c9c124d6c5bd85c0a2b1be55485caee10568856638"
+    },
+    "docs/evidence/creator-journey/captures/source_004.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1bb5810b7acb9214435211c05565dd130c9d39bc63c440dc0d6230b3b2a51887"
+    },
+    "docs/evidence/creator-journey/captures/source_005.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1b671d46f8bd52b8063c0dc85543d39a961f42b90775719efe76865252aa75d1"
+    },
+    "docs/evidence/creator-journey/captures/source_006.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef"
+    },
+    "docs/evidence/creator-journey/captures/source_007.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "757283e8c18ea089b5244dc7a596376113735b023b791b458f50422bbd7569c3"
+    },
+    "docs/evidence/creator-journey/captures/source_008.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "67fc4f54a2d85eb59bbf61b63ae709e2a4434c5e4f90125157fe508820ca4316"
+    },
+    "docs/evidence/creator-journey/captures/source_009.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "06583c2cc5c9c90e07733ae6a2c9a7ba0aa3d1aad405b107c037a0d3c436a91d"
+    },
+    "docs/evidence/creator-journey/captures/source_010.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "2b22b8be35396b8f8c30d6299dc3a208e5ee6b4e0dd6a7d5995770079c542c51"
+    },
+    "docs/evidence/creator-journey/captures/source_011.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4"
+    },
+    "docs/evidence/creator-journey/captures/source_012.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "13c3445ea58e479a9f75b02c40415d29673d50d1662831e8a2b639baf7252a8c"
+    },
+    "docs/evidence/creator-journey/captures/source_013.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1a22cd4152b90717e4685eae6c84cd738d6ff334bdab346e51012865f3784bd1"
+    },
+    "docs/evidence/creator-journey/captures/source_014.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "f93ad64d0aab7e4c3ed914c6ee0accf20d49edb30fe6395bd4d546ca8287601c"
+    },
+    "docs/evidence/creator-journey/captures/source_015.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "465c805db0df86638e0c3e34ac7ff572693e43794bb96e1f45898aa300eeea85"
+    },
+    "docs/evidence/creator-journey/captures/source_016.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1b6883526a7f387c5c460688543931e4cb2f2f1af86b81c4cbaee637c6dbee77"
+    },
+    "docs/evidence/creator-journey/captures/source_017.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "10ab3a3e4e8fb5a7c062c11790514c2c73c7d48413e2e56d6c58bf122d24be76"
+    },
+    "docs/evidence/creator-journey/captures/source_018.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "f25991da235c9d5bf86a33d010ce4e0c15f7d7ea7d5cbf3f72ff8cc4e109af7e"
+    },
+    "docs/evidence/creator-journey/captures/source_019.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "b92244e8c0935eb5452c297bf2246d01af3d7dd4ccd2e1ba45c57fc423578862"
+    },
+    "docs/evidence/creator-journey/captures/source_020.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "c5893ec372a806702d04fd09b3ece9f50e688a8f27b02d54515466ee3ff1c791"
+    },
+    "docs/evidence/creator-journey/captures/source_021.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "04c0b0c0e12f54e6e4b1a2e5923a093233a1cbfe977913f425d37a58bff9fbac"
+    },
+    "docs/evidence/creator-journey/captures/source_022.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1dacfd1719f9c1659734faad11e7acd8232bb27e1e0b2723529f08d305594eee"
+    },
+    "docs/evidence/creator-journey/captures/source_023.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "9e6d88450296b83d57c0a1704dd0f7739a6119b70d9da1ff8c1c234722304338"
+    },
+    "docs/evidence/creator-journey/captures/source_024.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "30bbddb2136e861f6a8fb685fa55504d496e72d9adfcfd8371d31760051c2217"
+    },
+    "docs/evidence/creator-journey/captures/source_025.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1919f98d88338ec2eaceba4ffa97e6126625f9c2ba325f428e81ecc2bd39eb69"
+    },
+    "docs/evidence/creator-journey/captures/source_026.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "4bfc30f631b1e5dbc6b02ec4a94ca2e0028cd659d3be114f9d43d126eb883a88"
+    },
+    "docs/evidence/creator-journey/captures/source_027.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1f42737ad2fbe2bb2554d273a8672b21b3b206b543bf8eb54bdf6cd54b05e993"
+    },
+    "docs/evidence/creator-journey/catalog.snapshot.json": {
+      "role": "documentation",
+      "domains": [
+        "camera_space",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "fde6522fbb0fff4c6b9624821fdfd0ba25824168e0a3c81e9f7b81421db96d82"
+    },
+    "docs/evidence/creator-journey/cli_trace.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "51f2b302d8c33a491a15d2e0fbba75ceed918af72fef66445e3722a686f17271"
+    },
+    "docs/evidence/creator-journey/context_plan.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication",
+        "workflow_governance"
+      ],
+      "headings": [],
+      "sha256": "76fad079f33e3815b503465b0f4873b95f133d1139d5f652943dd3b85adf68b3"
+    },
+    "docs/evidence/creator-journey/current_review.before_correction.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "9d4497acf52e8bcf20c804fa40dc4da274305b86cda2c31289c7af53cdfdff4f"
+    },
+    "docs/evidence/creator-journey/gate_rejected.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "2b59eefb93b803f3dbe0a2a100fa11969527096581b411404af3b7b55e214e4f"
+    },
+    "docs/evidence/creator-journey/gate_valid.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "fdde68164af531f9087d6e914f337f9495879084bc661c132279a2cb028383ca"
+    },
+    "docs/evidence/creator-journey/intake.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "0f76e4ad55a52a58f59800d790a347eade08513c26a918dfac5f80c25e71aba2"
+    },
+    "docs/evidence/creator-journey/intent.normalized.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "a87b1967ee287f72ccef0ecd2edb50ee0ec9d9536468e3a394ddfdd003f026db"
+    },
+    "docs/evidence/creator-journey/outcome.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "f2417bfbe49b5072f23e35ff4a2e82f9dd41602b3a3a88b53fa919045522891a"
+    },
+    "docs/evidence/creator-journey/refinement.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "70f2e67e6c2f1aaaa2678446a1decd4d1b45868b58684c2b6a2d131d73ccaf5d"
+    },
+    "docs/evidence/creator-journey/review_correction.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "e49924240d217a8a70cd201809b985ac47d8555746ece2c925a71b8c3e16b924"
+    },
+    "docs/evidence/creator-journey/review_initial_malformed.txt": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "bc3f679ad28b1c829c846f9c116d1681c42ed4d14c2cc70fd5d1d90e212bbdd2"
+    },
+    "docs/evidence/creator-journey/source_trace.json": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "a316e61180e34e1f1d7579fd8bf616a94e100773fc2be206d6d19244159f5261"
+    },
     "docs/evidence/cross-mode/audit.json": {
       "role": "documentation",
       "domains": [
@@ -647,7 +1047,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "6203dba8f1c1108445de277bc353668a3253bd708f8a3cb5017ed1125ab40ee7"
+      "sha256": "4b0c4000f9eae8f1da6823f5b307d4b5d632786dda31dcf78a1ce88884522a24"
     },
     "docs/higgsfield-workflow-distillation.md": {
       "role": "documentation",
@@ -656,14 +1056,14 @@
         "workflow_governance"
       ],
       "headings": [
-        "Higgsfield workflow notes from public sources",
+        "Higgsfield Workflow Distillation (Public Sources)",
         "1. Platform shape",
         "2. Agentic generation workflow (MCP/CLI)",
         "3. Model routing (public guidance)",
         "4. Input modalities",
         "5. Production controls"
       ],
-      "sha256": "0bca226661ead3fcacab1fa915ee49485b5111cfceb533cdaa11f6f1af36c5fe"
+      "sha256": "f803a17a74cc4f5c2bffafe69a9bb0cc3557bbf8d199e42dfe6ca54b6a461f6a"
     },
     "docs/implementation/CHANGELOG_AND_DECISIONS.md": {
       "role": "documentation",
@@ -672,13 +1072,44 @@
       ],
       "headings": [
         "变更与决策记录（CHANGELOG_AND_DECISIONS）",
-        "2026-11-10 本地维护",
         "2026-10-31",
         "修复",
         "新增",
-        "决策"
+        "决策",
+        "兼容性"
       ],
-      "sha256": "683aec7ce15e79713e779595151b7567f846fffd67db251d8255f00e7bfbc47c"
+      "sha256": "a20e871403e134c4c9f3011c1ab33cb3a910bf085a45908596b5beebed2e7b56"
+    },
+    "docs/implementation/CODE_OPTIMIZATION_REPORT.md": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication",
+        "story_direction"
+      ],
+      "headings": [
+        "代码与结构优化报告（2026-12-19 轮）",
+        "1 · 结果摘要",
+        "2 · 已落地改动",
+        "2.1 共享原语层（`scripts/_common.py`）",
+        "2.2 巨型自检从主模块外移",
+        "2.3 清理"
+      ],
+      "sha256": "df2876ce67021bad443293d51bc6ad5b94f5507cecf202b71290b85234a93bb5"
+    },
+    "docs/implementation/CODE_QUALITY_AUDIT_2026-12-20.md": {
+      "role": "documentation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [
+        "代码质量审计与二次优化报告（2026-12-20）",
+        "1 · 本轮结果摘要",
+        "2 · 已落地的安全与健壮性修复",
+        "3 · 结构与可维护性改进",
+        "3.1 `production_capability_gate.evaluate` 拆分",
+        "3.2 共享 I/O 与 CLI 契约"
+      ],
+      "sha256": "74b806586268a385f881fa17e3e7765a14088f2ad61b490354def84965155b21"
     },
     "docs/implementation/CURRENT_STATE_AND_BOUNDARIES.md": {
       "role": "documentation",
@@ -686,14 +1117,13 @@
         "implementation_publication"
       ],
       "headings": [
-        "实现状态记录（CURRENT_STATE_AND_BOUNDARIES）",
-        "2026-11-10 补记",
-        "1 · 审查对象与本仓库的差异",
+        "当前事实与边界（CURRENT_STATE_AND_BOUNDARIES）",
+        "1 · 基线核对：审查对象 ≠ 本仓库（必须先说）",
         "2 · 本轮实际执行过的检查",
         "3 · 状态口径",
-        "4 · 执行范围"
+        "4 · 禁止事项（本轮遵守情况）"
       ],
-      "sha256": "4baf37ea55de37c7d9393520beaa8e4db5beb09aac86d3eff5efc8396ba72791"
+      "sha256": "c3239f471f476e4d00e51e6fd99cecc0b55b414ce434ebcc6a5a3af64eb65616"
     },
     "docs/implementation/P0_FIX_REPORT.md": {
       "role": "documentation",
@@ -707,7 +1137,7 @@
         "T-P0-03｜统一错误契约",
         "验收对照"
       ],
-      "sha256": "778b5efe7c7552ab463da085e287a1a6b31a285578f5e6c84c68abbd1532703a"
+      "sha256": "71a27eee7e12644e6493f6d5db37e956548ca6087bbaab8a2e27c84d0da4651e"
     },
     "docs/implementation/P1_GRAPH_IR_REPORT.md": {
       "role": "documentation",
@@ -722,7 +1152,7 @@
         "4 · 不变量核对",
         "5 · 测试"
       ],
-      "sha256": "a307af93ea81a2c155ce33611d5d65bb263cbc530af9edfdf6ee83a634763193"
+      "sha256": "a8a85c46b79e4b49803d0cb9f01fa513114aeb3c424232eb413b36a4f6b0caed"
     },
     "docs/implementation/P2_INTENT_PROMPT_REPORT.md": {
       "role": "documentation",
@@ -738,7 +1168,7 @@
         "4 · Rule Registry（P2-05）",
         "5 · 测试"
       ],
-      "sha256": "3234edecb515190b13a6a54031017aee040f620ccff524bdfa7dddeb9378b84b"
+      "sha256": "208b96cfe48be32a5ab331529cb8cbe30a9073939fbc8481eca415ca8f51120e"
     },
     "docs/implementation/rule_registry.json": {
       "role": "documentation",
@@ -746,7 +1176,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "fbe6fdb1af37f5ec8331b3b6240ed45741f039e492dc6d73cbcb404fbae4e9ab"
+      "sha256": "6b4de073e6b129a2bb2c67db282a14285004e50f8152dfb8efe19c1aa0f68a4b"
     },
     "docs/optimization-map.md": {
       "role": "documentation",
@@ -755,12 +1185,12 @@
       ],
       "headings": [
         "Skill Corpus Optimization Map (2026-10-17)",
-        "Inventory at the recorded date",
+        "Inventory",
         "Near-limit registers (>=290 lines)",
-        "Planned maintenance",
+        "Recommended next slices",
         "Operating rule"
       ],
-      "sha256": "9735c931a7157a23ac6de236c430002da292869f33b625f8fc55d24facfc4339"
+      "sha256": "28834297cb72491d8f38ca5194d65f6a3cfe645aace8cb42dada22a41bfee2cf"
     },
     "docs/plans/2026-10-08-production-compiler.md": {
       "role": "documentation",
@@ -770,14 +1200,14 @@
         "implementation_publication"
       ],
       "headings": [
-        "Production compiler implementation plan",
-        "Constraints",
-        "Review criteria",
+        "aigc-agent-studio Production Compiler Implementation Plan",
+        "Global Constraints",
+        "Review Focus",
         "Task 1: Production Contract Schema And Compiler",
         "Task 2: Asset Graph Compiler",
         "Task 3: Shot Graph Compiler"
       ],
-      "sha256": "c3cf6641532203aa24fc7c2775003eece0d3a7659e3aea54b4a63741c3d1a3c1"
+      "sha256": "336f2a0e7b86068c81cb4295118cdbc2f766ab6b0fc318c14d1f4fe8fc32f560"
     },
     "docs/plans/2026-10-12-production-automation-roadmap.md": {
       "role": "documentation",
@@ -786,13 +1216,13 @@
       ],
       "headings": [
         "aigc-agent-studio · 自动化生产长远路线图",
-        "0 · 规划终态",
+        "0 · 终态定义（唯一验收口径）",
         "1 · 就绪度基线（2026-10-12 实测）",
         "已有",
         "缺（全部有实测证据）",
         "2 · 阶段计划"
       ],
-      "sha256": "81baba3af7eea61599ef964c275bf20b933a096bafbe777bcbfdb883127cbb59"
+      "sha256": "5954bc558ac909ba06288c9b6c4ece0f609e972fb04193af00ae625dacfc0bd1"
     },
     "docs/prompt_audit.md": {
       "role": "documentation",
@@ -801,14 +1231,14 @@
         "implementation_publication"
       ],
       "headings": [
-        "提示词系统改造记录",
+        "提示词系统改造 · P0 审计与 P1 落地记录",
         "1 · 现状审计（代码证据）",
         "2 · 本轮落地（P0 审计 + P1 核心）",
         "3 · IR 字段 → 12 块映射（实现即契约）",
-        "4 · 已实现的结构化校验规则",
+        "4 · 已实现的校验规则（结构化，不靠关键词拍脑袋）",
         "5 · 兼容性处理"
       ],
-      "sha256": "f46b616b17777c0564a2c02916220c27f2bdb668f8f7652849ba899be06b6b8d"
+      "sha256": "01a3ac360379cf5beb13a07da26d02755a408b44a6473edf58b1219ba844f00e"
     },
     "evals/fidelity/manifest.json": {
       "role": "evaluation",
@@ -837,14 +1267,6 @@
       "headings": [],
       "sha256": "9fb0c0035d1efa35835f138d6ed94fb79b16c839328014dbdf4cd64124499f6e"
     },
-    "evals/mutation_cases.json": {
-      "role": "evaluation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "dd28d199fdc970709c250a6e8a23fef4e91d95fa266dea363ce31ff50a3a9196"
-    },
     "evals/reverse_fixtures.json": {
       "role": "evaluation",
       "domains": [
@@ -868,21 +1290,13 @@
       ],
       "sha256": "95c6345b4dbc59e2dbdd9f15e2cbd31386963f8540f2cced4025df34ec70ffd5"
     },
-    "examples/grillme_walkthrough.py": {
-      "role": "publishing",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "0f3ab58928a9c7c4b4c10e754b65045d1deaf99cbf01c239181f177f7c68cd01"
-    },
     "pyproject.toml": {
       "role": "publishing",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "1605ac10c2c06d8d52a853f921c5d86003c9cdb385bf3108c96d83fe8fb444ca"
+      "sha256": "fc76a98837f5fa5597447ea26a56d63e4ed92963b14d3dd4645b36f783569d11"
     },
     "references/acceptance-check.md": {
       "role": "active_reference",
@@ -1063,7 +1477,40 @@
         "2.1 空间结构（写之前先量）",
         "2.2 空间可拍性（三条自检）"
       ],
-      "sha256": "7baeacfa8cb4286934c43f623fb34ea9acbed02a3662d7da87a6205255c1fc13"
+      "sha256": "c59f5a08f06d927b7acfc568ca36d74b68731e2a12d8721484badd738779c75c"
+    },
+    "references/asset-realism.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "look_lighting",
+        "performance"
+      ],
+      "headings": [
+        "角色资产真实性（三防 · 活人质感 · 介质档 · 变体）",
+        "一、三防：三组反向规格",
+        "二、防网红脸：五条硬规格",
+        "三、防无血色：血色五区 + 活体六质感 + 光下血色",
+        "3.1 血色五区（至少写 2–3 区）",
+        "3.2 活体六质感（至少写 3 项）"
+      ],
+      "sha256": "bde8745af8cbf32bf052d69f3b6a7a704f284d13d4e1ebbea7b5429ea4c5e889"
+    },
+    "references/asset-registry.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "continuity"
+      ],
+      "headings": [
+        "资产登记册：筛查 · 分级 · 编号 · 生效点",
+        "§1 ★ 三条筛查判据：什么才配建一件资产",
+        "§2 四类分级：级别决定**提示词精细度与变体预算**",
+        "2.1 角色分级",
+        "2.2 场景分级",
+        "2.3 道具与载具分级"
+      ],
+      "sha256": "94bb87f6a0db9e2217671600a333c427fecaeb3c941cf67387213205c70dcde6"
     },
     "references/asset-standard.md": {
       "role": "active_reference",
@@ -1078,7 +1525,7 @@
         "§3 人物（七件套 · 1 件 L1 + 6 件 L2）",
         "3.1 七件清单"
       ],
-      "sha256": "8fc7cfe047c8ee256607658c580cab4dd6fc134ed7a450b9c2ee62792a8f659e"
+      "sha256": "ee6fa7b35dc811631e81784610500d325d821bb3b036445164b6b5757715a724"
     },
     "references/audio-tools.md": {
       "role": "active_reference",
@@ -1293,7 +1740,7 @@
         "二、不对称：区域表 + 方向纪律",
         "2.1 高发区与幅度"
       ],
-      "sha256": "f85f40bd1b16d5762e14c44c93ce96e93c5c2aa289b526dfeecaabcb366d967d"
+      "sha256": "e8c03bb7f19cf62c871ddc9bf425a77c4f1340429594dbe31686a4f5bdbb37e3"
     },
     "references/character-sheet.md": {
       "role": "active_reference",
@@ -1406,7 +1853,7 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "0e6c659ef0f24e5a948059179b3f66f9e7c3ceb17100750a2dbe96d3cd6b13ef"
+      "sha256": "7b9791bfb18482a57fd08cc2675af0570881932546223bae967f42e4c01e606b"
     },
     "references/context-reading.md": {
       "role": "active_reference",
@@ -1421,7 +1868,24 @@
         "发布与事实分型",
         "从来源证据到正式交付"
       ],
-      "sha256": "757283e8c18ea089b5244dc7a596376113735b023b791b458f50422bbd7569c3"
+      "sha256": "11cf71d4e290e74dbf5f661e822a1a139c24e29f8483f33fcd39ef0c33981f7c"
+    },
+    "references/coverage-and-staging.md": {
+      "role": "active_reference",
+      "domains": [
+        "camera_space",
+        "editing_delivery",
+        "performance"
+      ],
+      "headings": [
+        "覆盖与调度：单视点承载 · 镜型职责 · 施受双线 · 段界必变",
+        "§1 ★ 单视点承载上限：长对白必须换视点",
+        "§2 ★ 覆盖镜型：何时用、怎么写、风险在哪",
+        "2·补 ★ 防自动过肩（生成端高频穿帮）",
+        "§3 ★ 施动与承受：两个人同时在演",
+        "§4 ★ 群演与在场配角：每个人都是活的，但不抢戏"
+      ],
+      "sha256": "fcdb2b8b96ab7c81d4d2cf37fa960bd773b495ae7b988e26f68221d69b97dbc9"
     },
     "references/craft-delivery-entry.md": {
       "role": "active_reference",
@@ -1453,21 +1917,6 @@
         "§5 ★ 重编码：**直接拼会翻车**（工程坑，实测）"
       ],
       "sha256": "3ec2650544939d3e7ffd1433693855b9c7cb10cf5a6ce94260cfd37656cc0d44"
-    },
-    "references/crowd-and-take-length.md": {
-      "role": "active_reference",
-      "domains": [
-        "workflow_governance"
-      ],
-      "headings": [
-        "群像自然度与素材时长（长改短投产）",
-        "一、群像自然度（v4.2 新增的四条硬约束）",
-        "1.1 三类群体动作，三种写法",
-        "1.2 群演微动作库（写提示词时从这里取，别自创）",
-        "1.3 三条禁止底线与一条反作用提醒",
-        "1.4 行的取舍：哪些恒定、哪些命中才加"
-      ],
-      "sha256": "9b2cae626916671929e536ee55fb6d7b47c951ba401316eb12bbe191689e08a3"
     },
     "references/default-standard.md": {
       "role": "active_reference",
@@ -1511,7 +1960,7 @@
         "Text-only review and other planning endpoints",
         "Non-negotiable boundaries"
       ],
-      "sha256": "8a3910285356f84b3f1eb6d8212a86ac35e4d5231aacca347688bc1231fdc6e0"
+      "sha256": "66d9ec72d178e0de4f756a217baef5fd8f55e2689e8c5caebae2b962ad48788b"
     },
     "references/direction-reasoning.md": {
       "role": "active_reference",
@@ -1542,6 +1991,21 @@
         "五、第五问：能量曲线与镜头长度"
       ],
       "sha256": "731ea18480e8853a9147e86655828e536750e2fbcace2d4390cc73fa087768e4"
+    },
+    "references/director-design-basis.md": {
+      "role": "active_reference",
+      "domains": [
+        "story_direction"
+      ],
+      "headings": [
+        "导演设计依据：动笔前的 22 项必填清单",
+        "§0 为什么要先写这 22 项",
+        "§1 ★ 22 项必填清单",
+        "§2 填写骨架（照抄，不要压成一行）",
+        "§3 ★ 交接口径：每一项落到哪",
+        "§4 与 studio 默认契约的关系"
+      ],
+      "sha256": "b8f30c8845577d4cbc530d0cf217179212c3dee4132beb78820b2860de0f75cb"
     },
     "references/director-system.md": {
       "role": "active_reference",
@@ -1813,7 +2277,22 @@
         "§4 ★ J-cut / L-cut：**声音与画面不同时进出**（库里各只 3 册，太薄）",
         "§5 节拍对位：**\"切在拍上\"的判据**"
       ],
-      "sha256": "41f34006a4f677092b8cb5a8a71593ee71211c20a8f2b59a27d18a48269b72d2"
+      "sha256": "bec846bf131b6054651c3d530559545dd066d7d9245633277ac074abfa30e99d"
+    },
+    "references/emotion-translation.md": {
+      "role": "active_reference",
+      "domains": [
+        "performance"
+      ],
+      "headings": [
+        "情绪改写对照：把情绪名换成一秒能拍的动作",
+        "§1 ★ 通用做法：情绪名不进提示词",
+        "§2 ★ 十种情绪改写对照",
+        "§3 ★ 支配性笑（施压用的笑，属施动而非化解）",
+        "§4 ★ 混合情绪编排：先定主行动，再选泄露通道",
+        "§5 ★ 非人角色：按结构分类，不是套人类眉嘴"
+      ],
+      "sha256": "3617bf3379cf390bc299adf8e384a3eaf7613b4488588dbd06c04aee9aadc6a6"
     },
     "references/equipment-selection.md": {
       "role": "active_reference",
@@ -1905,6 +2384,75 @@
       ],
       "sha256": "a3787bb1a6af3ef53c917a0bd82768fd7140b0a1d76d542b556df3e8a4e93dfe"
     },
+    "references/fight-craft.md": {
+      "role": "active_reference",
+      "domains": [
+        "camera_space",
+        "continuity",
+        "editing_delivery",
+        "motion_physics"
+      ],
+      "headings": [
+        "动作与打戏工艺（因果链 · 动作量 · 受力 · 机位 · 连续性）",
+        "§1 一拍七槽：每一拍都必须闭合",
+        "§2 动作量红线：密度是排程结果，不是形容词",
+        "§3 接触与受力：先接触，后特效",
+        "3.1 受力四通道（每次关键重击选 2–3 项）",
+        "3.2 受力几何"
+      ],
+      "sha256": "bee9a8b4e454b14047e09d0d4b128ace596437b71078c83e2c4a3c00b3f28829"
+    },
+    "references/fight-pacing-effects-safety.md": {
+      "role": "active_reference",
+      "domains": [
+        "camera_space",
+        "continuity",
+        "look_lighting",
+        "motion_physics",
+        "workflow_governance"
+      ],
+      "headings": [
+        "动作节奏、特效纪律与安全转译（W04/W06/W10 蒸馏）",
+        "§1 强度 × 速度：密度是排程结果（规划口径）",
+        "1·1 耗时估算（排镜用，不进提示词）",
+        "§2 特效去水纪律（W06 核心律）",
+        "2·1 光阶段与三层材质",
+        "2·2 去水五律（写任何大招/法阵/能量特效前逐条过）"
+      ],
+      "sha256": "c3882bb8a770d241503b34c435cc85f6a2676bff610724405ce1e235e2c863e2"
+    },
+    "references/fight-revision.md": {
+      "role": "active_reference",
+      "domains": [
+        "continuity",
+        "motion_physics"
+      ],
+      "headings": [
+        "改招：三层锁定与招式重设计",
+        "§1 三层锁定（**锁结果/对象/状态，放招式/节奏/镜头/特效写法**）",
+        "1·补·二·1 三层锁定（**冲突时按此优先级**）",
+        "1·补·二·2 招式重设计五步",
+        "1·补·二·3 防重复：整片不重样",
+        "§2 三闸自检清单（改招后逐条过）"
+      ],
+      "sha256": "a59493f82f2a92340f0dd1fa3b906f3d9a3c442d802d5741d91144051762d8d2"
+    },
+    "references/fight-routing.md": {
+      "role": "active_reference",
+      "domains": [
+        "motion_physics",
+        "story_direction"
+      ],
+      "headings": [
+        "战斗路由与改招：四流派 · 七类结构 · 三层锁定",
+        "§1 四流派 × 七类结构（**路由层，先定再写**）",
+        "1·补·1 四流派：按**胜负机制**分流，**不由题材名决定**",
+        "1·补·2 七类结构：怎么排波（与流派**正交**）",
+        "1·补·3 ★ 六大底层法则（每段逐条过，违反即硬失败）",
+        "1·补·4 空间推进骨架 + 环境三层"
+      ],
+      "sha256": "2d8a8918cb26e8aff8873f926151b820978eb95e76a139776c6ed23fdcaf7db4"
+    },
     "references/film-reverse-runbook-part2.md": {
       "role": "active_reference",
       "domains": [
@@ -1965,20 +2513,22 @@
       ],
       "sha256": "8fb982fb2ee15153331aa06591ec8dd69c8af42949a8233aa1cb85ac9cc677b9"
     },
-    "references/final-delivery-audit.md": {
+    "references/generation-and-splice.md": {
       "role": "active_reference",
       "domains": [
-        "editing_delivery"
+        "continuity",
+        "editing_delivery",
+        "motion_physics"
       ],
       "headings": [
-        "交付前最终审计",
-        "最后一道环节",
-        "逐项审阅范围",
-        "机器审计入口",
-        "权威交付契约",
-        "正式提示词的两阶段交付"
+        "生成与拼接：接触物理 · 段尾锚点镜 · 交付分区",
+        "§1 ★ 接触物理：每个连续拍摄单元一个主动作目标",
+        "1·1 检查链",
+        "1·2 ★ 涉及下列动作时必须写全五项",
+        "1·3 ★ 非人主体的特殊约束",
+        "1·4 动作图与切点的读法"
       ],
-      "sha256": "2c2b5e165cc4969c72a1df26f48e776f6e9eaea3375f918a87cf2e5de8b6bae2"
+      "sha256": "471a7e4ae4e48b04eb98fb19404ea7fc19002d6197ff6519f99e1ab22d500a61"
     },
     "references/governance-law-part2.md": {
       "role": "active_reference",
@@ -1993,7 +2543,7 @@
         "L2·补3 · 顶格册要挂新指针时的三种写法（2026-09-22 实测）",
         "命名空间登记表（2026-10-02 新增）—— **加装新编号前先查这里**"
       ],
-      "sha256": "d7da78ccc47bb2d3934e92bc326d53047ef0e616428ae4ec3db12a57d22a79f1"
+      "sha256": "7e184ab4eefb349ce1ccec8fa70fdb1b99f74f370b6c53e7415bab5f882064cd"
     },
     "references/governance-law-part3.md": {
       "role": "active_reference",
@@ -2002,9 +2552,10 @@
       ],
       "headings": [
         "治理法 · 续三（交付与改库纪律）",
+        "★ 已知边界（**审计查到了，但本轮不改** · 2026-12-19 立）",
         "交付与改库纪律（**从 `SKILL.md` 按职责迁入 · 2026-10-16**）"
       ],
-      "sha256": "264b17573a67e810fc301544e7b3790c6c92f9af7b5e14e779b71d691fdcfb01"
+      "sha256": "d512b2341b55a962de7c8910e76f42e0394e4b70973c066e93771fab091ad3e6"
     },
     "references/governance-law.md": {
       "role": "active_reference",
@@ -2021,21 +2572,6 @@
       ],
       "sha256": "6a2441f28b5e3935fe73d938e5c5bd7817bb95281d939f8a7ad63cfc6cd74bf4"
     },
-    "references/grill-me.md": {
-      "role": "active_reference",
-      "domains": [
-        "workflow_governance"
-      ],
-      "headings": [
-        "开拍前审问（GrillMe · 创作意图澄清引擎）",
-        "一 · 它解决什么",
-        "二 · 八个意图维度（外加生产闸）",
-        "三 · 一次一个主问题，L0/L1/L2",
-        "四 · 每轮 UX 与「你定」",
-        "五 · 来源、锁定与修订"
-      ],
-      "sha256": "aa23985eb815e12a33d23a27e63cfa5342b67bf1b3d8be1876f9f5e823f87e29"
-    },
     "references/key-decisions-part2.md": {
       "role": "mixed_reference",
       "domains": [
@@ -2046,9 +2582,10 @@
         "三、明确不改（连同理由，避免以后重复讨论）",
         "四、怎么往里加一条",
         "五、E160–E163 · 资产标准统一（2026-10-31）",
+        "E181–E186 复核说明",
         "附 · 历史册名对照（历史条目里出现的旧名 → 现名）"
       ],
-      "sha256": "bf9dd5cf97139cb48896002ee4e1b1787c32fe849d1c85a040d334cf351cd1e3"
+      "sha256": "0ab8560304cf174dcd27f0483697c4185fd3858cd24c4376444b0f5fa4d78217"
     },
     "references/key-decisions.md": {
       "role": "mixed_reference",
@@ -2293,7 +2830,7 @@
         "四、三条硬纪律（与 `libtv-cli-env-binding.md` 的「管道纪律」节互补）",
         "五、官方真实骨架（含旁路与抑制，可直接改）"
       ],
-      "sha256": "a1172856998634a71f32d8e4c3570747a414271a89d4b146a6ae3ece74ce5b71"
+      "sha256": "8e80dc32d04f4e6f3ff22e4ffa7eea1d5bcccccb3bcb2a3f512005c48132d8e5"
     },
     "references/libtv-client-limits.md": {
       "role": "active_reference",
@@ -2323,7 +2860,7 @@
         "四、两条合成路径（别把简单的做复杂）",
         "五、★ 文档意图 vs 实测的一处冲突（两边都要记）"
       ],
-      "sha256": "74ad4802fdec56d6c0c26dc53d60124048e85b2d36abafc2e888fe758c40b027"
+      "sha256": "7c556ad0b6f38dde98c7a458de07f8888cccecd13c3d723fc9006568a1b6ea0e"
     },
     "references/libtv-concurrency.md": {
       "role": "active_reference",
@@ -2494,7 +3031,7 @@
         "`rows[*]` 关键字段（`StoryboardRowCli`）",
         "四、`storyboard` 与 `script` **共用同一套数据结构**"
       ],
-      "sha256": "7c1c952d44e27fa5ed3e1fe66853f5bdfd35d29aace4dfc5674be18b579eb0cc"
+      "sha256": "3607ea2ee9c2dfcf2f0c8075d9b7a64dfe0d4cb7848f82a85fe414d208bfd419"
     },
     "references/libtv-node-topology.md": {
       "role": "active_reference",
@@ -2929,7 +3466,7 @@
         "四、模型/素材类只读助手：**走另一批 host，且错误被静默吞掉**",
         "五、认证变体：`clickSuggest` 用 **header `token`**（不是常规鉴权）"
       ],
-      "sha256": "1658fb254768875f65917db14097a2c2e6cc90b74f9ca2c42b12df66337d7e33"
+      "sha256": "d0c483ffde1f54819e806bdbc143d0318310fd34cb0c88bc73bfb7f3956d5987"
     },
     "references/libtv-web-client-errors.md": {
       "role": "active_reference",
@@ -2945,6 +3482,22 @@
         "五、错误上报长什么样"
       ],
       "sha256": "3f28b64f436efe0985c061bc2e9e83eaa3cffe7d0876eb55651b95d597f7f6b1"
+    },
+    "references/light-and-sound-stage.md": {
+      "role": "active_reference",
+      "domains": [
+        "look_lighting",
+        "sound"
+      ],
+      "headings": [
+        "舞台光影与声音：沉浸四律 · 饱满三件 · 遮挡类角色口型",
+        "§1 ★ 声音沉浸四律：从\"听见声音\"到\"感觉在场\"",
+        "1·1 拟音绑接触面，不绑物体名",
+        "1·2 景别决定声音距离",
+        "1·3 前景音效 1–2 个，静音也要显式写",
+        "1·4 节拍写成可见事件"
+      ],
+      "sha256": "90799704bdbc4e33bfd9a7448a9964930154ca16bcdfffa768ea0626f6d58b12"
     },
     "references/light-physics.md": {
       "role": "active_reference",
@@ -2991,6 +3544,23 @@
         "五、光源清单法（写每一镜前先过一遍）"
       ],
       "sha256": "442ca49592dc58574d070247f2c00cbf6cdd2ef51948fb996ee7b8d50bb8d5d2"
+    },
+    "references/master-skeleton-and-receipts.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "editing_delivery",
+        "workflow_governance"
+      ],
+      "headings": [
+        "母版检查与出片回执：七项内容 · 视觉定调四行 · 一次只记一个变量",
+        "§1 ★ 母版提示词的判断标准：单独拿去生成，任何人都能得到同一个东西",
+        "§2 ★ 视觉定调四行（必须先于任何一条提示词）",
+        "§3 ★ 五段正文的七项内容检查",
+        "§4 ★ 负面词：写在正文，不靠后缀",
+        "§5 ★ 修复通道：有参考图、做修复/重绘时"
+      ],
+      "sha256": "4e0ef452129604281d3775816b76a917453eb6475fcae31afb1855e1a3a4e0f1"
     },
     "references/mix-loudness.md": {
       "role": "active_reference",
@@ -3077,10 +3647,10 @@
         "逐镜资产与版本",
         "同一资产的历史版本共存",
         "返工影响建议",
-        "实际离线返工写回",
-        "审片回执绑定"
+        "★ 返修的诊断纪律（**先看证据，再改**）",
+        "实际离线返工写回"
       ],
-      "sha256": "26b1354044f991e8325236a1f00a0040bc14e86c8a4b24a68d7925a18aaf2d09"
+      "sha256": "d4a33a54011595415081195a13ce63d445955c250fb1b1bc8a53c9206e6bc611"
     },
     "references/offline-generation-gate-ledger.md": {
       "role": "active_reference",
@@ -3097,6 +3667,22 @@
         "5. 不沉淀什么"
       ],
       "sha256": "30d0aff362daa1173f66d8dbe69aa8759dce94e1fe963611842ded8e815ae6ac"
+    },
+    "references/opening-confirm.md": {
+      "role": "active_reference",
+      "domains": [
+        "story_direction",
+        "workflow_governance"
+      ],
+      "headings": [
+        "开拍前确认：七项参数卡与回复语义",
+        "§1 ★ 一轮确认：七项 + 一项可选",
+        "§2 ★ 免确认与回复语义",
+        "§3 粗估与分段项",
+        "§4 ★ 条件回执：每个值都要带来源",
+        "§5 ★ 平台参数证据（**推荐 ≠ 能力证据**）"
+      ],
+      "sha256": "b6859e45f8ade587e0e6c76f0a89dd3dcc79983d1bf4e4a51212c02a40a3e70e"
     },
     "references/package-extended.md": {
       "role": "active_reference",
@@ -3128,6 +3714,22 @@
       ],
       "sha256": "adf0a271e3931ba23e11d8af9f8e05a82d8204ea0b8cc94024118ebdd2451321"
     },
+    "references/performance-depth.md": {
+      "role": "active_reference",
+      "domains": [
+        "performance",
+        "sound"
+      ],
+      "headings": [
+        "表演深度：幅度档 · 失焦 · 发声克制 · 镜内秒轴",
+        "§1 ★ 幅度档：给\"演多狠\"一个可数锚点",
+        "§2 ★ 微反应预算：按戏剧功能分配，不按强度形容词",
+        "§3 ★ 可读证据：按景别选能读到的部位",
+        "§4 ★ 失焦：震惊后回神不及的可见写法",
+        "§5 ★ 发声克制：说话时脸怎么动（AI 视频高频穿帮点）"
+      ],
+      "sha256": "1b97fd29addef14b635b3154ae9d001adcf59b40f7d07157748d5200e5ccc7b0"
+    },
     "references/performance-vocabulary.md": {
       "role": "active_reference",
       "domains": [
@@ -3156,7 +3758,7 @@
         "四、二级动作**必须有因**（最容易翻车的一条）",
         "五、被接触面也要有反应"
       ],
-      "sha256": "f93ad64d0aab7e4c3ed914c6ee0accf20d49edb30fe6395bd4d546ca8287601c"
+      "sha256": "6774b48fde9af306149982f1bdfcd11072e54ffe2082968d5cd53933db8d8d90"
     },
     "references/pipeline-cross-source-consensus.md": {
       "role": "active_reference",
@@ -3219,6 +3821,24 @@
       ],
       "sha256": "a411ac279f06750c9ee1ed08b8e2bb91388ef688d6ac791cb60edbe1ed957d42"
     },
+    "references/preview-and-evidence.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "editing_delivery",
+        "look_lighting",
+        "workflow_governance"
+      ],
+      "headings": [
+        "交付前视图与证据口径：时间总览 · 参数证据 · 光影反用 · 出场统计",
+        "§1 ★ 时间总览：预览交付的形态",
+        "1·1 ★ 预览不输出的内容",
+        "1·2 ★ 画面重点的写法：四段顺序，自然成段",
+        "1·3 ★ 预览后的固定提醒",
+        "1·4 ★ 预览是审阅视图，不是下一阶段唯一输入"
+      ],
+      "sha256": "2929b851cb28453945376c3517fd79f85b5e515d736da804f1c10f3fa481e3f0"
+    },
     "references/production-compiler.md": {
       "role": "active_reference",
       "domains": [
@@ -3232,7 +3852,7 @@
         "2.6 任务范围与提前停止（task_type）",
         "2.7 无对白与声音"
       ],
-      "sha256": "1bc3356c2f9e5f44ad9c4be27d53ad119551b7b01e743cacf781f93969d1481e"
+      "sha256": "4a84853a140baaf31ee6bbfe68fce738fda1b8c28a0b35b4c490e71ba975dea5"
     },
     "references/production-ledger.md": {
       "role": "active_reference",
@@ -3262,7 +3882,7 @@
         "4 · 12 块从哪来（编译映射）",
         "5 · 命令"
       ],
-      "sha256": "dd9a08c8beb240fe551134732a54f3fd6d26e920a0aecee71c8846d6fdbc2fbd"
+      "sha256": "ffe6341b912b42654f0da2168cced702b03d599045a67c2a17c8f553766bc7c0"
     },
     "references/prompt-ops.md": {
       "role": "active_reference",
@@ -3339,7 +3959,7 @@
         "轴二：人体力学（重心、支撑面、可达范围）",
         "轴三：空间地理（门、窗、家具与人的动线）"
       ],
-      "sha256": "57f6fdeac2f3cb563dcf68ee58791b71a4c637abbad4ca41eced2d4943bce6d2"
+      "sha256": "a4863e71f6eda8865a4f7e335f032bf1458a550ccac8c790ce430ffd0fd97fb8"
     },
     "references/recording-and-evidence.md": {
       "role": "active_reference",
@@ -3356,6 +3976,23 @@
         "五、音乐方向：从广告 brief 到演奏（**官方 `references/music-direction.md` · 一手 · 2026-10-15**）"
       ],
       "sha256": "91b9de1f71d142ac380220b66bff3477b9c6f8927e463afcb6a0cbeeb0a7d5a9"
+    },
+    "references/reference-slots.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "continuity",
+        "workflow_governance"
+      ],
+      "headings": [
+        "参考职责与稿件状态：四组槽位 · 继承维度 · 隔离边界",
+        "§1 ★ 三项证据与三种稿件",
+        "§2 ★ 默认准备稿槽位（用户没给参考时）",
+        "§3 ★ 四组参考职责的固定顺序",
+        "§4 ★ 每条参考写清三件事",
+        "4·1 各类型的绑定与隔离"
+      ],
+      "sha256": "c3095b4c9346d14eaa81c661e38a343e749031fe1f59f88b4c18bd4223206f29"
     },
     "references/reverse-fidelity-contract.md": {
       "role": "active_reference",
@@ -3391,6 +4028,11 @@
     "references/review-passes.md": {
       "role": "active_reference",
       "domains": [
+        "camera_space",
+        "continuity",
+        "editing_delivery",
+        "performance",
+        "sound",
         "workflow_governance"
       ],
       "headings": [
@@ -3401,7 +4043,7 @@
         "Pass 2 · 剪辑连续性",
         "Pass 3 · 面部表演（本 pass 先静音看一遍）"
       ],
-      "sha256": "54148440bdb535c13d1ba26baefd006c26e2743de34da8be1d510d22cc920e22"
+      "sha256": "91ef5903547a4c2ac4a09a0f075e4b7a2e8c971428fdef1303c1b1d43e62e3e2"
     },
     "references/run-sheet-part2.md": {
       "role": "active_reference",
@@ -3417,7 +4059,7 @@
         "站 4 · 剧本（**此前只挂了 `script-craft.md` 一份**）",
         "站 6 · 写【人物与环境】/【时间线】时（**此前全缺**）"
       ],
-      "sha256": "f2ac6e31fbfd25d88cee6eecda3d0e590e8481c8831daf34cf576f77da1be939"
+      "sha256": "2d74b76efd4103cfc51d5a39e4a200284f0c382dbbab5191ef6388409271d2a2"
     },
     "references/run-sheet-part3.md": {
       "role": "active_reference",
@@ -3454,13 +4096,29 @@
       ],
       "headings": [
         "执行清单（**Agent 自主版** · 十站 · 接到活先读这一份）",
-        "站 0 · GrillMe 创作意图收敛",
         "一、先判档并确定状态终点",
         "二、七站",
         "站 1 · 命题（**最上游。跳了必\"正确但空心\"**）",
-        "站 2 · 可行性门 + 一页 brief"
+        "站 2 · 可行性门 + 一页 brief",
+        "站 3 · 风格编号 + 拍摄方案包（**写任何提示词之前**）"
       ],
-      "sha256": "523191f5b1b048257438ab3be17abf4c9a8f46f764c3c980721193f4b6e7f453"
+      "sha256": "4c1550c8e400dd8635bc3a30da5e2a2d1b1e6fc5b49796781a89bb63289c1b42"
+    },
+    "references/scene-and-prop-plates.md": {
+      "role": "active_reference",
+      "domains": [
+        "assets",
+        "camera_space"
+      ],
+      "headings": [
+        "场景与道具人审版式：微俯四分之三 · 单幅斜侧轻俯（不替代 L1/L2）",
+        "§1 场景与道具的版式硬规格",
+        "4·补·二·1 场景资产：微俯四分之三 + 三层纵深",
+        "4·补·二·2 道具与载具：单幅斜侧轻俯",
+        "§2 机器口径与人工判据",
+        "与相邻册的分工"
+      ],
+      "sha256": "5f4689fbc63e1b4b5ff2ba0893fab991735f2a78ce41831b6e0c6569fd12210a"
     },
     "references/script-agent-handoff.md": {
       "role": "active_reference",
@@ -3555,7 +4213,8 @@
     "references/segmented-shot.md": {
       "role": "active_reference",
       "domains": [
-        "camera_space"
+        "camera_space",
+        "editing_delivery"
       ],
       "headings": [
         "分段镜：一条生成里装多个景别（**按「段落」写**）",
@@ -3599,7 +4258,7 @@
         "后期特效层（独立成层，生成氛围的最后一步）",
         "多镜序列 → 见 `sequence-craft.md`"
       ],
-      "sha256": "f25991da235c9d5bf86a33d010ce4e0c15f7d7ea7d5cbf3f72ff8cc4e109af7e"
+      "sha256": "649b641d5cd5a0cec4c6d9f22e44e4b83682e44112a9e65c8d1e13842e197fd8"
     },
     "references/shot-craft.md": {
       "role": "active_reference",
@@ -3837,7 +4496,23 @@
       "headings": [
         "来源与署名"
       ],
-      "sha256": "6294b64b5a18760801fe2daf61c6c2b734d10a78f9248139aba0b92a216d402f"
+      "sha256": "809009c5a9e31dae42b5471f513361e8b928e205300ef2b4b4054740cd857c8b"
+    },
+    "references/spatial-blueprint.md": {
+      "role": "active_reference",
+      "domains": [
+        "camera_space",
+        "continuity"
+      ],
+      "headings": [
+        "空间蓝图：内部世界蓝图 · 机位挂地标 · 知情边界",
+        "§1 内部世界蓝图（空间自足的十项记录）",
+        "10·补 ★ 机位挂地标",
+        "10·补 ★ 知情与观察中心（叙事层）",
+        "§2 机器口径与人工判据",
+        "与相邻册的分工"
+      ],
+      "sha256": "b2bf33eeddb7326dc4768e3bb25d03d4d385100a073aff2566177ca1d1f3a1d2"
     },
     "references/stage1-delivery-entry.md": {
       "role": "active_reference",
@@ -3852,7 +4527,7 @@
         "原话到可编译交接",
         "3. 产物与停止点"
       ],
-      "sha256": "f8b5c4ce12eeeb2389b80c362f64e0fb486d54e26cbf883be0b8d2bb545ee222"
+      "sha256": "9d23d69b922efd87a0673a322ee72c6deba03b89091016f39d8b18e04a200254"
     },
     "references/stage1-recovery-index.json": {
       "role": "active_reference",
@@ -3996,7 +4671,7 @@
         "前置门二：一页 brief（写剧本之前，与可行性门并列）",
         "总纲：提示词是工程型指令，不是文案型形容"
       ],
-      "sha256": "5fcaec1a16ede3ac50fb3fb35e327765711c245154c1abacedaaf06efa050212"
+      "sha256": "06d0318656b9247c0d74e035de1891312eebcb74c24377a3ad129348d5ffd571"
     },
     "references/style-cards-a.md": {
       "role": "active_reference",
@@ -4782,6 +5457,22 @@
       ],
       "sha256": "9261a2dbc367cacf42e1fa6c9a1f99d684f3a57c2bc4336bed07cfd1b16c6d07"
     },
+    "references/timing-and-segmentation.md": {
+      "role": "active_reference",
+      "domains": [
+        "editing_delivery",
+        "workflow_governance"
+      ],
+      "headings": [
+        "计时与分段（自然长度 · 上限不是目标 · 双时钟 · 反注水）",
+        "一、自然长度先于分段（顺序不可倒）",
+        "1.1 发声时长怎么估",
+        "1.2 动作时长怎么估",
+        "1.3 反应与阅读窗口",
+        "1.4 硬切与识别"
+      ],
+      "sha256": "15b4ad7062686eba69e2544f126725488fd344b83f6cfd7795c1a5800d0f0e61"
+    },
     "references/tone-realism.md": {
       "role": "active_reference",
       "domains": [
@@ -5159,6 +5850,22 @@
       ],
       "sha256": "931d4e0a5d6712a8f05f64436724c42cf3c05cefcaf0d05ab8f717d8e330aac3"
     },
+    "references/workflow-delivery-discipline.md": {
+      "role": "active_reference",
+      "domains": [
+        "editing_delivery",
+        "workflow_governance"
+      ],
+      "headings": [
+        "任务执行纪律（读齐 · 逐项核对 · 固定交付格式 · 强制自检）",
+        "一、开工前（不通过不得动笔）",
+        "1. 先定交付终点",
+        "2. 列闭包并逐份全文读",
+        "3. 读取回执表（必须逐份列，缺一行即未完成）",
+        "4. 锁定项抽取表"
+      ],
+      "sha256": "bcc2c23b36f48452aa6d3cd1fe0c030916e55fe1c42e7bb0113f258acaeb6c1a"
+    },
     "references/workrally-command-map.md": {
       "role": "active_reference",
       "domains": [
@@ -5210,7 +5917,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "1af236bcc8b95999bcb3359b07ef6e3e7b314a4707af9e0fedb0ddd24b560650"
+      "sha256": "29cb6b4d35cc209d93c9bf7d661718e580920c55173cc38d3c9d427bf564a825"
     },
     "samples/craft_pairs/intents/P1_purpose_a.json": {
       "role": "sample",
@@ -5336,15 +6043,6 @@
       "headings": [],
       "sha256": "132522da7bebe406d84da9f9678d4a65659adf19f19c478df9fdbb82c6f63247"
     },
-    "samples/grill_ledger_papercut_prompt.json": {
-      "role": "sample",
-      "domains": [
-        "editing_delivery",
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "f7d4190cb19a0467602de758becfe4d04378585bf308bc2fdd1341923f623ada"
-    },
     "samples/one_sentence_intent.json": {
       "role": "sample",
       "domains": [
@@ -5413,14 +6111,6 @@
       ],
       "headings": [],
       "sha256": "b47e7e5685635205a503de17fd05b9547e95a98dc8129c3b8ae4480494955e07"
-    },
-    "schemas/creative_intent_contract.schema.json": {
-      "role": "schema",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "ba2b590a71a94b8fa1297c2f53e7b768398da5a9d8b40fb5c987a3609be37e34"
     },
     "schemas/filmdsl.schema.json": {
       "role": "schema",
@@ -6157,13 +6847,30 @@
       "headings": [],
       "sha256": "e7a55353035782d194368962bf32baf945f14ff02645347260d84fa208de92ea"
     },
+    "scripts/_audit_prompt_selftest.py": {
+      "role": "implementation",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "817a67bbb129842743e7b9f868a85897debf95b1789af3c8549a1fdd17f3e305"
+    },
     "scripts/_common.py": {
       "role": "implementation",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "8d72bc4aee5d37379ae09718a61274839c8bf5830917732c1a4a946b6e24d968"
+      "sha256": "3dae8e18164079af09245de073c9a5bca512fdfc1f751a5a42c7dd21259f1de4"
+    },
+    "scripts/_libtv_orchestrate_selftest.py": {
+      "role": "implementation",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "927ac16d04eb4b2be9a8e5d99469c5c6484bda434d37c424d1309a65e0339347"
     },
     "scripts/ai_smell_check.py": {
       "role": "implementation",
@@ -6171,7 +6878,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "560733af363778efc2c193a516ccd1e3217e9a273440a8b4ad2ff3c90f0ecd03"
+      "sha256": "d7ae9f6891641e90325c666235df6f1fd60a9322f28d911216d341ad72d970a1"
     },
     "scripts/apply_libtv_plan.py": {
       "role": "implementation",
@@ -6179,7 +6886,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "2bac5b2dcd10402214879a50718274948c1dc3b8ba7b724dc1d0b132a4e6308f"
+      "sha256": "eb4014775fdf5c928eb417c910860f23acd948b1898c54b7a5c1a1b429e11523"
     },
     "scripts/asset_manifest.py": {
       "role": "implementation",
@@ -6188,7 +6895,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "4def0fd02e37cd6d2fd89ad3f9e9babc22d70305d54f5598497cdbf8423ce168"
+      "sha256": "4ae1f85ff1127f5cfe0a379b468eebe5cf25da819ce02608ae952a3f9ce40420"
     },
     "scripts/audit_prompt.py": {
       "role": "implementation",
@@ -6197,7 +6904,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "72a753083f845c117d643aaafde0233edc7dda7e7680d66b4a5d8e8f6d9581da"
+      "sha256": "1f0cd22e9e284bf361611c69c514fed11f91269b5bc2254ff46801513b424b1f"
     },
     "scripts/blind_test_gate.py": {
       "role": "implementation",
@@ -6206,7 +6913,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "129d02e9de69ddee2c1d7f9daaa760077df1a49bf12ed240c981a215aef314e1"
+      "sha256": "356b8aecf6ce1126ab04fa545550526371c98ffb6081b48460e17ef04b8eccc5"
     },
     "scripts/breakdown_compile.py": {
       "role": "implementation",
@@ -6214,7 +6921,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "24855124e75f60e70ca8e32e8aa1835af82b1721379c8b41c697195c7773c89f"
+      "sha256": "a308f2f3e5dec1e49d53cfe52cc358f5520d9cbbc0edfc5808b06f710fd45114"
     },
     "scripts/canonical_prompt.py": {
       "role": "implementation",
@@ -6223,7 +6930,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "280916dde30e5e91d126935542ca2b258a2d1907d8a9c7b87165ddbaf7a4d111"
+      "sha256": "11c49882bf37d54818c1c2359d99fb96f7cf97da502926320e9fc7044c49d05b"
     },
     "scripts/canvas_layout.py": {
       "role": "implementation",
@@ -6240,6 +6947,15 @@
       ],
       "headings": [],
       "sha256": "82ea467f7f8588ee4d2ef25d76127a6a57459459a1e8341451ac46fd378aa263"
+    },
+    "scripts/check_merged_delivery.py": {
+      "role": "implementation",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "c852b3150dc0bb90d32089ee39d0e611997f7f39cfdb5a1fb11c7d7e4dfefeb5"
     },
     "scripts/claim_method_lint.py": {
       "role": "implementation",
@@ -6273,7 +6989,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "d0e4350570d640339134f4f16c4bc302831746e029f8ce4585c38d0484425adf"
+      "sha256": "2cd3f0ad5409da178869dd4b5944f6a24380bf96cfd9c1244268de74fefb8278"
     },
     "scripts/compile_libtv_commands.py": {
       "role": "implementation",
@@ -6281,7 +6997,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "e086ecd2a1bb2999df6d3d1fdc666bd75a3de2815d68240126b33969320e2278"
+      "sha256": "9ec1a124661545577dca145dc8100ab891fafb9b70427cf7e74776dfc8c8749a"
     },
     "scripts/compile_production.py": {
       "role": "implementation",
@@ -6289,7 +7005,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "4be32eb57aa99b704598da0c481cd5c2d55346777e4588c946d1e84b93268c7f"
+      "sha256": "fef581cbf6efb770df30e2bff4640341af996fa770c126342aab94438b0e91e4"
     },
     "scripts/compile_production_contract.py": {
       "role": "implementation",
@@ -6316,7 +7032,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "05da9e93d36a274dc99ac9d6cb9838482255efb38e43e1da17a14b787b8fac49"
+      "sha256": "86c4ee6db9464ade6d1601cab2bea144df50cfae03335326b172a18f7e331455"
     },
     "scripts/compile_text_input.py": {
       "role": "implementation",
@@ -6332,7 +7048,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "2fca7c211fa12a5097eea838f4476cb1c83ac2a66b35d4b5fd134b39e17311b6"
+      "sha256": "a1ae829760692cccbc2ef048c7d5793273ea3eec6b32c792286468c5e98d6a79"
     },
     "scripts/constraint_semantics.py": {
       "role": "implementation",
@@ -6348,16 +7064,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f37e768f95c3e452c375ceea3eebb75f01e100fba9a6ebfc79d761c48cd55603"
-    },
-    "scripts/delivery_contract.py": {
-      "role": "implementation",
-      "domains": [
-        "editing_delivery",
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "037aa5803849e9134354599831c63f661158ef02300275ec3544b008cdb4a543"
+      "sha256": "0e3450c63f5cafae30411b1dff9170b4513e4ca75a6a4d38f4099e973206546b"
     },
     "scripts/delivery_review.py": {
       "role": "implementation",
@@ -6366,7 +7073,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "3c8d26b5b6e11674205e8e80ed06b724b19d4e7ce56bd2ac0e684dff07a30713"
+      "sha256": "60a1beaf447c89ca5618016afb71c16a39cfe8dffdec9082c1be9b33863d86ce"
     },
     "scripts/error_contract.py": {
       "role": "implementation",
@@ -6374,7 +7081,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "546f05b9bb02add30a5b8d6f09a853575403e6614d784faffddaa2d1e5fa5d78"
+      "sha256": "fdfb490049468d709b560a5482cc306ce942f5524111bbb37156e9fca96a5493"
     },
     "scripts/fidelity_regression.py": {
       "role": "implementation",
@@ -6383,7 +7090,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "acaaa1bc07f5d9b7d0cc3203e2d2b94384d4bd89cf196bccad46271b0f6d101b"
+      "sha256": "eea2df7ef2cc9de2eaba27b23df0367c66c1e9d6c086310bbeb96990852665b6"
     },
     "scripts/film_contact_sheets.py": {
       "role": "implementation",
@@ -6391,15 +7098,16 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "d9351c7be01d0d4152db2c4bf9f5735d5236f9701c47ac9913b432ff930af1e7"
+      "sha256": "20ed2e6cb6a4dc89c057e7ac6009e681e50b2874e2c0acabc8c02be599e2ba00"
     },
     "scripts/film_qc_gate.py": {
       "role": "implementation",
       "domains": [
+        "editing_delivery",
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "0ca68e2f72b317cf0baa36e4459d6432a90453046bda7f0bfca3048c8777492e"
+      "sha256": "e59acfea01ef6e66aa73ce23b9fb9da0f5aa838a728926ae35a821b8d13fe4d2"
     },
     "scripts/filmdsl_bridge.py": {
       "role": "implementation",
@@ -6407,16 +7115,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "9d7865c3c714e6d92ff42ff44b32fb545ffc54de954da67e3fbe9a5fb2892e5b"
-    },
-    "scripts/final_delivery_audit.py": {
-      "role": "implementation",
-      "domains": [
-        "editing_delivery",
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "af105e97c3903bc2587e7192df35a02953df0d6e498a68c9dc2fd47763a1bfe0"
+      "sha256": "b807062bf59dde587cae7b8f305b10d3f702cb22f7814be7f283a4af3c95fe9b"
     },
     "scripts/graph_plan_lint.py": {
       "role": "implementation",
@@ -6424,39 +7123,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "1d9981a49b4e857cb9c9c820c4ce739ce1f7c21656c3912082283b87f2f660ae"
-    },
-    "scripts/grill_bank.py": {
-      "role": "implementation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "566f4f9b20b5d5f540c3e26e27a4f788d5eb5e075eafbb95a8f262bf21d90a80"
-    },
-    "scripts/grill_ledger.py": {
-      "role": "implementation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "73d002451d7473e151711eebbb85c63281b8924c22f8b9ca3085408a058ba6f6"
-    },
-    "scripts/grill_session.py": {
-      "role": "implementation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "25b3d8af1d803d1a66de5b9c9fcbc7c225fd728546433fefc48ea5b9e1d2578e"
-    },
-    "scripts/grill_ui.py": {
-      "role": "implementation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "49fd206aee6768cbc5bd4783fccce8110f940c9681b34fdd354d804b75bd8b0d"
+      "sha256": "435b913d3eaf6c0cd863a198a68810d321111737d3a923d974b03c3643104c47"
     },
     "scripts/intent_handoff.py": {
       "role": "implementation",
@@ -6473,7 +7140,7 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "753e9a20a15bff872d5c4361bfbf665358a0faf95154e6a8b0e40cc2bf6faaaf"
+      "sha256": "f552ea7fd0fa338cb3a7bfa776ccc3fb298f00d29194257b2c9f17d71367fa7b"
     },
     "scripts/knowledge_routes.py": {
       "role": "implementation",
@@ -6482,7 +7149,7 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "978f6c5a9b2ae99c29ab538bdccea72d9f5120e316629afa4d6dff20c4f41321"
+      "sha256": "6da3882abcb0b08c1909fbc4afb95fa6bdc527414a30580e0b6517694135ae1b"
     },
     "scripts/lib_doctor.py": {
       "role": "implementation",
@@ -6490,7 +7157,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "c9e05a00d3b993af5b529c8fbd07af3b7f5039ff6da3e84add1f0a50221b2c26"
+      "sha256": "3cb72ef6315e920daba30dbfb9f3806e6b29027f35aa1a90041464ae4037a9f8"
     },
     "scripts/lib_health.py": {
       "role": "implementation",
@@ -6498,7 +7165,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "fb2287413d99b6d3c564afdb4fc78d5222c5fe42a712ce78851ec7ec85b5fb44"
+      "sha256": "6c5e7db457b8019f5d26ed7608a9f64268ba30b2ef7718b25697f4ea337e82b9"
     },
     "scripts/libtv_canvas_build.py": {
       "role": "implementation",
@@ -6506,7 +7173,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "6a9d4be3d5d36d76744db97327888be61ec130ae9d5e9498a53b99383a059c41"
+      "sha256": "08f878d3b81e3fd5dff72526e536808103376c32ec6d685ba4d3d9ca5d78c466"
     },
     "scripts/libtv_model_rules_gate.py": {
       "role": "implementation",
@@ -6522,7 +7189,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "0fe80e21b3c1fbf64108c51ca5a28451f6a47287755e190841d5f4f94d302e64"
+      "sha256": "52781ef358ec3a354b33d527efb26801abef10e09b028568ad001ccfa5a6a0ed"
     },
     "scripts/libtv_schema_sweep.py": {
       "role": "implementation",
@@ -6552,10 +7219,11 @@
     "scripts/media_qc.py": {
       "role": "implementation",
       "domains": [
+        "editing_delivery",
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "772bc42c8b2de079d0aabc07460069a7b8b0e75b62cdf0c45472d7fb639b0391"
+      "sha256": "110370dee1d183959445b6886022423b111074fa52ccd38d1d02f9b617e60416"
     },
     "scripts/model_adapter.py": {
       "role": "implementation",
@@ -6563,7 +7231,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "876e8aead809a96a459363bc364290b0424c045335c3759c3e3d55634ab7a743"
+      "sha256": "29e3102026fa34d12da704afe5f9dd4db2d128dde295d97d0560b29c9ee3eb61"
     },
     "scripts/motion_readback.py": {
       "role": "implementation",
@@ -6572,7 +7240,7 @@
         "motion_physics"
       ],
       "headings": [],
-      "sha256": "cfd15cf3d06286f3a330c2b14935d832dacdeb56ed2710213a09ad65800d02ef"
+      "sha256": "68de640ce350a6daf4895c00a3b5c262d3068f8b3850693a44a3283358b1e8ea"
     },
     "scripts/mutation_check.py": {
       "role": "implementation",
@@ -6580,7 +7248,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "c5a2f2f3cf4cabb6aa17010c43aaea69b784620b728d25113825b2402e29ad57"
+      "sha256": "e242ff695852f821ca511beb6f9727427acdd12d46c36b830c5de42fa1302e41"
     },
     "scripts/numbering.py": {
       "role": "implementation",
@@ -6588,7 +7256,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "5ad879650bbe23d3b584c0e188f1887ba407bea0f52e86d5167a501af4d99f9c"
+      "sha256": "2d3ab6144845c1ce9f8fa5f6b6d1ad36524d511028d2a174e18953394af96cf1"
     },
     "scripts/offline_package_lint.py": {
       "role": "implementation",
@@ -6597,15 +7265,7 @@
         "look_lighting"
       ],
       "headings": [],
-      "sha256": "86117f588200e12160a5fe63f153757c16d2e95ba255d3366b8657f7dc6b135b"
-    },
-    "scripts/proc.py": {
-      "role": "implementation",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "dfde1fc6384ee0733f47859b61a697fb16e7387319983f305e963e64c920ddec"
+      "sha256": "f5e89de5461994085f29083af3231d24095b0304ab45d499c0c25072f3f23328"
     },
     "scripts/production_capability_gate.py": {
       "role": "implementation",
@@ -6613,7 +7273,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f09a8768e283d3a9f12a5fb91e0c0d7c3914c607aa3ff7e895344c55721d8763"
+      "sha256": "a3c119a33b705940d65ecebf8981315044a7f9ab778497d43f689bf74bdae20e"
     },
     "scripts/production_ir.py": {
       "role": "implementation",
@@ -6621,7 +7281,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "6e879c56bcc1bedd112dcdf4fba7fdda3af35f3d4ef756c510280fa72da252e3"
+      "sha256": "00d605c18eedf053f1487db722eb566ebcb847ce4a58ca8a150526c6f0bdf045"
     },
     "scripts/production_records.py": {
       "role": "implementation",
@@ -6629,7 +7289,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "d26987687a9e295c09e18db77e407f9413cc49ede65adbe798586116b3ee7ca3"
+      "sha256": "7e91939777796642b0cf0765a97ba5356dc4d1757e82a6bfec1e6bede894d58c"
     },
     "scripts/production_regression.py": {
       "role": "implementation",
@@ -6637,7 +7297,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "36347f6e6bc6c0d7de741f0bfb12ee96f8d33c88169ec8a3eb23c0a8b7d7ed12"
+      "sha256": "7cd35b4aa49b2a9f29201f3a578aceb29102329446ba60aa68569b16edf5dd4f"
     },
     "scripts/production_schema_validation.py": {
       "role": "implementation",
@@ -6645,7 +7305,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "685c76648cab6409935b553f2c67c394bc91b497a6701a6dab847f071f483108"
+      "sha256": "5b7ee438b14f66c2c8578d405f141ce4355f38c1a2eb64fa0cae305e44baa186"
     },
     "scripts/production_task_profile.py": {
       "role": "implementation",
@@ -6653,7 +7313,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "e4f05534f7f04672266fa70c7542dc12dc05882c40f5c19e348f68de99023b02"
+      "sha256": "dc30376dea20b79015509d85ab25137bbe93b7aa0e9872e1a7750eeedaf80bbe"
     },
     "scripts/production_timing.py": {
       "role": "implementation",
@@ -6670,7 +7330,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "0dab726b2a4df8e605b8c65e7e88e830033300190d44db59a5621738a033ef23"
+      "sha256": "2a4b2faa0866e599f32d911e4609d54e7748ef7a2bbc9d53cfde4cc84f50ffef"
     },
     "scripts/prune_asset_links.py": {
       "role": "implementation",
@@ -6688,7 +7348,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "ae1e0607d1b57c2fcbaa279d5d79dd31a987e7d894f1fa43d69f8aae838f9fe7"
+      "sha256": "7bd097b80816b4b28e7545f22a537e003ef2f4807bff162f7338d3b9ce5e0c9e"
     },
     "scripts/reverse_claim_lint.py": {
       "role": "implementation",
@@ -6697,7 +7357,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "18037deba754aede4595df895aa995028b78d4b4b54d2b88bc023aba6d1287e5"
+      "sha256": "41e2e3273d0698536e1f849058439466c613d605b5e966a67fa90663eafc25ec"
     },
     "scripts/reverse_contract.py": {
       "role": "implementation",
@@ -6715,7 +7375,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "b8740376672b20cf5bca5352adc3791e51b1893bbcc69dad23884c503c882798"
+      "sha256": "1948aaba9ec00ecc620d310fdf3a375b057809345debfd41129c67cad886cbcd"
     },
     "scripts/reverse_regression.py": {
       "role": "implementation",
@@ -6724,7 +7384,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "3cd9af7289a41df611e708222190818f083a86b6c384019dbae17da95ce2d90c"
+      "sha256": "493d13be73f8dd25bcc916618e4ee0d7e80ab5e3f1ebe7ef4a1b065a3e19a6a9"
     },
     "scripts/reverse_shotlist.py": {
       "role": "implementation",
@@ -6734,7 +7394,7 @@
         "reverse"
       ],
       "headings": [],
-      "sha256": "3fc45c39fd6d92c26bfc34ba1d43193783fbdbeeee2e78d84b1a7a16b3f25a6a"
+      "sha256": "6a5e803ff671d9ed46c72b2db5fd670202756687dbb154915acf63fa94bfe84d"
     },
     "scripts/rule_registry.py": {
       "role": "implementation",
@@ -6742,7 +7402,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "ef3e92f7f6cca1694982e4e3b34ef0cd1f2fbcb8b93e76150cdf0cc5c8d63dfb"
+      "sha256": "61236ae66c11f5af86e6cec6f55bcea2e88dd73012b81b93e5defe5cc4124237"
     },
     "scripts/script_lint.py": {
       "role": "implementation",
@@ -6751,7 +7411,7 @@
         "story_direction"
       ],
       "headings": [],
-      "sha256": "071bf8e2f2edd7c1b2be24ddc39c370305a426602cfb359d471fbcac9d7cb6ff"
+      "sha256": "eddea1ceae29bcc025835a7e5602bf6f0cfa24848ddf2739b56c557e0e985ed0"
     },
     "scripts/shotlist_lint.py": {
       "role": "implementation",
@@ -6760,7 +7420,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "950198eb70416f7f84926e8f0d20ed954eaf2b40474a058eeac432fa083b08a4"
+      "sha256": "6a52b1a0140433caa3f0e81c9c835a4f53b142e5bbfa6705b7a3127a3204a0e9"
     },
     "scripts/sound_lint.py": {
       "role": "implementation",
@@ -6769,7 +7429,7 @@
         "sound"
       ],
       "headings": [],
-      "sha256": "286199c810cdf425cc680bc8955b2b2ae851f0baca5e39ca99482a128ca9a96f"
+      "sha256": "3123b85726e46b9620b897e51026ec7aed0707bdf2e48aecd56633b4651d0b1d"
     },
     "scripts/source_fidelity_lint.py": {
       "role": "implementation",
@@ -6786,7 +7446,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "761e4516e08935f0b926387772a553c00e3425019357b790d86dda20ccf442aa"
+      "sha256": "1763d5de4c3437c8fe09f9a516d6661bb8aa4d9914e267fd98c235ff0c8f1789"
     },
     "scripts/storyboard_lint.py": {
       "role": "implementation",
@@ -6795,7 +7455,7 @@
         "story_direction"
       ],
       "headings": [],
-      "sha256": "be67142aade2f062fb6f15cd2aaaa9522f7408de53c0984bb5eb04000fd01eac"
+      "sha256": "823314a601ce86a98d48d1ebc9c6b8db93d32f655ecfd9998948008f9c3f0ac2"
     },
     "scripts/studio_run.py": {
       "role": "implementation",
@@ -6803,7 +7463,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "16b579524a7a9072c22a0b0f2e8fdd3f2387445b59b602aee0569b348eebb720"
+      "sha256": "76f0dae0ccfe678b182ad2924b2c9c36b6a80949404d81bca9156e6c0c7cbcb2"
     },
     "scripts/subtitle_bands.py": {
       "role": "implementation",
@@ -6811,7 +7471,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "1326d1d72db5358719f849a03fc0876dd3ff8b327aae9e33aa78d0f23869a0cc"
+      "sha256": "114c7cdafd953e51e83409c5fbf8c07c78f64af54dde9c2d7aacc77900f89199"
     },
     "scripts/three_work_regression.py": {
       "role": "implementation",
@@ -6819,7 +7479,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "84b45e752622bdd88d3e3dcb731a118fb0cafcf7943e7ac933f0c141f9611aeb"
+      "sha256": "7c5120ef092e3470ac23f901de4641a4512eae2792a452a5ba2b08115a3e25a5"
     },
     "scripts/verify_delivery_semantics.py": {
       "role": "implementation",
@@ -6828,7 +7488,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "0eb1e74fda6fca02f4662d95b56104105ecd900cd12bcdc196da6b1463ad8440"
+      "sha256": "8e1de6f7091bc7ec0d74f8e9bf407ae1526bc1e57c3c39f323baa7e6827a1ad6"
     },
     "scripts/verify_recovery_index.py": {
       "role": "implementation",
@@ -6836,7 +7496,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "72271c451efa23a3784447d93e37e1e4eb2c3f3aeb611ae62aba4602f1ce837c"
+      "sha256": "8c34669b34119ef4b9b4c62dec13c739e3703908b22e54e38862ac7cc2baeff7"
     },
     "scripts/vimax_backend_compile.py": {
       "role": "implementation",
@@ -6844,7 +7504,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "10c4f76e52b5beb138850fd26b005193f55ebd753e23304329ff01c416d67a6b"
+      "sha256": "8d17a40799a649bf82a7b3932243c86eca056a3759952dabd9dd27bb8b4dbe80"
     },
     "scripts/wiring_plan.py": {
       "role": "implementation",
@@ -6852,7 +7512,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "0a30520027faf224f0e47a4ad1f8c872b028b095c85335ca11a4d5483944752d"
+      "sha256": "d399b4221f771d748c98dec4964975e64dca64826c265a2afea132eb9ee89fda"
     },
     "scripts/work_profile.py": {
       "role": "implementation",
@@ -6860,7 +7520,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f199ec4774f191249d99065c96a9dea04a2214c38d11c737da345b99cdc197e8"
+      "sha256": "d7d851e5837a81e226116115efb5ad59ad6ead5ceb7c36cd9604dc7b5e395650"
     },
     "scripts/work_units.py": {
       "role": "implementation",
@@ -6868,7 +7528,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f8496d22acaa2385a8feb26a49a1c03b3a3adc395fe0aa3cdb60573f2bd30157"
+      "sha256": "c7815d205fc57ba4c41b8846417198a381890d646b3adff2eff6068e409626aa"
     },
     "scripts/workflow_graph_ir.py": {
       "role": "implementation",
@@ -6877,7 +7537,7 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "6cfc51b356206ec43cd9bb40236f415f398290aedccf09080e01112de90803ba"
+      "sha256": "8a766575fe479d271568b8e00547fff30fd0b1af79200aede02f5fd415ebc124"
     },
     "scripts/workrally_bridge.py": {
       "role": "implementation",
@@ -6885,7 +7545,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "c4733a6de3cfae85122d505a89a1b2a70f3490e82aba10eaca2586704e98d883"
+      "sha256": "5741e0c189d6d874193cf331df9cd3b296845c3d509d53ea56275ca7dda36920"
     },
     "tests/__init__.py": {
       "role": "test_support",
@@ -7119,37 +7779,13 @@
       "headings": [],
       "sha256": "688dd99280d798d5133f3d5a043d42cbe5ffa32ab07a7c5afafa02a50185e8cb"
     },
-    "tests/fixtures/libtv_platform_projection.json": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "7303fb88cfc59401fe4d7f0c7df980c7cad0542ee1cce24432106b28600689e0"
-    },
     "tests/review_fixture.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "3e160275071c8b65ca5f00be142d80397159ab526136f8748024630695c57cec"
-    },
-    "tests/test_age_fact_unit.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "6ae497299e8827cda1755d7d928bfded4a9f99f6ebc0155317cfd079691a3c45"
-    },
-    "tests/test_ambiguous_inventory.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "3d687afe9f3b9403aaf8f4540caed491209fdffef745155a4223156112041e3b"
+      "sha256": "779c1e88d8353aae65b4c2696c003f17e67b97796c1c11ed9b8942eccaa07529"
     },
     "tests/test_apply_libtv_plan.py": {
       "role": "test_support",
@@ -7186,14 +7822,6 @@
       "headings": [],
       "sha256": "047acc6826c022212e092815970277fbcb903fd2997006d2a84ddd3b574f344a"
     },
-    "tests/test_audit_recheck_repairs.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "8a912f7a7921844018fae4532f8957fb8ed94bb588092ac57d7afa3945d05fea"
-    },
     "tests/test_audit_state_snapshot.py": {
       "role": "test_support",
       "domains": [
@@ -7201,7 +7829,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "ed767dfc3b1e4e53e0ed4d3f10b48d7bdfcf7691fbb89e199285e6a82a5b261f"
+      "sha256": "e2dd01266cb741c6eea3df900368125fad98870cb2760009f8d9f2a72414f0f0"
     },
     "tests/test_bound_delivery_review.py": {
       "role": "test_support",
@@ -7210,7 +7838,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "590a361e2dd30f8d2905a8ddbba8e3d4a1ba82da9d80e34459859115d478ee24"
+      "sha256": "9e37b8a6b6584ceb31f1c0684d675ad644b642654ac7c307a4b252c631bcc8b0"
     },
     "tests/test_breakdown_dialogue_preservation.py": {
       "role": "test_support",
@@ -7228,14 +7856,6 @@
       "headings": [],
       "sha256": "baa9c4f931b3a331af60509305a3d046a8391167ec835cfd1d1bde45789413ef"
     },
-    "tests/test_canvas_position_verify.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "b001c6f6e30a2a82064489920739c1fb70799489e48f84fb92da867048d815c1"
-    },
     "tests/test_canvas_preparation.py": {
       "role": "test_support",
       "domains": [
@@ -7243,14 +7863,6 @@
       ],
       "headings": [],
       "sha256": "ed4f4138a13e7c0c0b8c0ee1517f0146785b400048ed6b93f438cd31a4d4c80a"
-    },
-    "tests/test_canvas_validation.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "565abbe37008b566d0842b5814f198ba9693c6cd1cc443897e4e43df7e6a3459"
     },
     "tests/test_catalog_domain_regressions.py": {
       "role": "test_support",
@@ -7260,13 +7872,29 @@
       "headings": [],
       "sha256": "f22e6ea3330044a00c7659db48c2898a54ba235a83ae31bc07ae5dc97342f4e3"
     },
-    "tests/test_collision_hint.py": {
+    "tests/test_cli_contracts.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "63f54fc0d2c3ebac6127bc1a13248d5d8af645fad305bd589b3a5e017d1b17e6"
+      "sha256": "678a9706bda04886d289e2fc8d6d5492ead08d4b46c833f2a6c76c947cfab651"
+    },
+    "tests/test_code_structure.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "c70b634fafb4d010844f2446a80a17cde05f28946caee6728e79da42574d1038"
+    },
+    "tests/test_common_primitives.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "6b8f5a0028d5624ba98fcb85b1c6872c8474a134048b4c11ede46bd2e4006f16"
     },
     "tests/test_constraint_and_offline_status.py": {
       "role": "test_support",
@@ -7283,7 +7911,16 @@
         "workflow_governance"
       ],
       "headings": [],
-      "sha256": "060e59626f65fe8e706e6acc923c0149bbb5b3e90f189603b7770fd381aa97ce"
+      "sha256": "3ea0e9a91940da84f91acb4fc0ec7e33f5e6835776b2108184bb5b0c21b90fdc"
+    },
+    "tests/test_context_routes_regression.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication",
+        "workflow_governance"
+      ],
+      "headings": [],
+      "sha256": "d5dad898d66168a2a2bd96567fea16ff1a37a8b37171d203db2e7be2b3fd5218"
     },
     "tests/test_contract_coverage.py": {
       "role": "test_support",
@@ -7292,14 +7929,6 @@
       ],
       "headings": [],
       "sha256": "8c0c0aeecbe1a109f27c42e56cd5b49ce8c040961115139e9b013a0646f38fce"
-    },
-    "tests/test_coord_arguments.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "4c38d950918462acb0d2bbdd0184953e399a850c8f975ccc24ca4fab1c8ae2eb"
     },
     "tests/test_craft_delivery.py": {
       "role": "test_support",
@@ -7310,6 +7939,30 @@
       "headings": [],
       "sha256": "6c2ea153957e381c0dbc82edbdff5b12565f0561050d8f3d0ea49297ff069db0"
     },
+    "tests/test_cross_plan_semantics.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "1de70907eff07747a6f716255582669b9f1e57f81dd054df8590cf096de7761b"
+    },
+    "tests/test_dec19_gate_regressions.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "ee06a847f5a9a285d5b2c47fdff3a629cbc4eb36fec27700f2fc56a99e32d058"
+    },
+    "tests/test_dec19_route_regressions.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "8496bcf65172d41278cb588dac65627ecf5dc1a4d6440ae1fa076aaffa1b5457"
+    },
     "tests/test_delivery_evidence_entry.py": {
       "role": "test_support",
       "domains": [
@@ -7319,13 +7972,31 @@
       "headings": [],
       "sha256": "d999c3a97d35953a392bd99595ebf759b2fcb0ee313d5a966096db14a9b70b1a"
     },
+    "tests/test_delivery_reruns.py": {
+      "role": "test_support",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "a3803e00f3602c35218893f88cb2d0271d80c0b6163171109f1c643df3302146"
+    },
+    "tests/test_delivery_text_integrity.py": {
+      "role": "test_support",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "497b0cce09cb96820b834ceb9db63e48a1529a96d6c929e5ee19c5cc58f50bb7"
+    },
     "tests/test_digest_hashseed.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "cf672f5792b1444d801e65c3689abe525315d261e7e0146ae79754bb525010d9"
+      "sha256": "f8e28efaf15779b58fcadcd999aea29bc7e419c69b431f33bac977103727f105"
     },
     "tests/test_empty_scene_objects.py": {
       "role": "test_support",
@@ -7353,15 +8024,6 @@
       "headings": [],
       "sha256": "bb429d9705b10df5f76576baed5d670b01ad6c9f194f4729dca928eb4a0927d0"
     },
-    "tests/test_final_delivery_audit.py": {
-      "role": "test_support",
-      "domains": [
-        "editing_delivery",
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "e9eafb960f51f7bdba82e5b11963aa7164218ad9d502916d185f45a026aef861"
-    },
     "tests/test_fixed_camera_semantics.py": {
       "role": "test_support",
       "domains": [
@@ -7371,6 +8033,14 @@
       "headings": [],
       "sha256": "6b8994e19e4e06c0c788414981e3e3924e764c13c47e177a8328b9ccb5a65e1c"
     },
+    "tests/test_fusion_repair_20261221.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "77b0ae3e96477b926b97c3f746c0d4a205b2fb7f25a4e83f0564edf519f14f12"
+    },
     "tests/test_g7_handoff.py": {
       "role": "test_support",
       "domains": [
@@ -7379,13 +8049,13 @@
       "headings": [],
       "sha256": "27499c1408912101313e4c6a7d503fdcf2168b4bf4b335479f4a9b186db1d24e"
     },
-    "tests/test_gate_sweep.py": {
+    "tests/test_gate_policy_validation.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "b8e0eb55c8daa0c4837829f236b56b51327dc276caab300b5db749d74a577bb1"
+      "sha256": "bc03f1f3f54f9dac33298686971b50c5d8a2362ccf1d76795a2c50cc85dc8218"
     },
     "tests/test_graph_difference_regressions.py": {
       "role": "test_support",
@@ -7418,38 +8088,6 @@
       ],
       "headings": [],
       "sha256": "daaf0d912af404f175a8bb49eb76bd06cf5d25fada75b6123bf02dcce2a5daf2"
-    },
-    "tests/test_grill_ledger.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "ab8664fb4d4e3e89b2195a040b32dbb34556b9609d16c52654a377957667f505"
-    },
-    "tests/test_grill_persistence_guards.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "3a4674b645ab0f536adaaa695a51595294bd8b0113f909b7608765fe320a1444"
-    },
-    "tests/test_grill_session.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "9ae89d217b0059391219aca6a8abaef01e590f2353ffd621690961ae12b62260"
-    },
-    "tests/test_grill_ui.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "363e78b2768189b17b0303415b4fc6c52012c8b7c5aa90f2a5da64395afdeaf0"
     },
     "tests/test_handoff_shape_reference.py": {
       "role": "test_support",
@@ -7484,6 +8122,15 @@
       "headings": [],
       "sha256": "70d054718a79a46c0ff55db6b350a14996e412d3b36cb1661337298d84b82242"
     },
+    "tests/test_ir_delivery_integrity.py": {
+      "role": "test_support",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "3546e1e6c57635e4d1bafb5aa206faf0f3e6941e8892c6b772271b215241a8ba"
+    },
     "tests/test_ir_matrix.py": {
       "role": "test_support",
       "domains": [
@@ -7491,30 +8138,6 @@
       ],
       "headings": [],
       "sha256": "4a02bb558598344396a887ceb85faef8ed28336b816ceea272c8dfb0111202aa"
-    },
-    "tests/test_labelled_facts.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "d7a666a9039f746dee2eccdb33a271227faaa8111b2f50ab0b4da9e2797a60fb"
-    },
-    "tests/test_lib_doctor_health_checks.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "a7a120d190be36e1438ebc3b5153e595aacfc031ee28b76bdc4d64496f66a232"
-    },
-    "tests/test_lib_health_citations.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "cf3857c45545835a983842a64f70ad8d0539876aa577d94ac335ba024f4984cb"
     },
     "tests/test_libtv_binding_uniqueness.py": {
       "role": "test_support",
@@ -7524,13 +8147,21 @@
       "headings": [],
       "sha256": "a14fdb13731958770b24eb0915186a1f89be6b1806e89108919646710045a46c"
     },
-    "tests/test_libtv_execution_integrity.py": {
+    "tests/test_maintenance_integrity.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "862e15abac90794d82fc41c9fae2700f5e8f1b87df484654ea3ea4a2358853ba"
+      "sha256": "c185e7e0293b99f4c5a3439cc84aca4f1ecbdd0f3ed7ec2053e8f3a9380a4487"
+    },
+    "tests/test_media_integrity.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "e0a3cdf01023af7a2766c90da0c65534e1fc370804cddbe4e76b85333e7b1078"
     },
     "tests/test_media_qc_entry.py": {
       "role": "test_support",
@@ -7538,55 +8169,24 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "6d453ae4bcd45efc1d82421b5e155740c4a861471075cdbf3f19bb2fac4995b0"
+      "sha256": "28b211bca5bdbbc81919995cb8d3ec331d30ea3e0f7c918bb8d0626ca5700fed"
     },
-    "tests/test_missing_artifact_label.py": {
+    "tests/test_merged_delivery.py": {
+      "role": "test_support",
+      "domains": [
+        "editing_delivery",
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "7d3ab7f8c45d87a8c37a88625eeffa21774c78190c584dedd915a7990b481c6b"
+    },
+    "tests/test_merged_views.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "1d02caacfff7122218adcf9d6b13577f649a70b6921b48c84ba591614347e238"
-    },
-    "tests/test_model_schema_integrity.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "581cd7bc7ec0b8d124e6d0fe8d55b54d5cbc8dcecd8b7c02df8abe6d2ab10735"
-    },
-    "tests/test_model_schema_shape.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "49f95ad16efe6dd05134e8f0c4c6b47382bf751028958dd8d75755ea6a46cc60"
-    },
-    "tests/test_mutation_restore.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "1dc9c9bdea8984a0559e37f6d8c9b72c522db79fdf6b2a0b7bc7c1066a6c56cc"
-    },
-    "tests/test_mutation_targets.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "6f9eb42f9962bff3a85b4ef05bf634c403fb4499d24d42881299a20528506d59"
-    },
-    "tests/test_name_projection_paths.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "0210b93ffd162aba2a6f97b15ad89bd672daf463a5658627ca45aebc917287bc"
+      "sha256": "0e2bf39023c80752793681a5487c53fe9aff28ebfd245d81d61a8e963e4f75cc"
     },
     "tests/test_no_dialogue.py": {
       "role": "test_support",
@@ -7596,46 +8196,13 @@
       "headings": [],
       "sha256": "43ed24a7c46088d4924c478138e6f717321a2aae6b7f7b1bbed08707f7306e9b"
     },
-    "tests/test_no_literal_none.py": {
+    "tests/test_optional_dependencies.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f8346d116b5a9b19e73f19fabaa83c93af3c57341f325a9ad6a4e15c0bca3139"
-    },
-    "tests/test_node_detail_key.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "e65f1a7c78229c80073a2575233a5d60515ae86a0f201715d25a8140e46a1040"
-    },
-    "tests/test_node_params_lookup.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication",
-        "look_lighting"
-      ],
-      "headings": [],
-      "sha256": "180ecf55542bc705cd18c59e27d353f446180ed629bbd0393290408d641ef083"
-    },
-    "tests/test_node_projection.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "48be0353826236c52e5356c231909aa8fbb53fb30587f5a2ff74fd972aac2c02"
-    },
-    "tests/test_optional_video_backend.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "9b256dfe2cc15c5a77f92a440309400cffbdadb6f0f639faf535b6b4cd8bd8ae"
+      "sha256": "ce0886e4ac62be54977f365e16081fd150e14db5a8e867bdf3a7f57ebddd64fe"
     },
     "tests/test_orchestrator_planning_integrity.py": {
       "role": "test_support",
@@ -7654,29 +8221,13 @@
       "headings": [],
       "sha256": "b0642107506c2a19e8d71625ec94d34e4a8c59a866aa20ddff03efcb1705e432"
     },
-    "tests/test_platform_projection_contract.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "7fc989db4dcf3b56ce7ea344bd6cad01c25a97cc4688de9948746d89f8314a5b"
-    },
-    "tests/test_proc_timeout.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "c72d8b462f8f449967d26030b83bb8490652d87168ef8a8053bc4508d8a20852"
-    },
     "tests/test_production_cli.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "48508cc5dead6a265b0bf1fbb36612ac0262263258b8ce8b55ea7f3e05d3131d"
+      "sha256": "6535088d7c42c4d911ea7929d9ca28a7d2c335f5fe7af1dac13233fbb5981650"
     },
     "tests/test_production_compiler.py": {
       "role": "test_support",
@@ -7727,14 +8278,6 @@
       "headings": [],
       "sha256": "e84809bd1975d20415e23bedcd157188eeec254511635d72da72c783ab52b520"
     },
-    "tests/test_publication_portability.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "d423059eae41efc758b8a570c19543a8b2f03f39cc8d0f757c60702365cff9a9"
-    },
     "tests/test_quality_fixes_20261025.py": {
       "role": "test_support",
       "domains": [
@@ -7759,6 +8302,14 @@
       "headings": [],
       "sha256": "0e0a9f2115a35cd4a00a84d65e7ed0dea286fed51e953065ebc4bccbd2a206fa"
     },
+    "tests/test_required_sources_and_stage_evidence.py": {
+      "role": "test_support",
+      "domains": [
+        "implementation_publication"
+      ],
+      "headings": [],
+      "sha256": "576fb1865dd4fb29a508b2e97a55e2f2d7cbe8eaea2a8eea380f5611a20e55db"
+    },
     "tests/test_reverse_pipeline_status.py": {
       "role": "test_support",
       "domains": [
@@ -7768,37 +8319,23 @@
       "headings": [],
       "sha256": "969943c73d664ac9b7fbc05bce74a411006231fd2dfc43ac1302a969ac8e89e2"
     },
-    "tests/test_review_canvas_edges.py": {
+    "tests/test_reverse_shotlist_paths.py": {
       "role": "test_support",
       "domains": [
-        "implementation_publication"
+        "camera_space",
+        "implementation_publication",
+        "reverse"
       ],
       "headings": [],
-      "sha256": "9a1b69e1bf781aa3dd31e889778c3d3078c1268b59e6ca72fb14ff232b0b1434"
+      "sha256": "25f406b674c9a2f3067d0769568708771251b084b9eb0686d4c46645e7496e23"
     },
-    "tests/test_review_grill_provenance.py": {
+    "tests/test_review_evidence_scope.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "b524dd3126ca199931063a7db4667eec6d62226833533b8958b6835779dae626"
-    },
-    "tests/test_review_repairs.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "2c069cb96468572deb69cc750b025130368ae3895c1da9beccd0f3601f6f3fde"
-    },
-    "tests/test_review_runtime_regressions.py": {
-      "role": "test_support",
-      "domains": [
-        "implementation_publication"
-      ],
-      "headings": [],
-      "sha256": "1bd95165a8499810168ed15766091da6c0e8e275629e42a647a06e5f5127e3fb"
+      "sha256": "2bc5fc5a12a80521db7758f5ca99de34ca780fc0d8edb6f729786830d61c9b88"
     },
     "tests/test_rework_application.py": {
       "role": "test_support",
@@ -7833,7 +8370,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "27b3cb0d6a47ccb12acdbef63dada6943fdac47da25c092877353b5ff99ffb07"
+      "sha256": "9907cc1f2a31aa64d91629e85f249338fbc21ca989d83bbe55e34b6565bc4225"
     },
     "tests/test_shotlist_duration_inputs.py": {
       "role": "test_support",
@@ -7893,7 +8430,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "f93a670fdf1af1bf4f4b74390432ddfe35cbe4a3666fdb920f31b556b2acda62"
+      "sha256": "31f0d431ca4d7bcfa759c5ef409c5dfa285b7b3b9617193e6aa5d0b63d9b4398"
     },
     "tests/test_style_register_authority.py": {
       "role": "test_support",
@@ -7919,7 +8456,7 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "3bcb8d94b2cbb1c35f7d3e3dbb9f7f2a91ca00805985b1bf72a562870ff3ddff"
+      "sha256": "c5b78915efe6d5674d8a947575a719c44acb02a0ba57faec60a5e451702c0827"
     },
     "tests/test_timeline_ranges.py": {
       "role": "test_support",
@@ -7951,15 +8488,15 @@
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "b8e38f21994b7edd3b1221c8c7b5ab83a0048043828985069c4abc843e694887"
+      "sha256": "3f99fd3a266c804227be0ab5c61628510f7bdeceb3653dd175f7001113745797"
     },
-    "tests/test_work_units_cached_status.py": {
+    "tests/test_work_units_paths.py": {
       "role": "test_support",
       "domains": [
         "implementation_publication"
       ],
       "headings": [],
-      "sha256": "e72b94fd8f687b4410a4e8ce60faadb90241d65175a8281dc76431580e961be6"
+      "sha256": "668897781c8e66bd1583d4431d631d712324ba4e24f66b14930fab924db83827"
     },
     "tests/test_workrally_shot_binding.py": {
       "role": "test_support",

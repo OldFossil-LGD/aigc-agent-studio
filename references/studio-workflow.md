@@ -234,6 +234,7 @@ metadata:
 | **★ 落笔前的导演推理：六问推导链（命题→人物→戏剧任务→冲突形状→能量→参数）+ 每场自我批判** | **`references/direction-reasoning.md`**（先做这个，再去各库挑词）** · `direction-worked-example.md`（同题完整推导示范，只讲「为什么改」，**不是模板**） |
 | 写剧本 / 排开场钩子 | `references/script-craft.md`（含「留人三件套」与 10 招「钩子菜单」） |
 | 出资产、跨镜一致性 · **★ 写资产提示词（人物 / 道具 / 场景）：三类的重点差异 · 场景四字段（空间结构 / 机位清单 / 继承要素 / 状态版本）· 人物景别可判区与状态 delta · 道具三类分法（手持 / 陈设 / 环境）· 字段→下游继承映射 · 从剧本 M11 派生** | `references/asset-consistency.md` · **`references/asset-prompt-spec.md`** |
+| **★ 新增六册的深度判据**：资产登记/筛查/生效点 → `references/asset-registry.md` · 场景道具版式 → `references/scene-and-prop-plates.md` · 四组参考职责/稿件状态 → `references/reference-slots.md` · 动笔前 22 项设计清单 → `references/director-design-basis.md` · 情绪名→可拍动作 → `references/emotion-translation.md` · 接触物理/段尾锚点镜/交付分区 → `references/generation-and-splice.md` |
 | **★ 资产放行门 / 战斗矩阵 / 生成台账 / 一镜超过 8 次怎么办 / 两个主体的大小关系** | **`references/production-ledger.md`** |
 | **人物形象/特征/设定在全片不漂（五条线：身份·造型·位置·情绪·状态）** | **`references/character-continuity.md`** |
 | 落地到具体平台（**Updream / LibTV / WorkRally**）、批量任务格式、参考素材纪律 | `references/updream-workflow.md` · **★ 第二条通道（WorkRally · 站 5 / 5.5 / 6.5 / 6.7）：执行层定位 · 六个能力↔工位 · 决策树→`--mode` 映射 · 参考闭环硬门禁 · 三条守卫（声音／提示词优化只作反题／阶段门命令白名单）· 预算与证据链 → `references/workrally-workflow.md`；命令与参数速查（六条陷阱 · 动态值清单 · 画布八节点 · **两侧工具面对照**）→ `references/workrally-command-map.md`；**排镜表→场次投喂包：`scripts/workrally_bridge.py`（四类机检 + 10 条自检）** |
@@ -251,7 +252,7 @@ metadata:
 
 | **按内容** |  |
 | 写人物与表演、情绪外化 | `references/character-depth.md`（**★ 表情动作的下限（写透四层 + 眼 + 呼吸）**） |
-| **★ 人物"不像真人"（好看但记不住 / 对称过头 / 静息像雕塑 / 越加细节越假的瘆人感）：个体化配额 · 不对称区域与方向纪律 · 生理活性参数 · 静息微动 · 恐怖谷三步诊断** | **`references/character-realism.md`**（**诊断层**——"够细了但就是不像人"从这里进） |
+| **★ 人物"不像真人"（好看但记不住 / 对称过头 / 静息像雕塑 / 越加细节越假的瘆人感）：个体化配额 · 不对称区域与方向纪律 · 生理活性参数 · 静息微动 · 恐怖谷三步诊断** | **`references/character-realism.md`**（**诊断层**——"够细了但就是不像人"从这里进） · **★ 角色资产层的真实性（三防 · 血色五区 · 活体六质感 · 介质档 · 剪影与并排三测试）→ `references/asset-realism.md`** |
 | **★ 指定一个具体表情却写不出"脸上到底动哪里"（96 条具名表情：基础 / 微表情 / 复合 / 伪装 / 时序 / 极端 / 社交 / 文化 / 运镜整合 / 组合 / 经典模板）——查表用** | **`references/expression-library.md`**（**★ 表里的角度 / 毫米 / Hz 是给作者对表的，不是给模型看的**；落笔要转成可见描述） |
 | **★ 表情与表情之间：切换的三种过渡 · 四时间参数与惯性 · 「笑转严肃」五拍 · 眼泪四阶段（蓄/盈/决堤/滑落）· 动画作画怎么落（律表/止め/ツメ）** | **`references/expression-rhythm.md`**（**日式动画表演与"节奏不像真人"从这里进**） |
 | **★★ 做情绪时"脸突然变 AI 味"（缺一块肌就换了一个情绪 / 面部融化 / 假笑 / 对称过头）：情绪 → AU 组合总表（八情绪 × FACS）· 三条分界判据（悲伤与愤怒的分界是 AU1 · 真笑与假笑的分界是 AU6 · 轻蔑是单侧）· 情绪 × AI 崩坏对照表 · 三条通用硬纪律（震颤不进提示词 · 脸要大且不离画面 · 必须给不对称）** | **`references/expression-anatomy.md`** |
@@ -260,7 +261,7 @@ metadata:
 | **★ 第 11 块【声音】要写具体声音词（环境床 / 拟音 / 硬效 / 人声 / 设计声 / 空间混响）** | **`references/sound-lexicon.md`**（★ 含**平台 TTS 的 21 个口癖 token**：`laughs` / `sighs` / `crying` …；结构、配额、混音、同步仍在 `sound-craft.md`） |
 | **这一镜要"演出"什么：僵硬/虚假分诊、内部驱动、时序破假、对手戏、表演训练** | `references/performance-craft.md` |
 | **情绪词换不出形变：按情绪的微节拍词表 / 眼生命 / 台词前后节拍 / 表演量表 / 主档案 / 坏表演图鉴** | `references/performance-vocabulary.md` |
-| 写动作 / 负重 / 接触的物理 | `references/physical-feedback.md` · **现实逻辑（跨层自洽）：光与影是否同向 · 人体重心与可达范围 · 空间地理与动线 · 因果链 · 时间与动作量的算术 · 材质与守恒 · 生理常识 · 接触支撑 · 声音的因果；九轴自查 + 高频矛盾对照表 → `references/real-world-logic.md`** |
+| 写动作 / 负重 / 接触的物理 | `references/physical-feedback.md` · **★ 动作戏工艺（七槽因果链 · 接触三选一 · 动作量红线 · 受击五级 · 机位三判据 · 连续性八项）→ `references/fight-craft.md`** · **★ 打法定打法（四流派按胜负机制分流 · 七类结构 · 六大底层法则 · 环境三层）→ `references/fight-routing.md`** · **★ 改招（三层锁定 · 招式重设计五步 · 同结果多版本）→ `references/fight-revision.md`** · **★ 动作戏工艺（七槽因果链 · 接触三选一 · 动作量红线 · 受击五级 · 机位三判据 · 连续性八项）→ `references/fight-craft.md`** · **现实逻辑（跨层自洽）：光与影是否同向 · 人体重心与可达范围 · 空间地理与动线 · 因果链 · 时间与动作量的算术 · 材质与守恒 · 生理常识 · 接触支撑 · 声音的因果；九轴自查 + 高频矛盾对照表 → `references/real-world-logic.md`** |
 | 写有动作的镜头、周期动作选路径、运镜与景别纪律 | `references/motion-control.md` · **★ 演员走位与动作（让主体真的动起来）：根因诊断 · 动作分级 A–D · 位移四种写法（跨镜/机位代走/首尾帧/镜内连续）· 步频·摆幅·重心三量 · 症状→修法 · 平台实测六项 → `references/actor-movement.md`** · **★ 动作原理（动画十二法则 → 可执行写法）：十二条按"模型能不能执行"分三档 · 七条可写原理（预备/缓入缓出/弧线/跟随与重叠/次要动作/挤压拉伸/时机）· 动作句库 · 与"一个时间节点只放一个动作"的冲突合成 → `references/motion-principles.md`** · **★ 运镜板块（镜头版四相 / **段落版逐相位对应**：行数＝时间线相位数）→ `references/block-camera.md`** · **★ 运动参数层（ft/s↔m/s 换算 · **时间轴速度曲线**（起缓—承中—转快—收慢）· **每 4 秒至少 1 个运镜** · 焦点与手持的物理量 · **五种运动钩子** · 平台速度档位 · **★ §6·补 快门角与运动模糊：曝光时间＝快门角÷360°÷帧率（180°@24fps＝1/48s）· 只写移动主体的拖影、禁写"整帧运动模糊"）→ `references/motion-parameters.md`** |
 | 写光影与质感（写实向）· 材质光学 · 细节预算随景别 · 皮肤单一物理状态 | `references/tone-realism.md` |
 | **★ 人物像 AI（油亮 / 蜡像 / 高光错 / 褶皱假）：成因链 · 皱纹解剖依据 · T区U区反射差 · 六条可测判据 S1–S6 · 症状→根因→改哪句处方表 · 皮肤改动验证规程**（**诊断层**——拿到坏图从这里进） | **`references/skin-realism.md`** · 续册 `references/skin-realism-part2.md` |
@@ -293,6 +294,6 @@ metadata:
 | **出片之后：命名 / 归档 / 交付包** | `references/delivery-engineering.md`（**命名三原则 · 五状态词 · 六件交付 · 元数据七字段**） |
 | **镜头衔接 / 视觉呼应（切点 · 景别序列 · 呼应四种 · 镜头级情绪）** | `references/shot-linkage.md` |
 | **★ 分镜的"设计感"（280ms 地基 · **十个设计装置** · **直白→有设计四条改法** · **全片视觉母题三拍** · 案例五则）** | `references/shot-design.md`（**机检 `lib_doctor.py --design`**） |
-| **剪辑节奏 / 轴线（ASL · 节奏密度 · 180 度线 · 30 度原则）** | `references/editing-rhythm.md` |
+| **剪辑节奏 / 轴线（ASL · 节奏密度 · 180 度线 · 30 度原则）** | `references/editing-rhythm.md` · **★ 规划层时长预算（自然长度先于分段 · 上限不是目标 · 双时钟 · 反注水十二项）→ `references/timing-and-segmentation.md`** |
 | **多段拼成一条片：拼接点 / 定格相 / 重编码** | `references/cross-shot-interface.md`（**三接口 · 拼前四查 · 泊能定格 · 统一 fps 与像素格式**） |
 | **交付前查"AI 味" / 改完 skill 查退化 / 拆卷后查断链** | `scripts/ai_smell_check.py`（空话词表在 `prompt-ops.md`）+ `evals/scenarios.md` + `scripts/audit_prompt.py` + **`scripts/lib_health.py`（改布局 / 拆卷 / 增删册后必跑：悬空指针 · 学了没用上 · 跨册重复 · **行号引用越界 `refs`**）** |

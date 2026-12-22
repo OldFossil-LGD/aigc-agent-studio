@@ -17,34 +17,25 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import sys
-
-try:  # 可选视频后端：pip install aigc-agent-studio[video]
+try:
     import cv2
-except ImportError:  # 缺后端时模块仍可导入，只有入口拒绝运行
+except ImportError:  # optional media dependency
     cv2 = None
+try:
+    import numpy as np
+except ImportError:  # optional media dependency
+    np = None
+
+try:
+    from ._common import MissingOptionalDependency, format_timestamp as ts, require_modules
+except ImportError:
+    from _common import MissingOptionalDependency, format_timestamp as ts, require_modules
 
 
-VIDEO_BACKEND_HINT = "本功能需要视频后端：pip install aigc-agent-studio[video]"
-
-
-def _require_video_backend():
-    missing = [name for name, mod in (("cv2", cv2),) if mod is None]
-    if missing:
-        print("%s（缺 %s）" % (VIDEO_BACKEND_HINT, ", ".join(missing)), file=sys.stderr)
-        return False
-    return True
-
-
-
-def ts(seconds: float) -> str:
-    m, s = divmod(seconds, 60)
-    return f"{int(m):02d}:{s:05.2f}"
+_MEDIA_DEPS = (("opencv-python", cv2), ("numpy", np))
 
 
 def main() -> int:
-    if not _require_video_backend():
-        return 2
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
@@ -56,6 +47,7 @@ def main() -> int:
     ap.add_argument("--end", type=float, default=0.0, help="0 = to the end")
     ap.add_argument("--prefix", default="sheet")
     args = ap.parse_args()
+    require_modules(_MEDIA_DEPS)
 
     src = Path(args.video)
     out = Path(args.out)
@@ -109,7 +101,7 @@ def main() -> int:
 
 
 def _grid(tiles: list, cols: int, rows: int):
-    import numpy as np
+    require_modules(_MEDIA_DEPS)
 
     h = max(t.shape[0] for t in tiles)
     w = max(t.shape[1] for t in tiles)
@@ -129,4 +121,7 @@ def _grid(tiles: list, cols: int, rows: int):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except MissingOptionalDependency as exc:
+        raise SystemExit(str(exc))

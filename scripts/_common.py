@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
-"""门禁脚本的公共层（2026-09-15 新建 · 原四脚本；2026-09-16 增 `script_lint.py`，共五个）。
+"""脚本公共原语层（2026-09-15 新建；2026-12-19 扩展为统一 I/O 与摘要入口）。
 
-★ 本文件**只新增，不改动任何现有脚本**——这是"消除重复"的安全第一步：
-  先把四份各自实现过的公共动作**统一到一处**，再让脚本逐个改为 import 它（逐个验证，见文末《迁移清单》）。
+只放**无业务语义的公共原语**：读/写 UTF-8 文本与 JSON、错误行、稳定摘要、
+文件 SHA-256、代码围栏切分、数值/表格辅助。各入口脚本仍可独立执行：
+包内导入用相对导入，直接运行时回退到同目录导入。
 
-四脚本原本重复实现的东西（体检数据：4 文件 2548 行 / 51 函数）：
-    read        4 份   die  2 份（**签名与输出流不一致，属真缺陷**）
-    _run        4 份   代码块切分 3 份（**同名不同义，属最危险的重复**）
-    数值/区间解析 4 份  退出码常量 4 份
+纪律：同名同义的实现只保留这一份；迁移后必须保持既有退出码、输出格式和
+安全边界不变，并让目标脚本的 --self-test 通过数与迁移前一致。
 """
+import hashlib
 import io
+import json
 import os
 import sys
 import re
+import stat
 import tempfile
 import contextlib
 
@@ -26,9 +28,143 @@ RC_WARN = 4    # 结构没坏，但有 WARN 待人工定性
 
 # ---------- 读文件 ----------
 def read(path):
-    """按 UTF-8 读文本。四脚本原本各有一份完全相同的实现。"""
+    """按 UTF-8 读文本的单一实现。"""
     with io.open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def read_json(path):
+    """按 UTF-8 读 JSON 的单一实现。"""
+    with io.open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@contextlib.contextmanager
+def atomic_write_stream(path, mode="wb"):
+    """Yield a write handle whose completed content is atomically moved into place."""
+    if mode not in ("w", "wt", "wb"):
+        raise ValueError("atomic_write_stream supports write-only modes")
+    open_mode = mode
+    target = os.fspath(path)
+    parent = os.path.dirname(os.path.abspath(target)) or "."
+    if not os.path.isdir(parent):
+        os.makedirs(parent, exist_ok=True)
+    if os.path.exists(target) and not os.access(target, os.W_OK):
+        raise PermissionError("target is not writable: %s" % target)
+    try:
+        file_mode = stat.S_IMODE(os.stat(target).st_mode)
+    except OSError:
+        file_mode = None
+    tmp = None
+    fd = None
+    for _ in range(10):
+        # Short fixed-width basename: stays under the legacy Windows path limit even for deep output dirs.
+        candidate = os.path.join(parent, ".t%s" % os.urandom(4).hex())
+        try:
+            fd = os.open(candidate, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            tmp = candidate
+            break
+        except FileExistsError:
+            continue
+    if tmp is None:
+        raise OSError("cannot allocate a temporary file for %s" % target)
+    if open_mode == "wb":
+        handle = os.fdopen(fd, open_mode)
+    else:
+        handle = os.fdopen(fd, open_mode, encoding="utf-8", newline="\n")
+    replaced = False
+    try:
+        yield handle
+        handle.flush()
+        os.fsync(handle.fileno())
+        handle.close()
+        if file_mode is not None:
+            os.chmod(tmp, file_mode)
+        os.replace(tmp, target)
+        replaced = True
+    finally:
+        try:
+            handle.close()
+        except Exception:
+            pass
+        if not replaced:
+            try:
+                os.chmod(tmp, 0o600)
+            except OSError:
+                pass
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
+def _atomic_write(path, data):
+    """Atomically replace *path* with bytes *data*; preserve an existing mode."""
+    with atomic_write_stream(path, "wb") as handle:
+        handle.write(data)
+
+
+def write_text(path, text):
+    """原子写 UTF-8 文本；自动建立父目录，保留既有文件权限位。"""
+    _atomic_write(path, text.encode("utf-8"))
+
+
+def write_json(path, doc):
+    """原子写确定性 JSON（排序键、缩进 2、末尾 LF）。"""
+    payload = json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    _atomic_write(path, payload.encode("utf-8"))
+
+
+def write_bytes(path, data):
+    """原子写二进制数据；自动建立父目录。"""
+    _atomic_write(path, data)
+
+
+def wants_help(argv):
+    """Return True when a CLI argument list explicitly asks for help."""
+    return any(arg in ("-h", "--help") for arg in (argv or ()))
+
+
+class MissingOptionalDependency(ImportError):
+    """Raised when an optional dependency is needed at call time but is unavailable."""
+
+
+def require_modules(dependencies):
+    """Raise MissingOptionalDependency with an install hint when an entry is None."""
+    missing = [name for name, module in dependencies if module is None]
+    if missing:
+        raise MissingOptionalDependency(
+            "缺少可选依赖：%s；请运行 pip install %s（或 pip install -e '.[media]'）"
+            % ("、".join(missing), " ".join(missing)))
+
+
+def err(code, message, level="fail", **where):
+    """构造脚本通用的错误/诊断行；None 位置字段不写入。"""
+    row = {"code": code, "level": level, "message": message}
+    row.update({k: v for k, v in where.items() if v is not None})
+    return row
+
+
+def stable_digest(value):
+    """对 JSON 可序列化对象做确定性 SHA-256（排序键、紧凑分隔、拒绝 NaN）。"""
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def sha256_file(path):
+    """分块读取文件并返回 SHA-256；path 可为 str 或 pathlib.Path。"""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def format_timestamp(seconds):
+    """把秒数格式化为 `mm:ss.xx`（分镜联系表/字幕带共用）。"""
+    minutes, secs = divmod(seconds, 60)
+    return f"{int(minutes):02d}:{secs:05.2f}"
 
 
 # ---------- 报错退出（★ 这里修掉了一处真缺陷） ----------
@@ -110,12 +246,6 @@ def blocks_with_lineno(text):
 
 # ---------- 数值与区间解析 ----------
 NUM = r"\d+(?:\.\d+)?"
-RANGE_PATTERNS = [
-    # ★ 顺序有讲究：**`mm:ss` 必须排在"纯数字"之前**。
-    #   否则 `00:00-00:04` 会先被数字规则切成 `00-00`（**本层自测抓到的真边界缺陷**）。
-    re.compile(r"\d{1,2}:\d{2}\s*(?:[–—~-]|到|至)\s*\d{1,2}:\d{2}"),   # 00:00-00:04
-    re.compile(NUM + r"\s*(?:[–—~-]|到|至)\s*" + NUM),                 # 0.0–2.4 / 0-5 / 0到5
-]
 
 
 def to_float(s, default=None):
@@ -137,22 +267,6 @@ def to_seconds(s, default=None):
     return to_float(s, default)
 
 
-def first_range(line):
-    """取一行里第一个时间区间，返回 (起, 止, 原文) 或 None。"""
-    for pat in RANGE_PATTERNS:
-        m = pat.search(line or "")
-        if m:
-            raw = m.group(0)
-            nums = re.findall(NUM, raw)
-            if len(nums) == 2:
-                return to_seconds(nums[0]), to_seconds(nums[1]), raw
-            # mm:ss 形态
-            parts = re.findall(r"\d{1,2}:\d{2}", raw)
-            if len(parts) == 2:
-                return to_seconds(parts[0]), to_seconds(parts[1]), raw
-    return None
-
-
 # ---------- 表格行 ----------
 def cells(line):
     """把一行 Markdown 表格切成单元格（去首尾竖线与空白）。"""
@@ -160,27 +274,3 @@ def cells(line):
     if not s.startswith("|"):
         return []
     return [c.strip() for c in s.strip("|").split("|")]
-
-
-def col_index(header_cells, *keywords):
-    """在表头里找同时包含任一组关键词的列号——命中返回下标，否则 -1。"""
-    for i, h in enumerate(header_cells):
-        if any(k in h for k in keywords):
-            return i
-    return -1
-
-
-# ---------- 迁移清单（让脚本逐个改为 import 本模块） ----------
-MIGRATION = """
-按"影响面从小到大"逐个迁移，**每迁一个就跑一次自检，自检通过数必须与迁前完全一致**：
-
-| 顺序 | 脚本 | 行数 | 迁什么 | 验收判据 |
-|---|---|---|---|---|
-| 1 | `ai_smell_check.py` | 578 | `read` · `_run`→`run` · `split_blocks`→`blocks_with_flags` | 自检 **29 通过 / 0 失败**（迁前同） |
-| 2 | `storyboard_lint.py` | 589 | `read` · `_run`→`run` · `_split_blocks` | 自检 **17 / 0** |
-| 3 | `shotlist_lint.py` | 684 | `read` · `die`（★ 显式 `to_stderr=False` 保旧行为）· `_run`→`run` · `_cells`→`cells` · `_col`→`col_index` · `_to_float`→`to_float` · `_timeline_segments` | 自检 **12 / 0** |
-| 4 | `audit_prompt.py` | 697 | `read` · `die`（默认行为一致，可直接换）· `_run`→`run` · `_split_blocks`→`blocks_with_lineno` · `_to_seconds`→`to_seconds` · `_first_range`→`first_range` | 自检 **26 / 0** · 且 `index` 与 `blocks` 实跑输出不变 |
-
-**纪律**：① **一次只迁一个脚本**；② **自检数不变才算成功**（这是"功能行为一致"的硬证据）；
-③ 迁 `die` 时**保留旧输出流**（shotlist 走 stdout）——**统一签名不等于统一行为**，行为要显式保留。
-"""

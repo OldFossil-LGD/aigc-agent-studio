@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-from typing import Any
 
 VALID_TASK_TYPES = ("full_film", "prompt_only", "single_shot")
 EARLY_STOP_TASK_TYPES = ("prompt_only", "single_shot")

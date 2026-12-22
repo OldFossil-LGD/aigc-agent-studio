@@ -5,14 +5,13 @@
 > **读完回哪**：`references/production-compiler.md`（生产编译器全量用法）·
 > `references/run-sheet.md`（整片执行清单）· `references/governance-law.md`（产出前的不可跳项）。
 > **本文件是入口与边界说明**；长规则只引用、不复制（治理定律 L2）。
+> **新故事首轮先走前置确认**：新故事/新建/续集开新篇先按 `references/opening-confirm.md` 发确认卡并等回复；确认/免确认后再写 `intent-handoff` 走本入口。确认后默认先交时间总览预览（`references/preview-and-evidence.md`），再出完整稿；用户当前明确要求直接完整版时可依授权跳过预览。只润色/同故事返修/忠实转预览不重发确认卡。
 
 日期：2026-10-26 · 状态：阶段一 · 草稿可执行，正式交付须当前审阅证据
 
 ---
 
 ## 1. 真实入口
-
-先走 `references/grill-me.md` 站 0，记录原话已明确的内容，使用宿主原生提问补齐空白，形成契约和台账。Agent 据此写交接文档。常规编译传 `--grill <cic.json 或 grill.json>`，正式交付还须当前审阅证据。下面的 `--draft` 命令用于离线工程诊断，可省略 GrillMe，显式传入时仍会校验。
 
 ```powershell
 # 阶段一真实入口：意图交接文档 → 正本 → 可复制 Markdown
@@ -23,9 +22,7 @@ python scripts/compile_intent_delivery.py <intent_handoff.json> --out out/ --dra
 `intent-handoff/v1` 文档（模板见 `samples/papercut_empty_shot_intent.json`），
 再交给上面的脚本做结构化交接、校验与转换。默认仅草稿；正式交付所需的全领域考虑、相关原文全读、当前任务与产物绑定证据，以及 --review / --capture-root / --session 接口，以 `references/delivery-review.md` 为准。没有有效证据时去掉 --draft 会非零退出，不得以工程 PASS 充当正式创作交付。
 
-**一次运行出两件，用户不用选**（2026-10-31）：13_Draft_Prompt 号文件 是受语义复核约束的交付正文；
-15_Canonical_Prompt 号文件 是统一 12 块标准视图（`block-spec.md` 的块序，逐块标"已填 / 未给"）。
-两件同源同正本，13 不许当 12 块用，15 不许手改。样例：`samples/one_sentence_intent.json`（一句话单镜）。
+13 号文件承载实际交付正文，15 号文件按 `block-spec.md` 展示 12 块。两件从同一批 04 正本派生。需要标准排版时可用 `--canonical-13`，草稿和终稿沿用同一排版，终稿仍单独验收。占位内容标未给，局部缺项单列，填写统计不能证明镜头可拍或表演有效。样例见 `samples/one_sentence_intent.json`。
 
 **分工**（`scripts/intent_handoff.py` 开头写明了为什么这样分）：
 
@@ -84,7 +81,8 @@ rendered/*.md                     旧渲染器产出的分角色提示词
 12_intent_delivery_package.json   约束兑现证据 + 停止点 + 声明边界
 13_Draft_Prompt.md                默认草稿（不是正式交付）
 13_Final_Prompt.md                仅当前审阅证据有效且独立约束验收通过时产生
-14_delivery_verification.json     独立语义验收结果
+14_delivery_verification.json     独立语义验收结果、所查正文名与编译时的实际文件哈希
+15_Canonical_Prompt.md            由 04 派生的标准视图
 ```
 
 `prompt_only` **停在图规划与 Prompt Package**：不产生 `05_platform_execution_plan.json`、
@@ -97,7 +95,9 @@ rendered/*.md                     旧渲染器产出的分角色提示词
 ## 4. 独立验收（不信自报状态）
 
 ```powershell
-python scripts/verify_delivery_semantics.py --intent <intent.json> --out out/
+python scripts/verify_delivery_semantics.py --intent intent.json --out out/
+# 核草稿时显式给文件名。仅核包的结果不涵盖可复制正文。
+python scripts/verify_delivery_semantics.py --intent intent.json --out out/ --markdown out/13_Draft_Prompt.md
 # 退出码：0 PASS · 1 FAIL/UNVERIFIED · 2 用法错误
 ```
 
@@ -115,6 +115,19 @@ python scripts/verify_delivery_semantics.py --intent <intent.json> --out out/
 路由表取自 `scripts/compile_prompt_packages.py` 的 `CONSTRAINT_DELIVERY_BY_KIND`。
 **该表加载失败会直接报错，不会退化成空表**——空表会让所有约束"无消费角色"，
 一次判定都不发生，却看起来跑过了。
+
+### 重跑与二次交付
+
+同目录重跑前保留旧终稿和报告。只认本次 12 号清单与 14 号 `checked_markdown`、`verified_artifacts_sha256` 指向的版本，核对实际字节。失败或中断时不使用目录中残留的旧 PASS。未知来源的同名终稿需保留，改用独立输出目录。平台提交稿、网页复制值、导出 TXT 与本地稿分别记录，缺少提交记录时只能确认本地稿。
+
+对已绑定制作记录的标准稿，额外核对 03 保存的源包、04 正本和从本批正本重建的逐镜正文及顺序。旧版多出来的动作也须拦截。合法同义词可用于表达要求，改动已绑定的交付稿时应回正本重编，确保本批各份文件一致。直接指定 `--markdown` 可分别核对 13 与 15。
+
+合并前读 `segmented-shot.md` 判断能否同条完成，按剧本独立建立审阅清单。把总时长写在首行，把切点和各段时长留在排镜表。核对每次取景的目的、边界、人物视线和听说关系，逐项检查精确口型、跨场、动作负荷和前后状态。需拆开的风险未解决时保留草稿。
+
+1. 用独立审过的源文件记录哈希，按 `scripts/check_merged_delivery.py` 文件头填写清单。每份 TXT 记录 `duration_sec`，每段的 `views` 与 `view_evidence` 一一对应。每个取景给唯一原文起点和本取景必含原文。可见人脸按先后给出引发表演的线索、看得见的变化、停在什么状态。无可见脸时写明 `no_face` 的实际理由。
+2. 对实际导出的 TXT 或 ZIP 执行 `python scripts/check_merged_delivery.py 交付包.zip 审阅清单.json --require-views`。清单保存在包外，不能从待验包反推。网页版另实测各复制按钮，文档另核正文，再记录这些文件的哈希。
+3. 按 `segmented-shot.md` §四核算段数。严格检查模式要求每段平均至少 2 秒。段落与取景分开计算。遇到“取景换到”等明确的换景词，前后各自提供取景证据，静音、画外音也一样。人物的反应不能借自下一取景。
+4. TEXT_MATCH_ONLY 只核对声明的文字、位置与顺序。仍需独立判断每段因果是否成立、听者嘴是否应动、对白和动作是否挤在一起。重新剪短、排序或改版后，旧审阅结论失效。
 
 ## 5. 反例（验收必须能抓住的）
 

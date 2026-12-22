@@ -2,16 +2,16 @@
 
 ## T-P0-01｜video→video 引用边 NameError
 
-修复前的测试结果如下。
+**修复前证据**（先失败后通过）：
 
 ```text
 python -m unittest tests.test_graph_video_reference_actions
 NameError: name 'sa' is not defined  （4 errors）
 ```
 
-根因是`graph_plan_lint.py` 的 `check_edges()` 在 video→video `reference` 分支使用未定义变量 `sa`。
+**根因**：`graph_plan_lint.py` 的 `check_edges()` 在 video→video `reference` 分支使用未定义变量 `sa`。
 
-修复时新增 `_video_action(node)`，从 `action / task_action / op / operation` 以及
+**修复**：新增 `_video_action(node)`，从 `action / task_action / op / operation` 以及
 `params / settings / model_config / overlay / meta` 中提取三态：
 
 - `video_generate` → `FAIL / EDGE_V2V_REF_FORBIDDEN`（生成物不得进下游引用槽位）
@@ -20,13 +20,13 @@ NameError: name 'sa' is not defined  （4 errors）
 
 端点缺失仍走 `EDGE_DANGLING`，不再抛异常；非引用边行为不变（`EDGE_V2V_NONREF`）。
 
-修复后 6/6 通过；`graph_plan_lint.py --self-test` 仍通过。
+**修复后**：6/6 通过；`graph_plan_lint.py --self-test` 仍通过。
 
 ## T-P0-02｜逻辑 ID → LibTV 名称碰撞
 
-修复前，`shot__a` 与 `shot_a` 编译成同名 `shot_a`（测试断言 `3 != 2`）。
+**修复前证据**：`shot__a` 与 `shot_a` 编译成同名 `shot_a`（测试断言 `3 != 2`）。
 
-修复包含以下改动。
+**修复**：
 
 - 新增 `_platform_base()` 与 `build_binding_map()`：基名相同的 ID **全部**加 `_<sha1(逻辑ID)[:6]>` 后缀（不做先来后到）；后缀仍撞则加长哈希；映射确定性可复现。
 - `node_create` 增加 `logical_node_id`；输出增加 `binding_map`。

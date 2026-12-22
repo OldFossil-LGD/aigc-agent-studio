@@ -453,6 +453,341 @@ def _contract_coverage_failures(contract, assets, graph):
     return failures
 
 
+def _as_list(value: Any) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _as_dict(value: Any) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _production_role_failures(
+    assets: dict[str, Any],
+    graph: dict[str, Any],
+    prompts: list[dict[str, Any]],
+    out_degree: dict[str, int],
+    in_degree: dict[str, int],
+    terminal_roles: set[str],
+) -> list[dict[str, Any]]:
+    """Check asset iteration/linking and prompt-package obligations for production plans."""
+    failures: list[dict[str, Any]] = []
+    for asset in _as_list(assets.get("assets")):
+        if not isinstance(asset, dict):
+            continue
+        if asset.get("requires_iteration") and not asset.get("exemption_reason"):
+            entity_id = asset.get("id")
+            chain = next(
+                (c for c in _as_list(assets.get("iteration_chains"))
+                 if isinstance(c, dict) and c.get("entity_id") == entity_id),
+                None,
+            )
+            if not isinstance(chain, dict) or len(_as_list(chain.get("edges"))) < 2:
+                failures.append(
+                    {
+                        "code": "MISSING_ASSET_ITERATION",
+                        "entity_id": entity_id,
+                        "message": "reused/stateful asset must have an anchor->refine_a->refine_b chain or explicit exemption.",
+                    }
+                )
+    asset_ids = {asset.get("id") for asset in _as_list(assets.get("assets"))
+                 if isinstance(asset, dict) and asset.get("active", True) and isinstance(asset.get("id"), str)}
+    asset_outgoing: dict[str, int] = defaultdict(int)
+    for edge in _as_list(graph.get("edges")):
+        if not isinstance(edge, dict):
+            continue
+        source = edge.get("source") or ""
+        for asset_id in asset_ids:
+            if source.startswith(f"{asset_id}__asset_"):
+                asset_outgoing[asset_id] += 1
+    for asset_id in sorted(asset_ids):
+        if asset_outgoing.get(asset_id, 0) == 0:
+            failures.append(
+                {
+                    "code": "MISSING_ASSET_TO_SHOT_LINK",
+                    "entity_id": asset_id,
+                    "message": "asset chain must link into shot candidate/reference nodes.",
+                }
+            )
+    for node in _as_list(graph.get("nodes")):
+        if not isinstance(node, dict):
+            continue
+        role = node.get("role")
+        if role in terminal_roles or node.get("node_type") == "group":
+            continue
+        node_id = node.get("id")
+        if out_degree.get(node_id, 0) == 0:
+            failures.append(
+                {
+                    "code": "LINK_NO_DOWNSTREAM",
+                    "node_id": node_id,
+                    "role": role,
+                    "message": "non-terminal node must continue into downstream nodes.",
+                }
+            )
+        if in_degree.get(node_id, 0) == 0 and out_degree.get(node_id, 0) == 0:
+            failures.append(
+                {"code": "LINK_ISOLATED", "node_id": node_id, "role": role}
+            )
+
+    prompt_by_node = {p.get("node_id"): p for p in prompts if isinstance(p, dict)}
+    for node in _as_list(graph.get("nodes")):
+        if not isinstance(node, dict):
+            continue
+        role = node.get("role")
+        if role not in REQUIRED_SHOT_ROLES and role not in PROMPT_REQUIRED_BLOCKS:
+            continue
+        package = prompt_by_node.get(node.get("id"))
+        if not package:
+            failures.append({"code": "MISSING_PROMPT_PACKAGE", "node_id": node.get("id")})
+            continue
+        if package.get("missing_blocks"):
+            failures.append(
+                {
+                    "code": "PROMPT_BLOCKS_MISSING",
+                    "node_id": node.get("id"),
+                    "missing": package["missing_blocks"],
+                }
+            )
+        required = PROMPT_REQUIRED_BLOCKS.get(role, [])
+        blocks = _as_dict(package.get("blocks"))
+        empty_blocks = [
+            name for name in required if name not in blocks or not _prompt_block_has_content(blocks.get(name))
+        ]
+        if empty_blocks:
+            failures.append(
+                {
+                    "code": "PROMPT_BLOCK_EMPTY",
+                    "node_id": node.get("id"),
+                    "missing": empty_blocks,
+                }
+            )
+        if package.get("unresolved"):
+            failures.append(
+                {
+                    "code": "PROMPT_UNRESOLVED",
+                    "node_id": node.get("id"),
+                    "unresolved": package["unresolved"],
+                }
+            )
+        if package.get("status") != "READY":
+            failures.append(
+                {
+                    "code": "PROMPT_NOT_READY",
+                    "node_id": node.get("id"),
+                    "status": package.get("status"),
+                }
+            )
+        if package.get("status") == "READY" and (
+            package.get("missing_blocks") or package.get("unresolved") or empty_blocks
+        ):
+            failures.append(
+                {
+                    "code": "PROMPT_STATUS_INCONSISTENT",
+                    "node_id": node.get("id"),
+                }
+            )
+    return failures
+
+
+def _timing_and_ratio_failures(
+    contract: dict[str, Any],
+    graph: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Check shot/project durations, timing projections and node-level settings."""
+    failures: list[dict[str, Any]] = []
+    total_duration = contract.get("duration_sec")
+    if isinstance(total_duration, bool) or not isinstance(total_duration, (int, float)) or not math.isfinite(total_duration) or total_duration <= 0:
+        failures.append({"code": "INVALID_DURATION", "value": total_duration})
+    contract_shots = _as_list(contract.get("shots"))
+    if any(isinstance(s, dict) and s.get("duration_sec") is None for s in contract_shots):
+        failures.append({"code": "SHOT_DURATION_MISSING"})
+    for s in contract_shots:
+        if not isinstance(s, dict):
+            continue
+        dur = s.get("duration_sec")
+        if dur is None:
+            continue
+        if isinstance(dur, bool) or not isinstance(dur, (int, float)) or not math.isfinite(dur) or dur <= 0:
+            failures.append({"code": "INVALID_SHOT_DURATION", "shot_id": s.get("id"), "value": dur})
+    authoritative_timing = {}
+    separate_timing_by_shot = {}
+    for s in contract_shots:
+        if not isinstance(s, dict):
+            continue
+        shot_id = s.get("id")
+        key = str(shot_id) if shot_id is not None else None
+        try:
+            timing = resolve_shot_timing(s)
+        except (ValueError, TypeError):
+            failures.append({"code": "INVALID_SHOT_TIMING", "shot_id": shot_id})
+            continue
+        if key is not None:
+            authoritative_timing[key] = timing
+            separate_timing_by_shot[key] = bool(
+                timing.get("duration_sec") is not None
+                and (
+                    timing.get("generation_duration_sec") != timing.get("duration_sec")
+                    or timing.get("cut_range")
+                    != {"start_sec": 0, "end_sec": timing.get("duration_sec")}
+                )
+            )
+    shot_durations = [s.get("duration_sec") for s in contract_shots if isinstance(s, dict) and s.get("duration_sec") is not None]
+    if total_duration is not None and shot_durations and len(shot_durations) == len(contract_shots):
+        shot_sum = sum(float(x) for x in shot_durations)
+        if abs(shot_sum - float(total_duration)) > 1e-6:
+            failures.append(
+                {
+                    "code": "DURATION_TOTAL_MISMATCH",
+                    "project_duration": total_duration,
+                    "shot_duration_sum": shot_sum,
+                }
+            )
+    graph_shots = _as_list(graph.get("shots"))
+    if any(isinstance(s, dict) and s.get("duration_sec") is None for s in graph_shots):
+        failures.append({"code": "SHOT_DURATION_MISSING"})
+    for s in graph_shots:
+        if not isinstance(s, dict):
+            continue
+        dur = s.get("duration_sec")
+        if dur is None:
+            continue
+        if isinstance(dur, bool) or not isinstance(dur, (int, float)) or not math.isfinite(dur) or dur <= 0:
+            failures.append({"code": "INVALID_SHOT_DURATION", "shot_id": s.get("id"), "value": dur})
+    graph_durations = [s.get("duration_sec") for s in graph_shots if isinstance(s, dict) and s.get("duration_sec") is not None]
+    if total_duration is not None and graph_durations and len(graph_durations) == len(graph_shots):
+        graph_sum = sum(float(x) for x in graph_durations)
+        if abs(graph_sum - float(total_duration)) > 1e-6:
+            failures.append(
+                {
+                    "code": "DURATION_TOTAL_MISMATCH",
+                    "project_duration": total_duration,
+                    "shot_duration_sum": graph_sum,
+                }
+            )
+
+    for s in graph_shots:
+        if not isinstance(s, dict):
+            continue
+        shot_id = s.get("id")
+        key = str(shot_id) if shot_id is not None else None
+        auth = authoritative_timing.get(key) if key is not None else None
+        required = separate_timing_by_shot.get(key, False) if key is not None else False
+        timing = s.get("shot_timing")
+        if timing is None:
+            if required:
+                failures.append({"code": "MISSING_SHOT_TIMING", "shot_id": shot_id})
+            continue
+        try:
+            resolved = resolve_shot_timing(timing if isinstance(timing, dict) else {})
+        except (ValueError, TypeError):
+            failures.append({"code": "INVALID_SHOT_TIMING", "shot_id": shot_id})
+            continue
+        if auth is not None and resolved != auth:
+            failures.append(
+                {
+                    "code": "SHOT_TIMING_MISMATCH",
+                    "shot_id": shot_id,
+                    "expected": auth,
+                    "actual": resolved,
+                }
+            )
+    shot_duration_by_id = {
+        str(s.get("id")): s.get("duration_sec")
+        for s in contract_shots
+        if isinstance(s, dict) and s.get("id") is not None
+    }
+    aspect_ratio = contract.get("aspect_ratio")
+    for node in _as_list(graph.get("nodes")):
+        if not isinstance(node, dict) or node.get("node_type") != "video":
+            continue
+        settings = _as_dict(node.get("settings"))
+        shot_id = node.get("shot_id")
+        if "duration" in settings:
+            dur_val = settings.get("duration")
+            if isinstance(dur_val, bool) or not isinstance(dur_val, (int, float)) or not math.isfinite(dur_val) or dur_val <= 0:
+                failures.append({"code": "DURATION_MISMATCH", "node_id": node.get("id"), "expected": None, "actual": dur_val})
+        shot_dur = shot_duration_by_id.get(str(shot_id)) if shot_id is not None else None
+        auth_timing = authoritative_timing.get(str(shot_id)) if shot_id is not None else None
+        if node.get("role") == "video_candidate":
+            expected_dur = auth_timing.get("generation_duration_sec") if isinstance(auth_timing, dict) else None
+        else:
+            expected_dur = shot_dur
+        if "duration" in settings and expected_dur is not None:
+            try:
+                if abs(float(settings.get("duration")) - float(expected_dur)) > 1e-6:
+                    failures.append(
+                        {
+                            "code": "DURATION_MISMATCH",
+                            "node_id": node.get("id"),
+                            "expected": expected_dur,
+                            "actual": settings.get("duration"),
+                        }
+                    )
+            except (TypeError, ValueError):
+                failures.append(
+                    {
+                        "code": "DURATION_MISMATCH",
+                        "node_id": node.get("id"),
+                        "expected": expected_dur,
+                        "actual": settings.get("duration"),
+                    }
+                )
+        if node.get("node_type") == "video" and node.get("role") == "video_candidate":
+            required_timing = separate_timing_by_shot.get(str(shot_id), False) if shot_id is not None else False
+            node_timing = node.get("shot_timing")
+            if node_timing is None:
+                if required_timing:
+                    failures.append(
+                        {
+                            "code": "MISSING_SHOT_TIMING",
+                            "node_id": node.get("id"),
+                            "shot_id": shot_id,
+                        }
+                    )
+            else:
+                try:
+                    resolved_timing = resolve_shot_timing(node_timing if isinstance(node_timing, dict) else {})
+                except (ValueError, TypeError):
+                    failures.append(
+                        {
+                            "code": "INVALID_SHOT_TIMING",
+                            "node_id": node.get("id"),
+                            "shot_id": shot_id,
+                        }
+                    )
+                    resolved_timing = None
+                if resolved_timing is not None and auth_timing is not None and resolved_timing != auth_timing:
+                    failures.append(
+                        {
+                            "code": "SHOT_TIMING_MISMATCH",
+                            "node_id": node.get("id"),
+                            "shot_id": shot_id,
+                            "expected": auth_timing,
+                            "actual": resolved_timing,
+                        }
+                    )
+            if "duration" not in settings and required_timing:
+                failures.append(
+                    {
+                        "code": "DURATION_MISMATCH",
+                        "node_id": node.get("id"),
+                        "expected": expected_dur,
+                        "actual": None,
+                    }
+                )
+        if "ratio" in settings and aspect_ratio is not None:
+            if settings.get("ratio") != aspect_ratio:
+                failures.append(
+                    {
+                        "code": "RATIO_MISMATCH",
+                        "node_id": node.get("id"),
+                        "expected": aspect_ratio,
+                        "actual": settings.get("ratio"),
+                    }
+                )
+    return failures
+
+
 def evaluate(
     contract: dict[str, Any],
     assets: dict[str, Any],
@@ -497,10 +832,11 @@ def evaluate(
                     "message": "mirror 必须给出 source_graph_path，否则无从建立也不无从核验 source_node_id 血缘。",
                 }
             )
-        mirror_nodes = graph.get("nodes") or []
+        mirror_nodes = _as_list(graph.get("nodes"))
         if not mirror_nodes:
             failures.append({"code": "MIRROR_GRAPH_EMPTY"})
-        unlinked = [node.get("id") for node in mirror_nodes if not node.get("source_node_id")]
+        unlinked = [node.get("id") for node in mirror_nodes
+                    if isinstance(node, dict) and not node.get("source_node_id")]
         if unlinked:
             failures.append(
                 {
@@ -568,10 +904,45 @@ def evaluate(
 
     out_degree: dict[str, int] = defaultdict(int)
     in_degree: dict[str, int] = defaultdict(int)
-    for edge in graph.get("edges") or []:
-        out_degree[edge.get("source")] += 1
-        in_degree[edge.get("target")] += 1
-    existing_terminal_roles = set((graph.get("policy") or {}).get("link_grammar", {}).get("terminal_nodes", ["final_composite", "qa"]))
+    for edge in _as_list(graph.get("edges")):
+        if isinstance(edge, dict):
+            out_degree[edge.get("source")] += 1
+            in_degree[edge.get("target")] += 1
+    default_terminal_nodes = ["final_composite", "qa"]
+    raw_policy = graph.get("policy")
+    if raw_policy is None:
+        policy = {}
+    elif isinstance(raw_policy, dict):
+        policy = raw_policy
+    else:
+        policy = {}
+        failures.append({"code": "INVALID_LINK_GRAMMAR",
+                         "message": "graph.policy must be an object."})
+    if "link_grammar" not in policy:
+        grammar = {}
+    elif isinstance(policy["link_grammar"], dict):
+        grammar = policy["link_grammar"]
+    else:
+        grammar = {}
+        failures.append({"code": "INVALID_LINK_GRAMMAR",
+                         "message": "graph.policy.link_grammar must be an object."})
+    if "terminal_nodes" not in grammar:
+        terminal_nodes = default_terminal_nodes
+    else:
+        raw_terminal_nodes = grammar["terminal_nodes"]
+        valid_terminal_nodes = (
+            isinstance(raw_terminal_nodes, (list, tuple, set))
+            and all(isinstance(item, str) and item.strip() for item in raw_terminal_nodes)
+        )
+        if valid_terminal_nodes:
+            terminal_nodes = raw_terminal_nodes
+        else:
+            terminal_nodes = default_terminal_nodes
+            failures.append({
+                "code": "INVALID_TERMINAL_NODES",
+                "message": "policy.link_grammar.terminal_nodes must be a list of non-empty strings.",
+            })
+    existing_terminal_roles = set(terminal_nodes)
     terminal_roles = task_terminal_roles(contract, existing_terminal_roles)
 
     if deliverable == MIRROR_DELIVERABLE:
@@ -589,307 +960,21 @@ def evaluate(
             }
         )
     else:
-        for asset in assets.get("assets") or []:
-            if not isinstance(asset, dict):
-                continue
-            if asset.get("requires_iteration") and not asset.get("exemption_reason"):
-                entity_id = asset.get("id")
-                chain = next(
-                    (c for c in assets.get("iteration_chains") or [] if c.get("entity_id") == entity_id),
-                    None,
-                )
-                if not chain or len(chain.get("edges") or []) < 2:
-                    failures.append(
-                        {
-                            "code": "MISSING_ASSET_ITERATION",
-                            "entity_id": entity_id,
-                            "message": "reused/stateful asset must have an anchor->refine_a->refine_b chain or explicit exemption.",
-                        }
-                    )
-        asset_ids = {asset.get("id") for asset in assets.get("assets") or [] if isinstance(asset, dict) and asset.get("active", True)}
-        asset_outgoing: dict[str, int] = defaultdict(int)
-        for edge in graph.get("edges") or []:
-            source = edge.get("source") or ""
-            for asset_id in asset_ids:
-                if source.startswith(f"{asset_id}__asset_"):
-                    asset_outgoing[asset_id] += 1
-        for asset_id in asset_ids:
-            if asset_outgoing.get(asset_id, 0) == 0:
-                failures.append(
-                    {
-                        "code": "MISSING_ASSET_TO_SHOT_LINK",
-                        "entity_id": asset_id,
-                        "message": "asset chain must link into shot candidate/reference nodes.",
-                    }
-                )
-        for node in graph.get("nodes") or []:
-            role = node.get("role")
-            if role in terminal_roles or node.get("node_type") == "group":
-                continue
-            node_id = node.get("id")
-            if out_degree.get(node_id, 0) == 0:
-                failures.append(
-                    {
-                        "code": "LINK_NO_DOWNSTREAM",
-                        "node_id": node_id,
-                        "role": role,
-                        "message": "non-terminal node must continue into downstream nodes.",
-                    }
-                )
-            if in_degree.get(node_id, 0) == 0 and out_degree.get(node_id, 0) == 0:
-                failures.append(
-                    {"code": "LINK_ISOLATED", "node_id": node_id, "role": role}
-                )
-
-        prompt_by_node = {p.get("node_id"): p for p in prompts}
-        for node in graph.get("nodes") or []:
-            role = node.get("role")
-            if role not in REQUIRED_SHOT_ROLES and role not in PROMPT_REQUIRED_BLOCKS:
-                continue
-            package = prompt_by_node.get(node.get("id"))
-            if not package:
-                failures.append({"code": "MISSING_PROMPT_PACKAGE", "node_id": node.get("id")})
-                continue
-            if package.get("missing_blocks"):
-                failures.append(
-                    {
-                        "code": "PROMPT_BLOCKS_MISSING",
-                        "node_id": node.get("id"),
-                        "missing": package["missing_blocks"],
-                    }
-                )
-            required = PROMPT_REQUIRED_BLOCKS.get(role, [])
-            blocks = package.get("blocks") or {}
-            empty_blocks = [
-                name for name in required if name not in blocks or not _prompt_block_has_content(blocks.get(name))
-            ]
-            if empty_blocks:
-                failures.append(
-                    {
-                        "code": "PROMPT_BLOCK_EMPTY",
-                        "node_id": node.get("id"),
-                        "missing": empty_blocks,
-                    }
-                )
-            if package.get("unresolved"):
-                failures.append(
-                    {
-                        "code": "PROMPT_UNRESOLVED",
-                        "node_id": node.get("id"),
-                        "unresolved": package["unresolved"],
-                    }
-                )
-            if package.get("status") != "READY":
-                failures.append(
-                    {
-                        "code": "PROMPT_NOT_READY",
-                        "node_id": node.get("id"),
-                        "status": package.get("status"),
-                    }
-                )
-            if package.get("status") == "READY" and (
-                package.get("missing_blocks") or package.get("unresolved") or empty_blocks
-            ):
-                failures.append(
-                    {
-                        "code": "PROMPT_STATUS_INCONSISTENT",
-                        "node_id": node.get("id"),
-                    }
-                )
+        failures.extend(_production_role_failures(
+            assets, graph, prompts, out_degree, in_degree, terminal_roles))
 
     if deliverable != MIRROR_DELIVERABLE:
         # Duration and cross-layer consistency checks.
-        total_duration = contract.get("duration_sec")
-        if isinstance(total_duration, bool) or not isinstance(total_duration, (int, float)) or not math.isfinite(total_duration) or total_duration <= 0:
-            failures.append({"code": "INVALID_DURATION", "value": total_duration})
-        contract_shots = contract.get("shots") or []
-        if any(isinstance(s, dict) and s.get("duration_sec") is None for s in contract_shots):
-            failures.append({"code": "SHOT_DURATION_MISSING"})
-        for s in contract_shots:
-            if not isinstance(s, dict):
-                continue
-            dur = s.get("duration_sec")
-            if dur is None:
-                continue
-            if isinstance(dur, bool) or not isinstance(dur, (int, float)) or not math.isfinite(dur) or dur <= 0:
-                failures.append({"code": "INVALID_SHOT_DURATION", "shot_id": s.get("id"), "value": dur})
-        authoritative_timing = {}
-        separate_timing_by_shot = {}
-        for s in contract_shots:
-            if not isinstance(s, dict):
-                continue
-            shot_id = s.get("id")
-            key = str(shot_id) if shot_id is not None else None
-            try:
-                timing = resolve_shot_timing(s)
-            except (ValueError, TypeError):
-                failures.append({"code": "INVALID_SHOT_TIMING", "shot_id": shot_id})
-                continue
-            if key is not None:
-                authoritative_timing[key] = timing
-                separate_timing_by_shot[key] = bool(
-                    timing.get("duration_sec") is not None
-                    and (
-                        timing.get("generation_duration_sec") != timing.get("duration_sec")
-                        or timing.get("cut_range")
-                        != {"start_sec": 0, "end_sec": timing.get("duration_sec")}
-                    )
-                )
-        shot_durations = [s.get("duration_sec") for s in contract_shots if isinstance(s, dict) and s.get("duration_sec") is not None]
-        if total_duration is not None and shot_durations and len(shot_durations) == len(contract_shots):
-            shot_sum = sum(float(x) for x in shot_durations)
-            if abs(shot_sum - float(total_duration)) > 1e-6:
-                failures.append(
-                    {
-                        "code": "DURATION_TOTAL_MISMATCH",
-                        "project_duration": total_duration,
-                        "shot_duration_sum": shot_sum,
-                    }
-                )
-        graph_shots = graph.get("shots") or []
-        if any(isinstance(s, dict) and s.get("duration_sec") is None for s in graph_shots):
-            failures.append({"code": "SHOT_DURATION_MISSING"})
-        for s in graph_shots:
-            if not isinstance(s, dict):
-                continue
-            dur = s.get("duration_sec")
-            if dur is None:
-                continue
-            if isinstance(dur, bool) or not isinstance(dur, (int, float)) or not math.isfinite(dur) or dur <= 0:
-                failures.append({"code": "INVALID_SHOT_DURATION", "shot_id": s.get("id"), "value": dur})
-        graph_durations = [s.get("duration_sec") for s in graph_shots if isinstance(s, dict) and s.get("duration_sec") is not None]
-        if total_duration is not None and graph_durations and len(graph_durations) == len(graph_shots):
-            graph_sum = sum(float(x) for x in graph_durations)
-            if abs(graph_sum - float(total_duration)) > 1e-6:
-                failures.append(
-                    {
-                        "code": "DURATION_TOTAL_MISMATCH",
-                        "project_duration": total_duration,
-                        "shot_duration_sum": graph_sum,
-                    }
-                )
-
-        for s in graph_shots:
-            if not isinstance(s, dict):
-                continue
-            shot_id = s.get("id")
-            key = str(shot_id) if shot_id is not None else None
-            auth = authoritative_timing.get(key) if key is not None else None
-            required = separate_timing_by_shot.get(key, False) if key is not None else False
-            timing = s.get("shot_timing")
-            if timing is None:
-                if required:
-                    failures.append({"code": "MISSING_SHOT_TIMING", "shot_id": shot_id})
-                continue
-            try:
-                resolved = resolve_shot_timing(timing if isinstance(timing, dict) else {})
-            except (ValueError, TypeError):
-                failures.append({"code": "INVALID_SHOT_TIMING", "shot_id": shot_id})
-                continue
-            if auth is not None and resolved != auth:
-                failures.append(
-                    {
-                        "code": "SHOT_TIMING_MISMATCH",
-                        "shot_id": shot_id,
-                        "expected": auth,
-                        "actual": resolved,
-                    }
-                )
-        shot_duration_by_id = {
-            str(s.get("id")): s.get("duration_sec")
-            for s in contract_shots
-            if isinstance(s, dict) and s.get("id") is not None
-        }
-        aspect_ratio = contract.get("aspect_ratio")
-        for node in graph.get("nodes") or []:
-            if node.get("node_type") != "video":
-                continue
-            settings = node.get("settings") or {}
-            shot_id = node.get("shot_id")
-            if "duration" in settings:
-                dur_val = settings.get("duration")
-                if isinstance(dur_val, bool) or not isinstance(dur_val, (int, float)) or not math.isfinite(dur_val) or dur_val <= 0:
-                    failures.append({"code": "DURATION_MISMATCH", "node_id": node.get("id"), "expected": None, "actual": dur_val})
-            shot_dur = shot_duration_by_id.get(str(shot_id)) if shot_id is not None else None
-            auth_timing = authoritative_timing.get(str(shot_id)) if shot_id is not None else None
-            if node.get("role") == "video_candidate":
-                expected_dur = auth_timing.get("generation_duration_sec") if isinstance(auth_timing, dict) else None
-            else:
-                expected_dur = shot_dur
-            if "duration" in settings and expected_dur is not None:
-                try:
-                    if abs(float(settings.get("duration")) - float(expected_dur)) > 1e-6:
-                        failures.append(
-                            {
-                                "code": "DURATION_MISMATCH",
-                                "node_id": node.get("id"),
-                                "expected": expected_dur,
-                                "actual": settings.get("duration"),
-                            }
-                        )
-                except (TypeError, ValueError):
-                    failures.append(
-                        {
-                            "code": "DURATION_MISMATCH",
-                            "node_id": node.get("id"),
-                            "expected": expected_dur,
-                            "actual": settings.get("duration"),
-                        }
-                    )
-            if node.get("node_type") == "video" and node.get("role") == "video_candidate":
-                required_timing = separate_timing_by_shot.get(str(shot_id), False) if shot_id is not None else False
-                node_timing = node.get("shot_timing")
-                if node_timing is None:
-                    if required_timing:
-                        failures.append(
-                            {
-                                "code": "MISSING_SHOT_TIMING",
-                                "node_id": node.get("id"),
-                                "shot_id": shot_id,
-                            }
-                        )
-                else:
-                    try:
-                        resolved_timing = resolve_shot_timing(node_timing if isinstance(node_timing, dict) else {})
-                    except (ValueError, TypeError):
-                        failures.append(
-                            {
-                                "code": "INVALID_SHOT_TIMING",
-                                "node_id": node.get("id"),
-                                "shot_id": shot_id,
-                            }
-                        )
-                        resolved_timing = None
-                    if resolved_timing is not None and auth_timing is not None and resolved_timing != auth_timing:
-                        failures.append(
-                            {
-                                "code": "SHOT_TIMING_MISMATCH",
-                                "node_id": node.get("id"),
-                                "shot_id": shot_id,
-                                "expected": auth_timing,
-                                "actual": resolved_timing,
-                            }
-                        )
-                if "duration" not in settings and required_timing:
-                    failures.append(
-                        {
-                            "code": "DURATION_MISMATCH",
-                            "node_id": node.get("id"),
-                            "expected": expected_dur,
-                            "actual": None,
-                        }
-                    )
-            if "ratio" in settings and aspect_ratio is not None:
-                if settings.get("ratio") != aspect_ratio:
-                    failures.append(
-                        {
-                            "code": "RATIO_MISMATCH",
-                            "node_id": node.get("id"),
-                            "expected": aspect_ratio,
-                            "actual": settings.get("ratio"),
-                        }
-                    )
-    delivery = contract.get("delivery") or {}
+        failures.extend(_timing_and_ratio_failures(contract, graph))
+    raw_delivery = contract.get("delivery")
+    if raw_delivery is None:
+        delivery = {}
+    elif isinstance(raw_delivery, dict):
+        delivery = raw_delivery
+    else:
+        delivery = {}
+        failures.append({"code": "INVALID_DELIVERY",
+                         "message": "contract.delivery must be an object."})
     if delivery.get("ignition_allowed") is True:
         failures.append(
             {
@@ -904,7 +989,7 @@ def evaluate(
         baseline = contract.get("source_baseline")
         if deliverable == MIRROR_DELIVERABLE:
             pass  # mirror 的基线就是 source_graph_path，由 source_fidelity_lint 逐节点核验
-        elif not baseline:
+        elif not isinstance(baseline, dict) or not baseline:
             failures.append({"code": "SOURCE_BASELINE_MISSING"})
         else:
             source_nodes = int(baseline.get("node_total") or 0)
@@ -933,9 +1018,18 @@ def evaluate(
     # contract without semantics is reported as unverified, never as a pass.
     semantic_failures: list[dict[str, Any]] = []
     semantic_status = None
+    raw_constraints = contract.get("constraints")
+    if raw_constraints is None:
+        constraint_rows = []
+    elif isinstance(raw_constraints, (list, tuple)):
+        constraint_rows = raw_constraints
+    else:
+        constraint_rows = []
+        failures.append({"code": "INVALID_CONSTRAINTS",
+                         "message": "contract.constraints must be a list."})
     judgeable = [
         item
-        for item in (contract.get("constraints") or [])
+        for item in constraint_rows
         if isinstance(item, dict)
         and item.get("delivery", "prompt") == "prompt"
         and item.get("semantics")

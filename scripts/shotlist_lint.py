@@ -29,9 +29,15 @@
 from __future__ import print_function
 
 import io
+import math
 import os
 import re
 import sys
+
+try:
+    from ._common import cells as _cells, read, wants_help
+except ImportError:
+    from _common import cells as _cells, read, wants_help
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY, RC_WARN, RC_INAPP = 0, 1, 2, 3, 4, 5
 
@@ -85,15 +91,6 @@ PHASE_PAIRS = (("准备", "接触"), ("接触", "落定"))
 PHASE_DUR = 8.0
 
 HDR = re.compile(r"^\s*\|")
-
-
-def read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def _cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def parse_table(text):
@@ -182,9 +179,64 @@ def _scale_level(text):
     return best[1], best[2]
 
 
+_DURATION = re.compile(
+    r"(?P<sign>[+-]?)(?P<value>\d+(?:\.\d+)?)\s*"
+    r"(?:(?:分钟?|min)(?:\s*(?P<seconds>\d+(?:\.\d+)?)\s*(?:秒钟?|s))?|秒钟?|s)?",
+    re.IGNORECASE,
+)
+
+
 def _to_float(s):
-    m = re.search(r"([+-]?\d+(?:\.\d+)?)", s.replace("秒", ""))
-    return float(m.group(1)) if m else None
+    """镜长栏及明确的时长字段以秒计；带分单位时先换算。"""
+    match = _DURATION.fullmatch(s.strip())
+    if not match:
+        return None
+    value = float(match["value"])
+    if re.search(r"分|min", s, re.IGNORECASE):
+        value = value * 60 + float(match["seconds"] or 0)
+    if not math.isfinite(value):
+        return None
+    return -value if match["sign"] == "-" else value
+
+
+def _check_declared_duration(text, total, warns, notes):
+    # 独立字段才是时长声明。合计、总计与总长也可能表示镜数、资产数或尺寸。
+    declarations = set()
+    fields = []
+    for line in text.replace("**", "").splitlines():
+        if line.lstrip().startswith("|"):
+            cells = _cells(line)
+            if len(cells) == 2:
+                fields.append("：".join(cells))
+        else:
+            fields.extend(re.split(r"[，,；;。|｜·]", line))
+    label_pattern = r"(总时长|全片时长|总长|合计|总计)"
+    for field in fields:
+        match = re.fullmatch(r"\s*[#>*-]*\s*(?:预计|计划)?\s*【?" + label_pattern + r"】?\s*[:：]?\s*(.*)", field)
+        if not match and field.lstrip().startswith("#"):
+            match = re.search(r"(总时长|全片时长)\s*[:：]\s*(.*)$", field)
+        if not match:
+            continue
+        label, raw = match.groups()
+        raw = raw.strip()
+        if label in ("总长", "合计", "总计") and not re.search(r"\d\s*(?:分钟?|秒钟?|min|s)$", raw, re.I):
+            continue
+        seconds = _to_float(raw)
+        if seconds is None or seconds <= 0:
+            warns.append("总时长声明无法核对，请写明有效时长及单位：「%s」" % field.strip())
+            return
+        declarations.add(round(seconds, 9))
+    if not declarations:
+        return
+    if len(declarations) > 1:
+        warns.append("总时长声明互相冲突（秒）：%s" % "、".join(map(str, sorted(declarations))))
+        return
+    declared = declarations.pop()
+    if abs(declared - total) > 0.5:
+        warns.append("声明总时长 %.1fs 与各镜实际之和 %.1fs 相差 %.1fs，请核对镜长及剪辑取用。"
+                     % (declared, total, abs(declared - total)))
+    else:
+        notes.append("声明总时长 %.1fs 与各镜实际之和 %.1fs 在 0.5 秒容差内" % (declared, total))
 
 
 def _timeline_segments(text):
@@ -451,6 +503,8 @@ def lint(path, mode="cut"):
     else:
         notes.append("ASL %.2fs 在合理区间" % asl)
 
+    _check_declared_duration(text, total, warns, notes)
+
     # ---- 输出 ----
     print("景别分布（按时间）：")
     for name, d in sorted(agg.items(), key=lambda x: -x[1]):
@@ -653,6 +707,42 @@ def cmd_self_test():
 |---|---|---|---|---|
 | SH01 | 中景 | 5.0 | 建立 | 抽屉已拉开一指宽 |
 """
+    # ★ 检查 7（**实际镜长复核**）：声明总时长 vs 各镜实际之和
+    #   反例：声明 13 秒，各镜实际只占 10 秒 → 多出的 3 秒是"为用满上限而拉长"（**上限当成了目标**）
+    #   ★ 三份样本的**时长与景别分布照抄正例·平衡表**（3.5/2.0/1.5/2.0/1.0，合计 10.0），
+    #     这样**其余各项全干净** → 期望码只可能来自检查 7（否则测不出检查 7 是否活着）。
+    over_declared = """# 反例·声明总时长大于实际之和（上限当成了目标）
+总时长：13秒
+| 镜号 | 景别 | 时长 | 叙事职能 | 唯一信息 |
+|---|---|---|---|---|
+| SH01 | 大远景 | 3.5 | 建立 | 空街两端，两个人影 |
+| SH02 | 中景 | 2.0 | 揭示 | 他的手垂在枪套上 |
+| SH03 | 大特写 | 1.5 | 反应 | 帽檐阴影里的眼 |
+| SH04 | 中近景 | 2.0 | 推进 | 下颌绷紧 |
+| SH05 | 插入 | 1.0 | 收束 | 指节松开，枪没拔 |
+"""
+    # 正例：声明总时长与实际之和一致 → 复核通过（其余各项干净 → 期望 0）
+    declared_ok = """# 正例·声明总时长与实际之和一致
+总时长：10秒
+| 镜号 | 景别 | 时长 | 叙事职能 | 唯一信息 |
+|---|---|---|---|---|
+| SH01 | 大远景 | 3.5 | 建立 | 空街两端，两个人影 |
+| SH02 | 中景 | 2.0 | 揭示 | 他的手垂在枪套上 |
+| SH03 | 大特写 | 1.5 | 反应 | 帽檐阴影里的眼 |
+| SH04 | 中近景 | 2.0 | 推进 | 下颌绷紧 |
+| SH05 | 插入 | 1.0 | 收束 | 指节松开，枪没拔 |
+"""
+    # 反例：声明总时长小于实际之和（内容装不下预算）
+    under_declared = """# 反例·声明总时长小于实际之和
+总时长：7秒
+| 镜号 | 景别 | 时长 | 叙事职能 | 唯一信息 |
+|---|---|---|---|---|
+| SH01 | 大远景 | 3.5 | 建立 | 空街两端，两个人影 |
+| SH02 | 中景 | 2.0 | 揭示 | 他的手垂在枪套上 |
+| SH03 | 大特写 | 1.5 | 反应 | 帽檐阴影里的眼 |
+| SH04 | 中近景 | 2.0 | 推进 | 下颌绷紧 |
+| SH05 | 插入 | 1.0 | 收束 | 指节松开，枪没拔 |
+"""
     # 反证：**判据本身没被放过** —— 两镜全在中景，仍然必须 FAIL
     mid_heavy_2shot = """# 反例·两镜全中景（分布判据成立 → 仍须 FAIL）
 | 镜号 | 景别 | 时长 | 叙事职能 | 唯一信息 |
@@ -681,6 +771,29 @@ def cmd_self_test():
         ("lint·段落版（首列「段落」）段内仍借切镜词 → WARN（检查 0c 未被改死）",
          w("so", seg_overload), "gen", RC_WARN),
         ("lint·没有分镜表 → 3（没扫到 ≠ 通过）", w("e", empty), "cut", RC_EMPTY),
+        # ── 检查 7：实际镜长复核（声明总时长 vs 各镜实际之和）──
+        ("lint·声明总时长大于实际之和（上限当成目标）→ WARN",
+         w("od", over_declared), "cut", RC_WARN),
+        ("lint·声明总时长与实际之和一致 → 0（复核通过）",
+         w("do", declared_ok), "cut", RC_OK),
+        ("lint·声明总时长小于实际之和（内容超预算）→ WARN",
+         w("ud", under_declared), "cut", RC_WARN),
+        ("lint·分钟换算，10分钟与10秒不一致 → WARN",
+         w("mins", declared_ok.replace("10秒", "10分钟")), "cut", RC_WARN),
+        ("lint·资产计数不能覆盖7秒声明 → WARN",
+         w("mixed", declared_ok.replace("10秒", "7秒，合计10个资产")), "cut", RC_WARN),
+        ("lint·单纯镜数不触发时长比较 → 0",
+         w("count", declared_ok.replace("总时长：10秒", "合计5镜")), "cut", RC_OK),
+        ("lint·两处总时长冲突 → WARN",
+         w("conflict", declared_ok.replace("总时长：10秒", "总时长：10秒；全片时长：12秒")), "cut", RC_WARN),
+        ("lint·标题与预计总时长可核对 → WARN",
+         w("heading", declared_ok.replace("总时长：10秒", "# 分镜表 预计总时长：15秒")), "cut", RC_WARN),
+        ("lint·两列表声明可核对 → 0",
+         w("decl-table", declared_ok.replace("总时长：10秒", "| 总时长 | 10秒 |")), "cut", RC_OK),
+        ("lint·括号标签保留单位 → WARN",
+         w("brackets", declared_ok.replace("总时长：10秒", "【总时长】17秒")), "cut", RC_WARN),
+        ("lint·英文资产数量不当成秒 → 0",
+         w("assets-en", declared_ok.replace("总时长：10秒", "合计 4 assets")), "cut", RC_OK),
     ]
 
     ok = fail = 0
@@ -702,6 +815,9 @@ def cmd_self_test():
 
 
 def main(argv):
+    if wants_help(argv[1:]):
+        print(__doc__)
+        return RC_OK
     if len(argv) == 2 and argv[1] in ("--self-test", "-t"):
         return cmd_self_test()
     args = argv[1:]

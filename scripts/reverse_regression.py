@@ -4,11 +4,19 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-from blind_test_gate import evaluate as blind_evaluate
-from reverse_claim_lint import lint_payload
-from reverse_contract import evidence_default, mode_errors, normalize_mode
+try:
+    from .blind_test_gate import evaluate as blind_evaluate
+    from .reverse_claim_lint import lint_payload
+    from .reverse_contract import evidence_default, mode_errors, normalize_mode
+    from ._common import wants_help
+except ImportError:
+    from blind_test_gate import evaluate as blind_evaluate
+    from reverse_claim_lint import lint_payload
+    from reverse_contract import evidence_default, mode_errors, normalize_mode
+    from _common import wants_help
 
 FIXTURES = Path(__file__).resolve().parents[1] / "evals" / "reverse_fixtures.json"
 
@@ -157,4 +165,7 @@ def run() -> int:
 
 
 if __name__ == "__main__":
+    if wants_help(sys.argv[1:]):
+        print(__doc__)
+        raise SystemExit(0)
     raise SystemExit(run())

@@ -1,12 +1,15 @@
 {
   "format": "context-dependencies/v1",
   "common": [
+    "references/workflow-delivery-discipline.md",
     "references/context-reading.md",
     "references/context-dependencies.json",
     "references/delivery-review.md"
   ],
   "profile_extensions": {
     "full_film": [
+      "references/opening-confirm.md",
+      "references/director-design-basis.md",
       "references/studio-workflow.md",
       "references/run-sheet.md"
     ],
@@ -37,8 +40,13 @@
     "mirror": "mirror"
   },
   "features": {
+    "opening": [
+      "references/opening-confirm.md"
+    ],
     "performance": [
       "references/performance-craft.md",
+      "references/performance-depth.md",
+      "references/emotion-translation.md",
       "references/performance-vocabulary.md",
       "references/character-sheet.md",
       "references/staging-craft.md"
@@ -48,15 +56,28 @@
       "references/motion-control.md",
       "references/motion-principles.md"
     ],
+    "fight": [
+      "references/fight-craft.md",
+      "references/fight-routing.md",
+      "references/fight-revision.md",
+      "references/fight-pacing-effects-safety.md"
+    ],
+    "timing": [
+      "references/timing-and-segmentation.md"
+    ],
     "camera": [
       "references/motion-control.md",
       "references/block-camera.md",
-      "references/camera-movement-library.md"
+      "references/camera-movement-library.md",
+      "references/generation-and-splice.md",
+      "references/coverage-and-staging.md",
+      "references/spatial-blueprint.md"
     ],
     "look": [
       "references/style-library.md",
       "references/style-library-index.md",
-      "references/style-package-matching.md"
+      "references/style-package-matching.md",
+      "references/light-and-sound-stage.md"
     ],
     "stylized": [
       "references/style-library.md",
@@ -69,11 +90,39 @@
     "sound": [
       "references/sound-craft.md",
       "references/sound-narrative.md",
-      "references/sound-prompt-craft.md"
+      "references/sound-prompt-craft.md",
+      "references/light-and-sound-stage.md"
     ],
     "assets": [
+      "references/asset-standard.md",
+      "references/asset-pipeline.md",
+      "references/scene-and-prop-plates.md",
+      "references/reference-slots.md",
+      "references/style-library.md",
       "references/asset-prompt-spec.md",
-      "references/asset-consistency.md"
+      "references/asset-consistency.md",
+      "references/asset-realism.md",
+      "references/asset-registry.md",
+      "references/master-skeleton-and-receipts.md",
+      "references/preview-and-evidence.md"
+    ],
+    "segmented": [
+      "references/segmented-shot.md",
+      "references/generation-and-splice.md",
+      "references/block-spec.md",
+      "references/shot-craft.md",
+      "references/sequence-craft.md",
+      "references/motion-control.md"
+    ],
+    "review": [
+      "references/review-passes.md",
+      "references/offline-continuity-entry.md",
+      "references/post-production.md",
+      "references/editing-rhythm.md",
+      "references/performance-vocabulary.md",
+      "references/sound-craft.md",
+      "references/sound-post-pipeline.md",
+      "references/qa-failure-codes.md"
     ],
     "continuity": [
       "references/character-continuity.md",
@@ -86,6 +135,7 @@
       "references/blind-reverse-runbook.md"
     ],
     "direction": [
+      "references/director-design-basis.md",
       "references/direction-reasoning.md",
       "references/shot-craft.md"
     ],
@@ -99,6 +149,9 @@
     ]
   },
   "requires": {
+    "references/segmented-shot.md": [
+      "references/segmented-shot-part2.md"
+    ],
     "references/asset-prompt-spec.md": [
       "references/asset-prompt-spec-part2.md"
     ],
@@ -113,6 +166,77 @@
     ],
     "references/stage1-delivery-entry.md": [
       "references/craft-delivery-entry.md"
+    ],
+    "references/fight-craft.md": [
+      "references/physical-feedback.md",
+      "references/motion-control.md",
+      "references/fight-pacing-effects-safety.md"
+    ],
+    "references/fight-pacing-effects-safety.md": [
+      "references/fight-craft.md",
+      "references/libtv-moderation.md"
+    ],
+    "references/timing-and-segmentation.md": [
+      "references/editing-rhythm.md"
+    ],
+    "references/asset-realism.md": [
+      "references/asset-standard.md"
+    ],
+    "references/asset-registry.md": [
+      "references/asset-standard.md",
+      "references/asset-prompt-spec.md"
+    ],
+    "references/fight-routing.md": [
+      "references/fight-craft.md"
+    ],
+    "references/fight-revision.md": [
+      "references/fight-craft.md",
+      "references/fight-routing.md"
+    ],
+    "references/performance-depth.md": [
+      "references/performance-craft.md"
+    ],
+    "references/coverage-and-staging.md": [
+      "references/shot-orchestration.md",
+      "references/sequence-craft.md"
+    ],
+    "references/spatial-blueprint.md": [
+      "references/character-continuity.md"
+    ],
+    "references/light-and-sound-stage.md": [
+      "references/lighting-philosophy.md",
+      "references/sound-craft.md"
+    ],
+    "references/director-design-basis.md": [
+      "references/direction-reasoning.md",
+      "references/performance-depth.md"
+    ],
+    "references/emotion-translation.md": [
+      "references/performance-craft.md",
+      "references/performance-depth.md"
+    ],
+    "references/opening-confirm.md": [
+      "references/timing-and-segmentation.md"
+    ],
+    "references/reference-slots.md": [
+      "references/asset-standard.md",
+      "references/asset-pipeline.md"
+    ],
+    "references/generation-and-splice.md": [
+      "references/timing-and-segmentation.md",
+      "references/coverage-and-staging.md"
+    ],
+    "references/scene-and-prop-plates.md": [
+      "references/asset-registry.md",
+      "references/asset-prompt-spec.md"
+    ],
+    "references/master-skeleton-and-receipts.md": [
+      "references/asset-prompt-spec.md",
+      "references/asset-realism.md"
+    ],
+    "references/preview-and-evidence.md": [
+      "references/timing-and-segmentation.md",
+      "references/platform-matrix.md"
     ]
   },
   "constraint_features": {
@@ -131,7 +255,9 @@
     "negative": [
       "prompting"
     ],
-    "duration": [],
+    "duration": [
+      "timing"
+    ],
     "ratio": [],
     "sound": [
       "sound"
@@ -161,7 +287,7 @@
     "action_feedback": "motion",
     "continuity_state": "continuity",
     "transition": "continuity",
-    "style_detail": "stylized",
+    "style_detail": "look",
     "sound_craft": "sound",
     "motion_path": "motion",
     "style_notes": "look"
@@ -215,7 +341,9 @@
     }
   },
   "decision_features": {
-    "duration_sec": [],
+    "duration_sec": [
+      "timing"
+    ],
     "aspect_ratio": [],
     "visual_style": [
       "look"

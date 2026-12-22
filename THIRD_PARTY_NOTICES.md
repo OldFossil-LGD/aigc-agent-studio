@@ -1,23 +1,24 @@
 # Third-party notices and rights review
 
-The project uses MIT with copyright held by jiangchenxi. The upstream notices below were retrieved during an earlier source review. Their retrieval dates and license-file hashes identify what was read. The versions incorporated into this library still need to be matched to those notices. Attribution alone leaves unlicensed material unresolved.
+The root LICENSE is retained without changing ownership. This file preserves current upstream notices read during this optimization. A current LICENSE readback is evidence of that repository's present declaration, not proof of the exact historical revision consumed here or blanket clearance of this mixed reference library. Attribution does not establish permission for unlicensed material.
 
 ## Scope ledger
 
 | Source | Declared local use | Verification and action before public release |
 | --- | --- | --- |
-| renmu2017/Hell-Grind-AIGC-Skill | Base skill, contracts, continuity, failure diagnostics | MIT notice recorded below. The consumed version/file mapping needs review. |
-| ifeihong/aigc-film-studio | Filmmaking workflow and ACTING material, some through seedancer | MIT notice recorded below. Retain the attribution and review transitive use. |
-| higgsfield-ai/skills | Workflow reference; separate public Academy/Prompt Bank material is also cited in the library | Repository MIT notice recorded below. Academy/site assets need their own rights review. |
-| jtydhr88/screenwriting-skills | Screenwriting reference recorded in the library | MIT notice recorded below. The exact consumed revision/mapping needs review. |
-| taosiuman/seedancer | Performance, camera and production reference; local record names v8.0.0 | Mixed attribution/LICENSE file recorded below. Review the transitive MIT notices alongside the MIT-0 fork declaration. The historical version match is unverified. |
+| renmu2017/Hell-Grind-AIGC-Skill | Base skill, contracts, continuity, failure diagnostics | Current MIT notice verified below; owner must reconcile consumed version/file mapping |
+| ifeihong/aigc-film-studio | Filmmaking workflow and ACTING material, some through seedancer | Current MIT notice verified below; retain upstream attribution and review transitive use |
+| higgsfield-ai/skills | Workflow reference; separate public Academy/Prompt Bank material is also cited in the library | Current repository MIT notice verified below; it does not automatically license all Academy/site assets |
+| jtydhr88/screenwriting-skills | Screenwriting reference recorded in the library | Current MIT notice verified below; exact consumed revision/mapping still needs owner review |
+| taosiuman/seedancer | Performance, camera and production reference; local record names v8.0.0 | Current mixed attribution/LICENSE file verified; MIT-0 fork declaration does not erase transitive MIT obligations. Historical version match is unverified |
 | shotlist-builder; taosiuman hellgrind | Indirect performance/camera attributions in local source record | Exact upstream/revision not resolved. The claimed author/license is a historical local attribution, not independently verified here. Do not attribute an unrelated search result |
+| 见影电影级分镜 2.5（本地 ZIP，用户提供） | Film craft, production planning, review and asset guidance. See the source sections in the 19 affected reference books and the inventory in [publication boundaries](docs/PUBLICATION_BOUNDARIES.md). | The 12/19 import retained verbatim lines, including templates and fixed replies. The 12/20 review rewrote the detected full-line matches. The check is limited to its stated matching method. No redistribution permission has been established. |
 | Other research, papers, platforms and unlicensed repositories | The per-book bibliographies and sources-and-credits describe method/fact synthesis, terminology or examples | Existing claims of synthesis/no copying have not all been audited against originals. Owner must check rights, quotations, factual support and redistribution scope; this release does not grant them MIT status |
 | Ruff; MarkItDown README | Organizational reference only | Value/demo/setup structure informed this README. No code, images, test numbers, endorsements or badges were copied |
 
-The full attribution record is in [sources-and-credits](references/sources-and-credits.md), with additional sources in individual books. Historical license assertions there still need verification. Distribution rights for film frames, artworks, voices and likenesses require separate review. The repository includes the promotional preview image `docs/assets/public-beta.png`. The README links to a promotional video distributed as a GitHub release asset. Their source materials belong in the asset rights review.
+The complete existing attribution record remains [sources-and-credits](references/sources-and-credits.md); each book may have additional sources. Its historical license assertions are not upgraded to verified status by inclusion here. Referenced films/artworks do not convey rights to distribute frames, images, voices or likenesses. This candidate includes no new film/image demo assets.
 
-## Recorded upstream license notices
+## Verified current upstream license notices
 
 Retrieved through connected GitHub file reads on 2026-10-26. Git blob SHAs identify the read license files, not a consumed-code commit.
 
@@ -332,6 +333,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~
 
-## Remaining source review
+## Owner decisions still required
 
-jiangchenxi has confirmed MIT for the project. Remaining work includes mapping incorporated sources to their versions and files, resolving shotlist-builder and other ambiguous origins, and checking unlicensed text or asset reuse. These items determine which third-party material can be included in the public release.
+Confirm the project copyright holder and root LICENSE scope; map incorporated sources to actual versions/files; resolve the exact shotlist-builder and other ambiguous origins; audit unlicensed text/asset reuse; decide what may be published. Until those checks are complete this is a local technical candidate, not a declaration that every library item may be publicly relicensed.

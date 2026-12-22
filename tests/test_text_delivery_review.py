@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class TextDeliveryReviewTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.base = Path(self.temp.name)
+        self.addCleanup(self.temp.cleanup)
         self.capture = self.base / 'captures'; self.capture.mkdir()
         self.task = {'goal': 'Review only the physical reachability in this storyboard', 'profile': 'rework', 'requirements': [{'id': 'user_reachability', 'text': 'A sealed glass wall separates the people; the hand cannot pass through it.'}]}
         self.artifacts = {'review.md': 'The sealed glass wall blocks physical reachability. This is a text-only review; media contact is unverified.'}
         self.review = mechanical_review(ROOT, self.task, self.artifacts, self.capture)
-    def tearDown(self): self.temp.cleanup()
     def check(self, review):
         return evaluate_delivery_review(ROOT, self.task, self.artifacts, review, capture_root=self.capture, session_id='mechanical-test-session')
     def test_text_task_accepts_current_evidence_without_compiling_media(self):

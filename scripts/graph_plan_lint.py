@@ -45,6 +45,11 @@ import json
 import os
 import sys
 
+try:
+    from ._common import read as _read, wants_help
+except ImportError:
+    from _common import read as _read, wants_help
+
 RC_PASS, RC_FAIL, RC_USAGE, RC_NOT_VERIFIED, RC_NOT_APPLICABLE = 0, 1, 2, 3, 5
 
 # ── A 的 schema 枚举（必须逐字对齐；改了要同步 graph_plan.schema.json） ──────────
@@ -82,11 +87,6 @@ DEBT_BY_RC = {RC_PASS: "none", RC_FAIL: "new_regression", RC_NOT_VERIFIED: "not_
               RC_NOT_APPLICABLE: "not_applicable"}
 INTERP_BY_RC = {RC_PASS: "pass", RC_FAIL: "fail", RC_NOT_VERIFIED: "not_verified",
                 RC_NOT_APPLICABLE: "not_applicable"}
-
-
-def _read(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
 
 
 def platform_type(node):
@@ -460,6 +460,9 @@ def main(argv):
     if not argv:
         print(__doc__)
         return RC_USAGE
+    if wants_help(argv):
+        print(__doc__)
+        return RC_PASS
     if argv[0] in ("--self-test", "-t"):
         return self_test()
     cmd, rest = argv[0], argv[1:]

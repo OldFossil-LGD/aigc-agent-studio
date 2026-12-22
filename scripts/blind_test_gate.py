@@ -9,8 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
+
+try:
+    from ._common import read_json as load
+except ImportError:
+    from _common import read_json as load
 
 RC_OK, RC_FAIL, RC_USAGE, RC_EMPTY = 0, 1, 2, 3
 
@@ -28,10 +32,6 @@ FORBIDDEN_INPUT_KEYS = {
     "model", "modeType", "mode_type", "settings", "prompt", "video_prompt",
     "imageList", "videoList", "audioList", "taskId", "task_id", "url", "params",
 }
-
-
-def load(path: str):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def find_forbidden(value, path="$") -> list[str]:

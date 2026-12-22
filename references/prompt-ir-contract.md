@@ -6,8 +6,8 @@
 
 ## 1 · 一句话口径
 
-**`production-ir/v1` 是唯一事实源；12 块是它的确定性编译结果，不是权威数据。**
-下游（13 号正文、模型请求、审核报告）都从 IR 派生，**不许反向覆盖 IR**。
+**按入口区分权威文件。** `studio_run.py` 读取同版 01–04，生成 16 号 `production-ir/v1`。这条链的 15 号制作视图和 18 号约束检查从 16 派生，19 号图来自同版 03。修改先回到产生该事实的合同、资产或镜头，再重编下游。
+阶段一 `compile_intent_delivery.py` 的 13 号正文和 15 号标准视图直接从 04 正本派生，见 `stage1-delivery-entry.md`。两条链分目录输出，禁止互相覆盖或用视图替代源文件。
 审计证据与缺口清单见 `docs/prompt_audit.md`。
 
 ## 2 · 数据形状（`schemas/production_ir.schema.json`）
@@ -17,7 +17,7 @@ project   delivery{aspect_ratio, fps, duration_sec} · quality_profile · postpr
 requirements[]   每条带 scope / field_path / operator / strength / source_type / locked
 assets    characters[character_id, identity_version, look_id] · locations · props
 shots[]   purpose · delivery · camera_spec · composition · lighting · camera_movement
-          timeline.beats[] · asset_refs · audio_policy · transition
+          timeline.beats[] · asset_refs · audio_policy · transition · craft · prompt_constraints
 ```
 
 每个需要追溯的值都是 `ValueWithProvenance`：
@@ -45,7 +45,7 @@ library_default / agent_proposed / tool_observation`。
 | 2 | `project.quality_profile` | `N/A（全片质感未给）` |
 | 3 | `requirements[operator=prohibits]` | `N/A（未登记禁止项）` |
 | 4 | `shot.purpose` | `N/A` |
-| 5 | `shot.delivery` + `shot.camera_spec` | 焦段 `未给（lens_status=…）` |
+| 5 | `shot.delivery` + `shot.camera_spec`，分别写成片时长、生成时长和素材裁切区间 | 焦段 `未给（lens_status=…）` |
 | 6 | `shot.composition` | `N/A` |
 | 7 | `shot.asset_refs` | 无角色 → `人物：不适用` |
 | 8 | `shot.lighting` | `N/A` |
@@ -60,30 +60,40 @@ library_default / agent_proposed / tool_observation`。
 ## 5 · 命令
 
 ```text
-python scripts/production_ir.py build    --artifacts out/ --intent intent.json --out out/16_production_ir.json
+python scripts/studio_run.py --artifacts plan/ --out work/
+python scripts/production_ir.py build --artifacts plan/ --intent intent.json --out out/16_production_ir.json --report out/17_validation_report.json
 python scripts/production_ir.py validate --ir out/16_production_ir.json
 python scripts/production_ir.py render   --ir out/16_production_ir.json --out out/15_Canonical_Prompt.md
+python scripts/prompt_ast.py build --ir out/16_production_ir.json --out out/18_prompt_ast.json
+python scripts/prompt_ast.py coverage --ast out/18_prompt_ast.json --ir out/16_production_ir.json
 python scripts/production_ir.py --self-test
 ```
 
 退出码：0 通过 ｜ 1 有 BLOCK ｜ 2 用法错误 ｜ 4 只有 WARN/UNKNOWN。
 `validate` 输出按《改造书》附录 A：`issue_id / rule_id / severity / affected_paths / evidence / suggestion`。
 
+`studio_run.py` 接受剧本、已有 01–04 目录或只有 11 号编译输入的旧目录。发现已有计划时先核同源与版本，缺失或冲突时停止，不能静默退回 11 重做。00 号报告中的 WARN 表示运行结束仍有待核事项，检查 17 号报告与各步输出。流程退出 0 不代表生成批准。
+
+制作计划和阶段一交付分别使用独立输出目录，避免两种 15 号视图互相覆盖。`coverage` 从当前 16 号重算并逐项比较 18 号，未指定 `--ir` 时只找同目录的标准文件名。源文件缺失、镜头为空或重算不一致时停止。来源匹配只说明两份文件一致，17 号的风险和实际媒体效果仍须另查。
+
 ## 6 · 规则清单（本册登记，脚本实现）
 
 BLOCK：`REQ_SOURCE_MISSING` · `REQ_LOCK_OVERRIDDEN` · `BLOCK_DUPLICATE_AUTHORITY` ·
 `SHOT_DURATION_INVALID` · `PROJECT_DURATION_MISMATCH` · `SHOT_PRESENCE_CONFLICT` ·
 `CAMERA_MOTION_CONFLICT` · `AUDIO_POLICY_VIOLATION` · `ASSET_REF_UNRESOLVED` ·
-`TRANSITION_TARGET_INVALID`
+`TRANSITION_TARGET_INVALID` · `SHOT_ID_INVALID` · `PROJECT_DURATION_INVALID` · `REQ_TARGET_MISSING`
 WARN：`EQUIPMENT_UNRESOLVED` · `CRAFT_VAGUE_LANGUAGE`
 
-**校验以结构化字段为主**；文本扫描只作补充（`CRAFT_VAGUE_LANGUAGE` 是唯一的关键词类规则，
-且只给 WARN）。不确定的物理/审美问题一律 `UNKNOWN`，不冒充 PASS。
+**校验以结构化字段为主**。检查镜头 ID、有限正时长、时间线的顺序与连续覆盖。人物、运镜和声音的文字判断区分否定与肯定语境，仍须结合画面核实。抽象语言只给 WARN。物理或审美问题证据不足时保留 `UNKNOWN`。
 
 ## 7 · 迁移（旧产物 → IR）
 
 `build` 只读 `01–04` 与 `intent-handoff/v1`，单向生成 IR，**不写回**任何既有产物；
 不存在的字段写 `null` 并给 `reason`，由 `validate` 报 `REQ_SOURCE_MISSING` / `EQUIPMENT_UNRESOLVED`。
+
+从 01 的决策记录与约束恢复来源。另给 intent 时不得覆盖已锁定值。设置类约束按声明范围复核，未指镜头的全片时长不逐镜重复。只解析明确的单值时长或画幅，其余继续核对。每镜表演、声音与连续性等工艺从 01 提取，核对该镜各候选的实际 04 正文后写入制作视图。只有来源标记、出现在其他镜头或只写在禁用块中都不足以证明兑现。
+
+决策记录要与合同实值相符。全片锁定的画幅与帧率也核到逐镜。03 的 `shot_timing` 传入 16 和 18 的镜头 `delivery`，保留 `generation_duration_sec` 与 `cut_range`。裁切范围不能越过生成素材，截取长度须等于本镜成片时长。第 9 块时间线从该镜剪入点起算，不把源素材入点直接当作成片时间。
 
 实跑样例（`C:/tmp/chain2/prod`）：3 镜 / 10 条要求 / 状态 BLOCK，
 命中 `SHOT_PRESENCE_CONFLICT`（03 无逐镜角色引用）与 `PROJECT_DURATION_MISMATCH`（intent 5s vs 产物 15s）。

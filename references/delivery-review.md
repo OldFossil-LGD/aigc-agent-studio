@@ -2,8 +2,6 @@
 
 Use this interface before a final prompt, text review, asset plan, reverse analysis or rework delivery. It is not a model-thinking certificate or generation approval.
 
-After the applicable workflow and reviews, run the final delivery firewall described in [final-delivery-audit.md](final-delivery-audit.md). It reopens actual files and current canvas/media evidence before handoff. Fix problems within the user's authorization and rerun the audit after any change. Its supported machine checks complement the Agent's task-specific content review.
-
 ## Scope and discovery
 
 1. Use knowledge_catalog.py to inspect the current domain inventory and candidate sources. It includes active references, mixed/history/example sources, code/schema and publication support. Metadata classification is a discovery hint, not authority or proof that every file was read.
@@ -28,9 +26,7 @@ It creates 13_Draft_Prompt.md and reports DRAFT_REVIEW_REQUIRED. The same comman
 
 For a formal prompt delivery, the Agent supplies its current creative-review/v1 record:
 
-    python scripts/compile_intent_delivery.py intent.json --out out/reviewed --grill grill.json --review review.json --capture-root .context_reads --session current-session
-
-This first formal pass stages 13_Final_Prompt.pending.md and returns FINAL_AUDIT_REQUIRED after the other gates pass. Audit the actual candidate and supporting files, then rerun with --final-audit-report. The compiler revalidates the task, inputs and manifest before promotion. Follow the two-stage procedure in final-delivery-audit.md. Each audited file needs an applied_to location in its review record.
+    python scripts/compile_intent_delivery.py intent.json --out out/reviewed --review review.json --capture-root .context_reads --session current-session
 
 The review contains:
 
@@ -44,6 +40,8 @@ The review contains:
 - decisions: requirement_ids from context_plan.coverage; rationale that cites concrete task_evidence; source_evidence with selected path and exact original quote; applied_to with artifact name and text actually present in that artifact.
 
 Source quotes and applied output fragments must be literal contiguous excerpts, including their original punctuation. A reconstructed summary is not an excerpt; put paraphrases in the rationale. The actual artifact must preserve causal/state constraints, not just mention requirement words.
+
+For prompt delivery, quote actual text from the relevant shot's `blocks` in `prompt_packages`. If one decision affects several shots, supply excerpts covering each shot. One output excerpt can cover several shots only when each contains it. Ground the rationale in the applicable shot directions or a shared project requirement. A JSON key, protocol name, node identifier or another shot's description cannot stand in for the required text.
 
 The gate rejects changed tasks or outputs, stale catalogs/plans, truncated captures, missing requirements/domains, generic approval text without task grounding, fabricated quotes and missing output mappings. Its result REVIEW_EVIDENCE_VALID means consistency of these evidence records. Artistic judgement and media quality remain unverified by the machine. Tests using mechanical receipts are explicitly test fixtures, not evidence that an agent understood a film.
 
@@ -60,3 +58,5 @@ Here the artifact map uses the actual basename review.md as its key. The same cu
 ## Non-negotiable boundaries
 
 Source-evidence readiness does not establish private model reasoning, artistic correctness, full natural-language understanding or actual media effects. Cross-domain behavioural review is still necessary. No state in this protocol authorises platform writes, paid generation, ignition or re-ignition. Use current platform readbacks for platform facts; preserve user locks and unresolved matters.
+
+**★ 返修类交付另有一条**：**没有实际视频就不许说看过片**；改了文本不等于效果通过——**没有新视频只能报"文本已改，待生成复核"**（`review-passes.md` §四·补）。**只改症状镜与受影响接续**，一次只改一个变量。

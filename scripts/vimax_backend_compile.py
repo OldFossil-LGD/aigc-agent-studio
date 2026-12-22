@@ -34,9 +34,11 @@ import sys
 try:
     from .filmdsl_bridge import (RC_EMPTY, RC_FAIL, RC_OK, RC_USAGE, RC_WARN, _tmpdir,
                                  asset_index, contract_of, load_artifacts, prompt_index)
+    from ._common import err as _err, read as _read_text, write_json as _write_json, write_text as _write
 except ImportError:
     from filmdsl_bridge import (RC_EMPTY, RC_FAIL, RC_OK, RC_USAGE, RC_WARN, _tmpdir,
                                 asset_index, contract_of, load_artifacts, prompt_index)
+    from _common import err as _err, read as _read_text, write_json as _write_json, write_text as _write
 
 FORMAT = "vimax-job/v1"
 WORKFLOWS = ("idea2video", "script2video", "novel2video")
@@ -61,29 +63,6 @@ AUTHORITY_README = """# ViMax 会话目录 · 权威分界
 3. 预造 ViMax 该生成的文件＝假状态。缺就报缺，读回不存在的产物要判 FAIL。
 4. 本目录不含任何 API key；密钥走环境变量或本机 `configs/agent.local.yaml`（不进库）。
 """
-
-
-def _err(code, message, level="fail", **where):
-    row = {"code": code, "level": level, "message": message}
-    row.update({k: v for k, v in where.items() if v is not None})
-    return row
-
-
-def _read_text(path):
-    with io.open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def _write(path, text):
-    parent = os.path.dirname(os.path.abspath(path))
-    if parent and not os.path.isdir(parent):
-        os.makedirs(parent, exist_ok=True)
-    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-
-
-def _write_json(path, doc):
-    _write(path, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def _count_prompts(prompts, shot_ids, roles):
