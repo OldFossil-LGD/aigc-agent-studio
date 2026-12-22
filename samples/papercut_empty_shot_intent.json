@@ -2,6 +2,22 @@
   "intent_format": "intent-handoff/v1",
   "goal": "一条 5 秒、9:16 竖屏的剪纸空镜：白色纸制时钟的影子扫过蓝色墙面。无人声，仅保留雨声；固定俯拍，右上角留白供后期标题；只要提示词，不生成。",
   "task_type": "prompt_only",
+  "intake": {
+    "format": "intent-intake/v1",
+    "mode": "L0",
+    "questions_asked": 0,
+    "user_waived": false,
+    "dimensions": {
+      "creative_goal": {"state": "user_explicit", "value": "只要一条 5 秒剪纸空镜的提示词，不生成媒体"},
+      "story_intent": {"state": "user_explicit", "value": "时间在走：白色纸制时钟的影子扫过蓝色墙面"},
+      "narrative_structure": {"state": "user_explicit", "value": "单镜空镜，无人物、无对白、无情节转折"},
+      "visual_style": {"state": "user_explicit", "value": "剪纸拼贴：色块平涂、剪裁边缘干净、纸纤维哑光；量级系为风格化/描边类纸艺"},
+      "characters_relationships": {"state": "user_explicit", "value": "无人物；画面主体只有时钟影与蓝色墙面"},
+      "delivery_specs": {"state": "user_explicit", "value": "5 秒、9:16 竖屏、仅雨声、固定俯拍、只交文字提示词"},
+      "creative_constraints": {"state": "user_explicit", "value": "必须有：白色纸制时钟影子、蓝色墙面、右上角留白、雨声；禁止：人物、人声、对白、旁白、音乐、字幕"},
+      "ai_authority": {"state": "agent_default", "value": "按约束与技能默认实现构图与镜头细节；不生成媒体、不改交付范围"}
+    }
+  },
   "decisions": {
     "duration_sec": {
       "value": 5,

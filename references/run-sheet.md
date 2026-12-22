@@ -28,12 +28,15 @@
 - **★ 情绪名怎么换成能拍的动作（站 6 写强情绪时）**：**读 `references/emotion-translation.md`**（翻译公式 · 十种情绪对照 · 支配性笑 · 混合情绪主行动+泄露通道）
 - **表演镜**读 `references/performance-depth.md`，按景别判断表演幅度与反应，将触发、发声与口型时序留在排镜表。明确有打戏时才进入 `references/fight-craft.md` 与 `references/fight-routing.md`，局部修订另查 `references/fight-revision.md`；特效去水/强度速度/高危词转译另查 `references/fight-pacing-effects-safety.md`。
 - **★ 新故事第一轮（站 1 之前）**：**读 `references/opening-confirm.md`**（七项参数卡 · 免确认与回复语义 · 条件回执）——**新故事 / 新建 / 续集开新篇才发；只润色 / 忠实转预览 / 同故事返修不走此门**
-- **旧版 GrillMe 模块（用户显式点名时）**：读 `references/grill-me.md`；默认前置入口仍是 `references/opening-confirm.md`，GrillMe 未接入本站表门禁。
 - **★ 时间总览预览（站 6 排完镜表、完整稿之前）**：**读 `references/preview-and-evidence.md`**（四列表与画面重点四段顺序 · 固定提醒 · 平台参数证据 · 光的叙事反用 · 出场统计表）
 - **给全片定时长 / 切段 / 估每段几秒**（站 4 排节拍、站 6 排镜表前）：**读 `references/timing-and-segmentation.md`**——自然长度先于分段、上限不是目标、双时钟（生成长度 vs 成片保留）、反注水十二项、固定总长与真实冲突。
 - **角色资产的脸不像活人、记不住、撞脸**（站 5 出角色资产前）：**读 `references/asset-realism.md`**——三防（防网红脸 / 防无血色 / 防没特点）、血色五区与活体六质感、介质档（真人 / 3D / 2D）、剪影与并排三测试。**分层与投喂纪律仍以 `asset-standard.md` 为准。**
 
 ---
+
+## 站 0 · 创作前意图澄清（**强制**）
+
+> 除用户明确说「不用前置确认 / 跳过确认」外，**任何创作任务进站 1 之前**先过 `references/opening-confirm.md` §1·补的八维澄清（创作目标 / 故事意图 / 叙事结构 / 视觉风格 / 人物与关系 / 交付规格 / 创作约束 / AI 自主权），结果写入 `intent-handoff/v1` 顶层 `intake`；原话已答的不再问（brief 完整可 L0 0 问），否则默认最多 3 问（L1），用户要求深挖才 8 问（L2）。纯审稿 / 润色 / 忠实转预览 / 同故事返修不走本门。**正式交付缺 `intake` 或缺维 → `INTENT_INTAKE_REQUIRED`；八维有 `unresolved` → `INTENT_INTAKE_UNRESOLVED`。**
 
 ## 二、七站
 

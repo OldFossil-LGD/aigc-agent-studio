@@ -2,9 +2,11 @@
 
 ## 1.1.0
 
-Synchronised with the current studio tree (2026-12-22). The 1.1 line is the
-working skill; guide assets from the 1.0.1-beta branch (GrillMe module, public
-Beta preview image, walkthrough demo, LibTV setup guide) are retained.
+Synchronised with the current studio tree (2026-12-23). The 1.1 line is the
+working skill. The public Beta preview image and LibTV setup guide from the
+1.0.1-beta branch are retained; the standalone GrillMe module is retired after
+its mandatory pre-creation questioning and intent checklist were merged into
+the 1.1 intake.
 
 - Reference library: 19 imported books (fight craft, fight pacing/effects
   safety, fight routing, fight revision, asset registry, asset realism,
@@ -13,13 +15,23 @@ Beta preview image, walkthrough demo, LibTV setup guide) are retained.
   opening confirm, performance depth, preview and evidence, reference slots,
   scene and prop plates, spatial blueprint, timing and segmentation) plus
   `references/workflow-delivery-discipline.md`.
-- Intake: new projects confirm through `references/opening-confirm.md`. The
-  GrillMe session module (`scripts/grill_*.py`, `scripts/proc.py`,
+- Intake (mandatory before creation): `references/opening-confirm.md`
+  section 1 supplement defines the eight intent dimensions (creative goal,
+  story intent, narrative structure, visual style, characters and
+  relationships, delivery specs, creative constraints, AI authority), the
+  L0/L1/L2 question budget, the one-main-question rule and the six source
+  states. The result is recorded as a top-level `intake` block
+  (`intent-intake/v1`) in the intent handoff; formal delivery
+  (`compile_intent_delivery.py` without `--draft`) refuses with
+  `INTENT_INTAKE_REQUIRED` when the record is missing or incomplete and
+  `INTENT_INTAKE_UNRESOLVED` when a dimension is still unresolved. Drafts
+  still compile for offline engineering.
+- Guide assets kept: `docs/assets/public-beta.png`, `docs/LIBTV_SETUP.md`.
+- GrillMe retired: `scripts/grill_*.py`, `scripts/proc.py`,
   `references/grill-me.md`, `schemas/creative_intent_contract.schema.json`,
-  `samples/grill_ledger_papercut_prompt.json`) is kept as an optional module
-  for users who ask for it; it is not wired into the current compile gate.
-- Guide assets kept: `docs/assets/public-beta.png`, `docs/LIBTV_SETUP.md`,
-  `examples/grillme_walkthrough.py`.
+  `samples/grill_ledger_papercut_prompt.json`,
+  `examples/grillme_walkthrough.py` and their tests are removed; their
+  mandatory intake role now lives in the 1.1 intake gate above.
 - Format conflicts resolved in favour of the studio standard: 12-block / 13-15
   delivery layout over imported two-zone draft layouts; `asset-standard` L1
   plan + L2 camera-view library over human-review plate layouts; stated
@@ -44,8 +56,7 @@ Beta preview image, walkthrough demo, LibTV setup guide) are retained.
 - Superseded 1.0.1-beta items not carried forward: `scripts/delivery_contract.py`,
   `scripts/final_delivery_audit.py`, `references/crowd-and-take-length.md`,
   `references/final-delivery-audit.md`, `evals/mutation_cases.json` and the old
-  test modules that target removed pre-1.1 APIs and the old GrillMe compile
-  gate.
+  test modules that target removed pre-1.1 APIs.
 
 ## 1.0.1-beta.2
 

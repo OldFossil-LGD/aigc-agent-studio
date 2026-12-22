@@ -76,6 +76,31 @@ STYLE_REGISTERS = ("photoreal", "stylized", "illustration", "graphic")
 
 SOUND_MODES = ("silent", "ambience_only", "dialogue_allowed", "unspecified")
 
+# Mandatory pre-creation clarification record (intent-intake/v1). The Agent
+# fills it from the clarification exchange; formal delivery refuses to become
+# a Final without it (see `intake_readiness`).
+INTAKE_FORMAT = "intent-intake/v1"
+INTAKE_MODES = ("L0", "L1", "L2")
+INTAKE_MODE_BUDGET = {"L0": 0, "L1": 3, "L2": 8}
+INTAKE_DIMENSIONS = (
+    "creative_goal",
+    "story_intent",
+    "narrative_structure",
+    "visual_style",
+    "characters_relationships",
+    "delivery_specs",
+    "creative_constraints",
+    "ai_authority",
+)
+INTAKE_STATES = (
+    "user_explicit",
+    "user_confirmed",
+    "user_delegated",
+    "carried_over",
+    "agent_default",
+    "unresolved",
+)
+
 
 class IntentHandoffError(ValueError):
     """Raised when an intent handoff cannot be trusted as the input contract."""
@@ -114,6 +139,93 @@ def _decision_value(decisions: dict[str, Any], field: str) -> Any:
     return record
 
 
+def _validate_intake(intake: Any) -> dict[str, Any]:
+    if not isinstance(intake, dict):
+        raise IntentHandoffError("intake must be an object (intent-intake/v1)")
+    allowed = {"format", "mode", "questions_asked", "user_waived", "dimensions"}
+    missing = allowed - set(intake)
+    if missing:
+        raise IntentHandoffError("intake missing required field(s): %s" % ", ".join(sorted(missing)))
+    extra = set(intake) - allowed
+    if extra:
+        raise IntentHandoffError("intake has unknown field(s): %s" % ", ".join(sorted(extra)))
+    if intake["format"] != INTAKE_FORMAT:
+        raise IntentHandoffError("intake format must be %r" % INTAKE_FORMAT)
+    mode = intake["mode"]
+    if mode not in INTAKE_MODES:
+        raise IntentHandoffError("intake mode must be one of %s" % ", ".join(INTAKE_MODES))
+    asked = intake["questions_asked"]
+    if type(asked) is not int or asked < 0:
+        raise IntentHandoffError("intake questions_asked must be a non-negative integer")
+    if asked > INTAKE_MODE_BUDGET[mode]:
+        raise IntentHandoffError(
+            "intake mode %s allows at most %d question(s), got %d"
+            % (mode, INTAKE_MODE_BUDGET[mode], asked)
+        )
+    if type(intake["user_waived"]) is not bool:
+        raise IntentHandoffError("intake user_waived must be a boolean")
+    dimensions = intake["dimensions"]
+    if not isinstance(dimensions, dict):
+        raise IntentHandoffError("intake dimensions must be an object")
+    missing = set(INTAKE_DIMENSIONS) - set(dimensions)
+    if missing:
+        raise IntentHandoffError("intake missing dimension(s): %s" % ", ".join(sorted(missing)))
+    extra = set(dimensions) - set(INTAKE_DIMENSIONS)
+    if extra:
+        raise IntentHandoffError("intake has unknown dimension(s): %s" % ", ".join(sorted(extra)))
+    for name in INTAKE_DIMENSIONS:
+        record = dimensions[name]
+        if not isinstance(record, dict):
+            raise IntentHandoffError("intake dimension %s must be an object" % name)
+        if set(record) != {"state", "value"}:
+            raise IntentHandoffError("intake dimension %s must contain exactly state and value" % name)
+        state = record["state"]
+        if state not in INTAKE_STATES:
+            raise IntentHandoffError(
+                "intake dimension %s has invalid state %r (allowed: %s)"
+                % (name, state, ", ".join(INTAKE_STATES))
+            )
+        value = record["value"]
+        if not isinstance(value, str):
+            raise IntentHandoffError("intake dimension %s value must be a string" % name)
+        if state == "unresolved":
+            if mode == "L0":
+                raise IntentHandoffError(
+                    "intake dimension %s cannot be unresolved in L0 (complete brief) mode" % name
+                )
+        elif not value.strip():
+            raise IntentHandoffError(
+                "intake dimension %s needs a non-empty value when state is %s" % (name, state)
+            )
+    return intake
+
+
+def intake_readiness(payload: Any) -> dict[str, Any]:
+    """Pre-creation clarification gate for formal delivery.
+
+    Drafts remain available for offline engineering; a formal delivery needs a
+    recorded intake whose eight dimensions contain no ``unresolved`` entry.
+    """
+    if not isinstance(payload, dict) or payload.get("intake") is None:
+        return {
+            "status": "MISSING",
+            "reasons": ["intake record is required before creation (intent-intake/v1)"],
+            "unresolved_dimensions": [],
+        }
+    try:
+        intake = _validate_intake(payload["intake"])
+    except IntentHandoffError as exc:
+        return {"status": "INVALID", "reasons": [str(exc)], "unresolved_dimensions": []}
+    unresolved = [n for n in INTAKE_DIMENSIONS if intake["dimensions"][n]["state"] == "unresolved"]
+    if unresolved:
+        return {
+            "status": "UNRESOLVED",
+            "reasons": ["unresolved intent dimensions: " + ", ".join(unresolved)],
+            "unresolved_dimensions": unresolved,
+        }
+    return {"status": "OK", "reasons": [], "unresolved_dimensions": []}
+
+
 def validate_intent_handoff(payload: Any) -> dict[str, Any]:
     """Validate an intent handoff document; return it unchanged when valid."""
 
@@ -126,7 +238,7 @@ def validate_intent_handoff(payload: Any) -> dict[str, Any]:
             % (fmt, FORMAT)
         )
 
-    allowed_top = {"intent_format", "goal", "task_type", "decisions", "shots", "constraints", "entities", "delivery", "sound", "world_state_initial", "version", "source", "evidence", "metadata", "audit", "notes", "provenance"}
+    allowed_top = {"intent_format", "goal", "task_type", "decisions", "shots", "constraints", "entities", "delivery", "sound", "world_state_initial", "version", "source", "evidence", "metadata", "audit", "notes", "provenance", "intake"}
     unknown = set(payload) - allowed_top
     if unknown:
         raise IntentHandoffError("unmapped task fields: %s; use declared decisions/constraints or keep unresolved" % ", ".join(sorted(unknown)))
@@ -257,6 +369,8 @@ def validate_intent_handoff(payload: Any) -> dict[str, Any]:
             resolve_world_states(payload)
         except (ValueError, TypeError) as exc:
             raise IntentHandoffError("invalid world state: %s" % exc) from exc
+    if payload.get("intake") is not None:
+        _validate_intake(payload["intake"])
     return payload
 
 

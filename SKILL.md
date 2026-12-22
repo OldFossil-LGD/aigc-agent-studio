@@ -15,7 +15,7 @@ metadata:
 
 除非用户明确只要快速草稿或口述速答，默认按高质量交付执行：
 
-1. **先问再读、再动手**：先确认交付终点、范围以及会改变结果的关键参数与锁定项。新故事 / 新建分镜 / 故事改视频按 `references/opening-confirm.md` 发确认卡并等用户回复；只问会改变结果的问题，已确认条件不重复问。只有用户明确说“不用前置确认 / 跳过确认”才免问；“直接完整版 / 按推荐 / 其余你定”不免确认，不要把未回答项当作已确认。
+1. **先问再读、再动手**：先确认交付终点、范围以及会改变结果的关键参数与锁定项。**任何创作任务动笔前强制过 `references/opening-confirm.md`**：新故事 / 新建分镜 / 故事改视频发确认卡并等回复，同轮按 §1·补过创作意图八维（目标 / 故事意图 / 叙事 / 风格 / 人物 / 规格 / 约束 / 自主权），结果写入 `intent-handoff` 顶层 `intake`（`intent-intake/v1`）；只问会改变结果的问题，已确认条件不重复问，brief 已完整可 0 问（L0）。**正式交付缺 `intake` 或缺维报 `INTENT_INTAKE_REQUIRED`，八维有 `unresolved` 报 `INTENT_INTAKE_UNRESOLVED`。**只有用户明确说“不用前置确认 / 跳过确认”才免问；“直接完整版 / 按推荐 / 其余你定”不免确认，不要把未回答项当作已确认。
 2. **把回答落成 intent**：把用户原话与确认回复转成现有 intent-handoff（用户不填 JSON）；未知、矛盾与未锁项保留在 `unresolved`，不得自行补成事实。
 3. **按需求决定读哪些来源**：用 `scripts/knowledge_routes.py` 联合任务 profile、全部适用 features 与完整 intent 生成 `plan_context`；先全文读计划内所有来源及其直接依赖/例外，再按原文补 `extra_refs`。不得凭目录、关键词或哈希假装已读；也不要求读与当前任务无关的全库文件。
 4. **按证据正式交付**：高质量交付不走 `--draft` 捷径；按 `references/delivery-review.md` 完成任务 / 来源 / 决策 / 产物证据绑定与独立约束复核。只有 `REVIEW_EVIDENCE_VALID`、`unresolved` 为空且约束复核通过才算正式交付；未达到时只交草稿并列出缺口。
@@ -62,8 +62,7 @@ metadata:
 | 要给一场对白切几刀 · 每刀切在哪 · 谁在演 · 多段怎么接 | **先读 references/coverage-and-staging.md**（单视点承载上限 · 覆盖镜型职责表 · 施动与承受双线 · 群演三层 · 站位锁与纵深三层 · 段界机位必变）；空间底稿见 references/spatial-blueprint.md |
 | 多人场要先定空间底稿 · 机位怎么挂地标 · 观众与角色各自知道什么 | **先读 references/spatial-blueprint.md**（内部世界蓝图十项 · 机位挂地标 · 知情与观察中心）；轴线与越轴见 references/character-continuity.md |
 | 要写声音有在场感 · 布光服务信息 · 角色戴面具仍要说话 | **先读 references/light-and-sound-stage.md**（声音沉浸四律 · 饱满三件与环境床 · 对白场谁亮谁暗 · 视觉中心与光岛 · 遮挡类角色口型三条）；光影方法见 references/lighting-philosophy.md |
-| 新故事第一轮要定参数 · 免确认怎么判 · 条件回执怎么写 | **先读 references/opening-confirm.md**（七项参数卡 · 免确认与回复语义 · 六类合法来源 · 平台参数不是能力证据 · 卡片形态 · 三条任务路径） |
-| 用户显式要求旧版 GrillMe 澄清会话 | **先读 references/grill-me.md**（GrillMe 八维意图 · 会话引擎 · 题库 · Creative Intent Contract 与台账 · 脚本 scripts/grill_*.py）；**默认前置确认仍是 references/opening-confirm.md，GrillMe 不接入当前编译门禁** |
+| 新故事第一轮要定参数与意图 · 免确认怎么判 · 条件回执怎么写 | **先读 references/opening-confirm.md**（七项参数卡 · **§1·补 创作意图八维澄清** · 免确认与回复语义 · 六类合法来源 · 平台参数不是能力证据 · 卡片形态 · 三条任务路径） |
 | 每张参考图供什么不供什么 · 这稿子算不算能投喂 · 四组槽位 | **先读 references/reference-slots.md**（四项证据与三种稿件状态 · 四组参考职责 · 继承维度与隔离边界 · 按镜生效与状态变化） |
 | 动作有承重抓握 · 多段拼接 · 交付正文怎么复制 | **先读 references/generation-and-splice.md**（接触物理五项 · 非人主体约束 · 段尾锚点镜 · 复制测试 · 段界对照 · 冲突排查顺序；**正式交付仍按 12 块/13/15号，两区仅可选转换稿**） |
 | 动笔前要把导演决策想清楚 | **先读 references/director-design-basis.md**（22 项必填清单 · 质量铁律无档 · 各项的交接口径） |

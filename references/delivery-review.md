@@ -32,6 +32,7 @@ The review contains:
 
 - review_format: creative-review/v1.
 - unresolved: an explicit empty list for formal delivery. Missing or nonempty current-task facts/decisions block delivery. Later design and unverified media effects stay separate; a text-only conclusion does not require media effects to be verified. Local storyboard review categories follow `direction-reasoning.md` section 9.
+- intake: mandatory pre-creation clarification record (`intent-intake/v1`, eight dimensions); formal delivery requires all eight recorded, none `unresolved`, and within the L0/L1/L2 question budget. See `opening-confirm.md` section 1 supplement.
 - task_sha256: task_fingerprint(intent), using scripts.delivery_review.
 - artifact_sha256: artifact_fingerprint of a map whose prompt_packages value is canonical JSON for the actual compiled packages (ensure_ascii=False, sort_keys=True, separators comma/colon, no extra spaces).
 - catalog_sha256: the current catalog fingerprint.

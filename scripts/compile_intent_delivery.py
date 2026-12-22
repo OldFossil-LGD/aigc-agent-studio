@@ -51,6 +51,7 @@ try:
     from scripts.intent_handoff import (
         FORMAT,
         IntentHandoffError,
+        intake_readiness,
         to_compiler_input,
         validate_intent_handoff,
     )
@@ -68,6 +69,7 @@ except ImportError:
     from intent_handoff import (
         FORMAT,
         IntentHandoffError,
+        intake_readiness,
         to_compiler_input,
         validate_intent_handoff,
     )
@@ -323,6 +325,7 @@ def compile_intent_delivery(handoff: dict[str, Any], out_dir: Path, previous_gra
     out_dir.mkdir(parents=True, exist_ok=True)
     _retire_delivery(out_dir)
     validate_intent_handoff(handoff)
+    intake_check = intake_readiness(handoff)
     compiler_input = to_compiler_input(handoff)
     result = compile_production(compiler_input, out_dir, previous_graph=previous_graph)
     hashes = _read_compilation(out_dir, result)
@@ -344,7 +347,7 @@ def compile_intent_delivery(handoff: dict[str, Any], out_dir: Path, previous_gra
         from delivery_review import evaluate_delivery_review
     canonical = json.dumps(result.get("prompts") or [], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     review_check = evaluate_delivery_review(_SKILL_ROOT, handoff, {"prompt_packages": canonical}, review, capture_root=capture_root, session_id=session_id)
-    evidence_ready = review_check["delivery_ready"] and not draft
+    evidence_ready = review_check["delivery_ready"] and not draft and intake_check["status"] == "OK"
     prompts = result["prompts"]
     view = build_standard_markdown(prompts)
     (out_dir / CANONICAL_MARKDOWN).write_text(view, encoding="utf-8")
@@ -360,6 +363,7 @@ def compile_intent_delivery(handoff: dict[str, Any], out_dir: Path, previous_gra
     delivery["canonical_13"] = canonical_13
     delivery["delivery_readiness"] = "DRAFT_REVIEW_REQUIRED"
     delivery["review_evidence"] = review_check
+    delivery["intake_check"] = intake_check
     delivery["claims"]["material_decision_provenance_locked"] = delivery["claims"].pop("creative_decisions_locked")
     delivery["claims"]["creative_quality_verified"] = False
 
@@ -477,6 +481,14 @@ def main() -> int:
                 result["verification"]["status"],
                 json.dumps(result["verification"]["failures"], ensure_ascii=False, indent=2),
             )
+        )
+        return 1
+    intake = result["delivery"].get("intake_check") or {}
+    if not args.draft and intake.get("status") != "OK":
+        intake_code = {"MISSING": "REQUIRED", "UNRESOLVED": "UNRESOLVED", "INVALID": "INVALID"}.get(intake.get("status"), "REQUIRED")
+        sys.stderr.write(
+            "INTENT_INTAKE_%s: %s\n"
+            % (intake_code, "; ".join(intake.get("reasons") or ["pre-creation clarification record required"]))
         )
         return 1
     if not args.draft and result["delivery"]["delivery_readiness"] != "REVIEW_EVIDENCE_READY":
